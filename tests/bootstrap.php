@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../localbase/tests/bootstrap.php';
+require_once __DIR__ . '/../../test-harness/bootstrap.php';
 
 $root = dirname(__DIR__);
 
