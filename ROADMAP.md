@@ -5,6 +5,33 @@ und Freigabegates. Der aktuelle Funktionsumfang steht in `README.md`,
 erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 `docs/architecture.md`.
 
+## Store-Vorbereitung (CAL-STORE)
+
+### CAL-STORE-01 – Store-Vorgaben und Verfügbarkeit erhoben
+
+- Erhoben 29.11.2026: offizielle Nextcloud-Store-Vorgaben erneut verifiziert (kein
+  Delta seit 27.11.2026, Verweis auf flzroom-Erhebung); App-ID `flzcalendar` im
+  Zertifikats-Registry und auf apps.nextcloud.com frei. Details in
+  `docs/store-readiness.md`.
+
+### CAL-STORE-02 – Umbenennungsmatrix / Zielidentität
+
+- Vorschlag 29.11.2026 in `docs/store-readiness.md`: App-ID und technische Identifier
+  bleiben, sichtbarer Name „Filzmann Calendar" (EN) vs. Beibehalt „Filzmann
+  Kalender“ — **Entscheidung offen (Simon)**.
+
+### CAL-STORE-03 – Paketaufbau für Store-Archiv vorbereiten
+
+### CAL-STORE-04 – Rebrand-Umsetzung nach Entscheidung CAL-STORE-02
+
+### CAL-STORE-05 – Lizenz-/Urheberrechtsinventar prüfen
+
+### CAL-STORE-06 – Kategorie-A/B-Abhängigkeiten store-konform bündeln/dokumentieren
+
+### CAL-STORE-07 – Review-Prozess/App-Store-Account vorbereiten
+
+### CAL-STORE-08 – Code-Signing und Veröffentlichung (eigener Freigabeschritt)
+
 ## Offene Abnahmen
 
 ### FLZC-STAGING-ACCEPTANCE – bestehenden Kernumfang fachlich abnehmen
