@@ -18,7 +18,8 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 - **Entschieden 29.11.2026 (Simon): kein Rebrand.** App-ID bleibt `flzcalendar`,
   sichtbarer Name bleibt „Filzmann Kalender" (DE); alle technischen Identifier
-  bleiben (siehe `docs/store-readiness.md`).
+  bleiben. ADR-0001-Regel „Rebrand vor Store-Publikation" ist damit bereits erfüllt
+  (siehe `docs/store-readiness.md`).
 
 ### CAL-STORE-03 – Paketaufbau für Store-Archiv vorbereiten
 
