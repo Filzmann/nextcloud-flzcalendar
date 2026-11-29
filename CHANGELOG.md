@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- 2026-11-29: Die ausgefüllte lokale Abnahmevorlage geleert. Der
+  frühere Eintrag trug das Datum `3.11.226 11:12` (Jahresangabe
+  ungeklärt). Als erfolgreich markiert waren A1–A4, A6–A11, B1–B6,
+  B8, D1–D3, D6 und D8–D10. Die Gesamtentscheidung war „nicht
+  abgenommen“: A5, B7, C1 und J1–J5 mussten erneut geprüft werden;
+  außerdem fehlten neutrale Testkonten für alle Bereiche. Für J1–J5
+  waren die native Kalender-Adminausnahme und die Organigrammgrenze
+  als offene Runtime-Abnahme benannt. Fallzahlen für nicht erfolgreiche
+  oder nicht geprüfte Fälle waren nicht eingetragen. Dieser Vermerk
+  ist keine Freigabe-Evidence.
+
+- Installations-, Abwesenheits- und Demo-Dokumentation auf die heutigen
+  `flz_organization`-V1-Verträge und app-lokal gebündeltes Provisioning
+  ohne LocalBase-Laufzeitabhängigkeit berichtigt.
+
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
 
 - Der isolierte Browser-Consumer-Smoke verwendet absolute Quelldateipfade in

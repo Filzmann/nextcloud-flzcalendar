@@ -8,7 +8,7 @@ Die Monatsansicht stellt den vollständigen sichtbaren Monatszeitraum in einer e
 
 - Nextcloud 33 bis 35
 - PHP 8.3 oder neuer innerhalb des von Nextcloud 33 bis 35 unterstützten Bereichs
-- Laufzeitbasis: `localbase` sowie ein kompatibles, aktiviertes
+- Laufzeitbasis: ein kompatibles, aktiviertes
   `flz_organization` mit öffentlichem V1-Vertrag; `orgsuite` ist ab zwei
   FLZ-Fachprodukten optional aktiv
 - App-ID und Installationsordner: `flzcalendar`
@@ -16,7 +16,7 @@ Die Monatsansicht stellt den vollständigen sichtbaren Monatszeitraum in einer e
 ## Installation
 
 Das Produktbundle `flz-product-flzcalendar-<release>.tar.gz` ist erst wieder
-auslieferungsfähig, wenn sein `install.sh` neben LocalBase auch
+auslieferungsfähig, wenn sein `install.sh`
 `flz_organization` in einer V1-kompatiblen Version prüft und installiert. Bis
 dahin muss `flz_organization` vor Filzmann Kalender separat kompatibel
 installiert und aktiviert werden. Ein fehlender, deaktivierter, inkompatibler
@@ -27,7 +27,7 @@ native Kalender-Adminausnahme bleibt davon getrennt.
 Filzmann Kalender funktioniert einzeln. Ohne Filzmann Urlaubsplanung stehen manuelle Sperrtermine zur Verfügung; die read-only Urlaubsmarkierungen entfallen.
 
 Ist FlzPlaner aktiv, erscheinen belegte Assistenzschichten über den
-versionierten LocalBase-Konfliktvertrag als nicht bearbeitbare Sperrzeiten.
+öffentlichen V1-Konfliktvertrag von `flz_organization` als nicht bearbeitbare Sperrzeiten.
 Breite Zellen zeigen `Assistenz`, schmale Zellen `AS`. Überlappende manuelle
 und regelmäßige Kalenderdienste werden verhindert; ohne FlzPlaner bleibt der
 Kalender unverändert eigenständig nutzbar.
