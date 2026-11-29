@@ -52,6 +52,8 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### CAL-STORE-07 – Review-Prozess/App-Store-Account vorbereiten
 
+- Beschreibungstext finalisiert (DE/EN) — Decision Simon (29.11.2026): Name bleibt "Filzmann Kalender". Rest von 07 (Review-Prozess/Account-Vorbereitung) bleibt offen.
+
 ### CAL-STORE-08 – Code-Signing und Veröffentlichung (eigener Freigabeschritt)
 
 - **Hinweis 29.11.2026:** flzcalendar benötigt einen **eigenen Zertifikatsantrag-PR**

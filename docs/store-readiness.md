@@ -94,3 +94,18 @@ sichtbare Name bewusst beibehalten wird, entfällt ein Rebrand vollständig
 (**CAL-STORE-04 gegenstandslos**); verbleibende Store-Arbeit ist die
 Paketbereinigung und Evidence (CAL-STORE-03/05/06, siehe
 `docs/store-package-evidence.md`).
+
+## CAL-STORE-07: Beschreibungstext finalisiert (DE/EN)
+
+Stand: 29. November 2026.
+
+- **Entscheidung Simon (29.11.2026, bindend):** sichtbarer Name bleibt **"Filzmann Kalender"** (App-ID bleibt `flzcalendar`), kein Rebrand.
+- **Beschreibung in `appinfo/info.xml`:** Erweitert nach flzrooms-Muster mit `lang="de"` und `lang="en"`-Attributen.
+  - DE: "Dienst- und Terminplanung mit Wochen-/Monatsmatrix, Dienste, Termine, Meeting-Lückensuche, Standard-Dienstzeiten, Urlaubsmarkierungen und optionalem CalDAV-Abgleich. Offene App von Filzmann Software – mehr unter https://simonbeyer.de/filzmann/"
+  - EN: "Shift and appointment planning with weekly/monthly matrix, shifts, appointments, meeting gap search, standard shift times, absence markers and optional CalDAV sync. Open app by Filzmann Software – learn more at https://simonbeyer.de/filzmann/"
+- **Inhalt:** Faktische, kompakte Store-Beschreibung mit Fokus auf Dienst- und Terminplanung;
+  ein dezenter Cross-Product-Hinweis auf https://simonbeyer.de/filzmann/ gemäß Store-Strategie.
+- **name und id:** unverändert (`<name>Filzmann Kalender</name>`, `<id>flzcalendar</id>`).
+- **Testanpassung:** `tests/Ui/L10nCatalogContractTest.php` angepasst, um `description`-Tags mit
+  `lang`-Attributen zu ignorieren (diese sind bereits lokalisiert und benötigen keine
+  l10n-Katalogeinträge).
