@@ -16,13 +16,15 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### CAL-STORE-02 – Umbenennungsmatrix / Zielidentität
 
-- Vorschlag 29.11.2026 in `docs/store-readiness.md`: App-ID und technische Identifier
-  bleiben, sichtbarer Name „Filzmann Calendar" (EN) vs. Beibehalt „Filzmann
-  Kalender“ — **Entscheidung offen (Simon)**.
+- **Entschieden 29.11.2026 (Simon):** sichtbarer Name bleibt „Filzmann Kalender" (DE),
+  App-ID und alle technischen Identifier bleiben `flzcalendar` — kein Rebrand nötig
+  (ADR 0001-Regel „Rebrand vor Store-Publikation" ist damit bereits erfüllt).
 
 ### CAL-STORE-03 – Paketaufbau für Store-Archiv vorbereiten
 
 ### CAL-STORE-04 – Rebrand-Umsetzung nach Entscheidung CAL-STORE-02
+
+- Gegenstrandslos nach CAL-STORE-02-Entscheidung (29.11.2026): keine Umbenennung.
 
 ### CAL-STORE-05 – Lizenz-/Urheberrechtsinventar prüfen
 
