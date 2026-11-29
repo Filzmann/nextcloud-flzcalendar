@@ -3,6 +3,19 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
+
+// Regression guard: ensure German catalogs exist for German language support
+foreach (['de', 'de_DE'] as $germanLocale) {
+    $file = "{$root}/l10n/{$germanLocale}.json";
+    if (!is_file($file)) {
+        throw new RuntimeException("L10N-Katalog fehlt: l10n/{$germanLocale}.json");
+    }
+    $jsFile = "{$root}/l10n/{$germanLocale}.js";
+    if (!is_file($jsFile)) {
+        throw new RuntimeException("L10N-Katalog fehlt: l10n/{$germanLocale}.js");
+    }
+}
+
 $catalogs = [];
 foreach (['en', 'en_GB'] as $locale) {
     $file = "{$root}/l10n/{$locale}.json";
