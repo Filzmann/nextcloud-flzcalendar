@@ -43,8 +43,11 @@ foreach ($jsIterator as $file) {
 }
 $info = (string)file_get_contents("{$root}/appinfo/info.xml");
 foreach (['name', 'summary', 'description'] as $tag) {
+    // Match tags with or without lang attribute
     if (preg_match('/<' . $tag . '>([^<]+)<\/' . $tag . '>/', $info, $m) === 1) {
         $keys[$m[1]] = 'appinfo/info.xml';
+    } elseif (preg_match('/<' . $tag . '[^>]*lang="[^"]*"[^>]*>([^<]+)<\/' . $tag . '>/', $info, $m) === 1) {
+        // Skip localized descriptions (lang attribute present)
     }
 }
 
