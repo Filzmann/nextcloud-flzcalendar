@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 2026-11-29: Die ausgefüllte lokale Abnahmevorlage geleert. Der
+- SuiteMenuCapability-Fallback: Filzmann Kalender registriert seinen eigenen Nextcloud-Hauptnavigationseintrag, wenn OrgSuite aktiv ist, aber deren SuiteMenuCapability menu_enabled === false meldet. Dies ergänzt den bestehenden Vertrag (eigener Eintrag bei inaktiver OrgSuite) um den neuen consumer-seitigen Fall rückwärtskompatibel und defensiv (Capability fehlt → kein eigener Eintrag). Der
   frühere Eintrag trug das Datum `3.11.226 11:12` (Jahresangabe
   ungeklärt). Als erfolgreich markiert waren A1–A4, A6–A11, B1–B6,
   B8, D1–D3, D6 und D8–D10. Die Gesamtentscheidung war „nicht

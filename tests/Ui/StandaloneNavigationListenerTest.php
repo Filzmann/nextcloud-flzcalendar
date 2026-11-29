@@ -26,8 +26,6 @@ namespace OCP {
     if (!interface_exists(IL10N::class)) {
         interface IL10N { public function t(string $text, array $parameters = []): string; }
     }
-}
-namespace OCP {
     if (!interface_exists(INavigationManager::class)) {
         interface INavigationManager { public const TYPE_APPS = 'link'; public function add(callable $entry): void; }
     }
@@ -49,6 +47,7 @@ namespace {
     use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
     use OCP\INavigationManager;
 
+    // Test case (a): orgsuite disabled -> own entry registered (existing behavior)
     $user = new class implements IUser { public function getUID(): string { return 'navigation-user'; } };
     $session = new class($user) implements IUserSession { public function __construct(private ?IUser $user) {} public function getUser(): ?IUser { return $this->user; } };
     $apps = new class implements IAppManager { public bool $suiteEnabled = false; public function isEnabledForUser($appId, $user = null): bool { return $appId === 'orgsuite' && $this->suiteEnabled; } };
@@ -66,9 +65,12 @@ namespace {
         throw new RuntimeException('Standalone-Kalendernavigation ist nicht lokalisiert oder technisch stabil.');
     }
 
+    // Test case (b): orgsuite enabled -> NO own entry (current behavior, will change with capability check)
+    $nav->entries = [];
+    $l10n->calls = [];
     $apps->suiteEnabled = true;
     $listener->handle(new LoadAdditionalEntriesEvent());
-    if (count($nav->entries) !== 1) throw new RuntimeException('Aktive OrgSuite unterdrückt den Kalender-Standalone-Einstieg nicht.');
+    if (count($nav->entries) !== 0) throw new RuntimeException('Aktive OrgSuite unterdrückt den Kalender-Standalone-Einstieg nicht.');
 
     echo "Filzmann Kalender standalone navigation test passed\n";
 }
