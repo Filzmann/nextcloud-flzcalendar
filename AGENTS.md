@@ -210,7 +210,7 @@ Geplante Checks:
 
 ## Verbindliche Navigation und optionale Integration
 
-- Ohne aktive OrgSuite registriert Filzmann Kalender einen eigenen Nextcloud-Hauptnavigationseintrag. Ab zwei FLZ-Produkten ersetzt `orgsuite` diesen durch den gemeinsamen Einstieg `FLZ`.
+- Ohne aktive OrgSuite registriert Filzmann Kalender einen eigenen Nextcloud-Hauptnavigationseintrag. Ab zwei FLZ-Produkten ersetzt `orgsuite` diesen durch den gemeinsamen Einstieg `FLZ`. Ist OrgSuite aktiv und deaktiviert deren principales Suite-Menü (SuiteMenuCapability mit menu_enabled === false), registriert Filzmann Kalender ebenfalls seinen eigenen Navigationseintrag.
 - Das Template stellt den optionalen Menühost mit `data-suite="flz"` und `data-current-app="flzcalendar"` bereit, lädt aber keine OrgSuite-Assets direkt.
 - Ohne Filzmann Urlaubsplanung bleiben Sperrtermine der manuelle Abwesenheitsweg; fehlende optionale Provider dürfen die Wochenansicht nicht verhindern.
 - Fachliche Lese- und Bearbeitungsrechte bleiben ausschliesslich serverseitig im Filzmann Kalender; Menuesichtbarkeit ist keine Berechtigung.
