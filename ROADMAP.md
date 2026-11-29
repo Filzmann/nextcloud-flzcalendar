@@ -56,11 +56,13 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### CAL-STORE-08 – Code-Signing und Veröffentlichung (eigener Freigabeschritt)
 
-- **Hinweis 29.11.2026:** flzcalendar benötigt einen **eigenen Zertifikatsantrag-PR**
-  gegen `nextcloud/app-certificate-requests` (Datei `flzcalendar/flzcalendar.csr`,
-  CN=flzcalendar — analog flzrooms PR #1507). Dieser externe Schritt wird von
-  Simon durchgeführt, nicht vom Codex-Workflow; Signierung/Upload bleiben separate
-  Freigabeschritte.
+- **RC-Gate Evidence.bin 29.11.2026:** Dokumentation in `docs/rc-gate-evidence.md`
+  (DDEV NC 35.0.3.2, flzcalendar 0.15.0-rc.2, assets OK, builds byte-identisch,
+  SHA-256 `c8f373b962c7b4b145ca6b5d6aa195ab569b64c4bca05d7c969f71fba6c29d5c`).
+- **Zertifikatsantrag:** `nextcloud/app-certificate-requests` **PR #1510** OPEN
+  (Datei `flzcalendar/flzcalendar.csr`, CN=flzcalendar, DCO SUCCESS; analog
+  flzrooms PR #1507) — wartet auf Nextcloud-Review.
+- **Hinweis:** Signierung/Upload bleiben separate Freigabeschritte.
 
 ## Offene Abnahmen
 
