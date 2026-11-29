@@ -39,16 +39,16 @@ daher als Referenz bestehen bleibt:
 - App-ID `flzcalendar` erfüllt die Store-Regel (lowercase alphanumerisch, Start mit
   Buchstabe) und ist **public-tauglich**.
 
-### Sichtbarer Name — Vorschlag
+### Sichtbarer Name — ENTSCHIEDEN (Simon, 29.11.2026)
 
 - Bisheriger sichtbarer Name in `info.xml`: **„Filzmann Kalender"** (deutsch).
-- Vorschlag für den Store: **„Filzmann Calendar"** (EN) — oder Beibehalt des deutschen
-  Namens. Begründung: Der Nextcloud App Store ist international; ein englischer
-  Produktname ist dort die Konvention und vermeidet Umlaut-/Sonderzeichen-Probleme in
-  Listings; die lokalisierten Oberflächen (l10n-Domain `flzcalendar`, DE-Quelltexte,
-  EN-Kataloge) bleiben davon unberührt. Gegenargument Deutsch: Zielgruppe ist primär
-  deutschsprachig (Pflegebüro), und ADR 0001 verlangt ohnehin einen abgeschlossenen
-  Rebrand mit einheitlicher Produktidentität. **Entscheidung offen — Simon.**
+- **Entscheidung Simon, 29.11.2026: kein Rebrand.** App-ID bleibt `flzcalendar`,
+  sichtbarer Name bleibt **„Filzmann Kalender"** (DE). Der deutsche Name ist
+  bewusst: Zielgruppe ist primär deutschsprachig (Pflegebüro); ADR 0001 Punkt 8
+  verlangt keinen Namenswechsel, solange App-ID, Name und technische Identifier
+  bereits einer einheitlichen, gemischten-free Produktidentität entsprechen —
+  das ist hier der Fall (siehe Matrix unten). CAL-STORE-04 ist damit
+  **gegenstandslos**.
 
 ## Ist-Inventarisierung der Identität (grep-Nachweise, 29.11.2026)
 
@@ -71,12 +71,12 @@ daher als Referenz bestehen bleibt:
 flz_shared" (Merge `61d0339`); `grep -r LocalBase lib js appinfo resources templates`
 liefert keine produktiven Treffer.
 
-## CAL-STORE-02: Umbenennungsmatrix — **VORSCHLAG, Entscheidung Simon**
+## CAL-STORE-02: Umbenennungsmatrix — **ENTSCHIEDEN (Simon, 29.11.2026): kein Rebrand**
 
-| Objekt | heute | Ziel (Vorschlag) |
+| Objekt | heute | Ziel (entschieden) |
 | --- | --- | --- |
 | App-ID | `flzcalendar` | `flzcalendar` (**bleibt** — bereits public-tauglich, im Zertifikats-Registry und App Store frei) |
-| Sichtbarer Name | Filzmann Kalender | **„Filzmann Calendar" (EN)** oder Beibehalt „Filzmann Kalender" — siehe Begründung oben; Entscheidung Simon |
+| Sichtbarer Name | Filzmann Kalender | **„Filzmann Kalender" (bleibt — entschieden Simon 29.11.2026, kein Rebrand)** |
 | PHP-Namespace | `OCA\FlzCalendar` | `OCA\FlzCalendar` (bleibt) |
 | JS-Global | `OCA.FlzCalendar` / `window.FlzCalendar` | `OCA.FlzCalendar` (bleibt) |
 | CSS/DOM-Präfix | `flz-calendar-*` | `flz-calendar-*` (bleibt; interne technische IDs, keine Produktidentität — analog ROOM-STORE-04-Ausnahme `flz-room-*`) |
@@ -89,6 +89,8 @@ liefert keine produktiven Treffer.
 
 Erhaltungsbedarf: Entwicklungsphase ohne produktiven Bestand (AGENTS.md,
 Entscheidung 05.09.2026) — Fresh Install/Reinstall ist kanonischer Weg. Da App-ID,
-Namespace, Routen und l10n-Domain bereits der Zielidentität entsprechen, reduziert
-sich das Rebrand gemäß ADR 0001 Punkt 8 auf die **Entscheidung zum sichtbaren Namen**
-und die Paketbereinigung (CAL-STORE-03 ff.).
+Namespace, Routen und l10n-Domain bereits der Zielidentität entsprechen und der
+sichtbare Name bewusst beibehalten wird, entfällt ein Rebrand vollständig
+(**CAL-STORE-04 gegenstandslos**); verbleibende Store-Arbeit ist die
+Paketbereinigung und Evidence (CAL-STORE-03/05/06, siehe
+`docs/store-package-evidence.md`).

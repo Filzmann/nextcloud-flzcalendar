@@ -16,23 +16,49 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### CAL-STORE-02 – Umbenennungsmatrix / Zielidentität
 
-- **Entschieden 29.11.2026 (Simon):** sichtbarer Name bleibt „Filzmann Kalender" (DE),
-  App-ID und alle technischen Identifier bleiben `flzcalendar` — kein Rebrand nötig
-  (ADR 0001-Regel „Rebrand vor Store-Publikation" ist damit bereits erfüllt).
+- **Entschieden 29.11.2026 (Simon): kein Rebrand.** App-ID bleibt `flzcalendar`,
+  sichtbarer Name bleibt „Filzmann Kalender" (DE); alle technischen Identifier
+  bleiben. ADR-0001-Regel „Rebrand vor Store-Publikation" ist damit bereits erfüllt
+  (siehe `docs/store-readiness.md`).
 
 ### CAL-STORE-03 – Paketaufbau für Store-Archiv vorbereiten
 
+- **Erhoben 29.11.2026** (`docs/store-package-evidence.md`): Store-Kandidatenarchiv
+  via Parent `scripts/build-app-store-candidate.sh` aus Commit `ac5e3cb`, alle 10
+  Maschinenprüfungen OK, reproduzierbar (2 bytegleiche Läufe), SHA-256
+  `af44651b146b18d11a73e31e09cbbdba137ff89404b8bd1556c94ee843cdd6c7`, 183 Dateien,
+  222.387 Bytes; Artefakte in `dist/flzcalendar-store-cal-store-03-{a,b}.tar.gz`.
+
 ### CAL-STORE-04 – Rebrand-Umsetzung nach Entscheidung CAL-STORE-02
 
-- Gegenstrandslos nach CAL-STORE-02-Entscheidung (29.11.2026): keine Umbenennung.
+- **Gegenstandslos 29.11.2026:** Entscheidung CAL-STORE-02 = kein Rebrand; App-ID
+  und sichtbarer Name „Filzmann Kalender" bleiben, keine gemischte Identität.
 
 ### CAL-STORE-05 – Lizenz-/Urheberrechtsinventar prüfen
 
+- **Erhoben 29.11.2026** (`docs/store-package-evidence.md`): LICENSE = AGPL v3,
+  `info.xml` `<licence>agpl</licence>`; gebündeltes `flz_shared` (PHP
+  `filzmann/shared-runtime` 0.2.0 + Browser `@filzmann/shared-browser` 0.1.0,
+  je AGPL, sha256-gepinnt) mit Lizenzdateien; einziger Composer-Vendor-Inhalt ist
+  die Composer-Plattform (MIT); kein LocalBase-Runtime-Bezug, kein Secret im Paket.
+
 ### CAL-STORE-06 – Kategorie-A/B-Abhängigkeiten store-konform bündeln/dokumentieren
+
+- **Erhoben 29.11.2026** (`docs/store-package-evidence.md`): Kategorie-A
+  (`flz_shared`) app-lokal gebündelt mit reproduzierbarem, namespace-isoliertem
+  Composer-Autoloader (`OCA\FlzCalendar\Vendor\Filzmann\Shared`) und Browser-Global
+  `window.OCA.FlzCalendar.Shared`; Kategorie-B-Apps (`flz_organization` etc.)
+  nur über öffentliche V1-Verträge, nicht im Paket; store-konform nach ADR 0001.
 
 ### CAL-STORE-07 – Review-Prozess/App-Store-Account vorbereiten
 
 ### CAL-STORE-08 – Code-Signing und Veröffentlichung (eigener Freigabeschritt)
+
+- **Hinweis 29.11.2026:** flzcalendar benötigt einen **eigenen Zertifikatsantrag-PR**
+  gegen `nextcloud/app-certificate-requests` (Datei `flzcalendar/flzcalendar.csr`,
+  CN=flzcalendar — analog flzrooms PR #1507). Dieser externe Schritt wird von
+  Simon durchgeführt, nicht vom Codex-Workflow; Signierung/Upload bleiben separate
+  Freigabeschritte.
 
 ## Offene Abnahmen
 
