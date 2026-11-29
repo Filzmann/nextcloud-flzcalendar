@@ -127,7 +127,7 @@ persönliche Abgleich veröffentlicht ausschließlich eigene Dienste, Termine un
 Urlaube in einem privaten Nextcloud-Kalender mit dem administrativ
 konfigurierten sichtbaren Namen. Ohne gesetzten AppConfig-Wert bleibt
 „Filzmann Dienste“ der Bestandsdefault. Urlaube kommen read-only und ohne Notizen
-über LocalBase aus einem optionalen Provider. Ihr halboffener Horizont reicht
+über den öffentlichen V1-Vertrag von `flz_organization` aus einem optionalen Provider. Ihr halboffener Horizont reicht
 vom Beginn des laufenden fachlichen Kalenderjahres bis zum Beginn des dritten
 Folgejahres. Ohne Provider bleibt der Urlaubsbestand leer.
 Ein bewusstes Opt-out entfernt nur die
