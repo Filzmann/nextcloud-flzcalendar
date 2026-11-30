@@ -25,3 +25,12 @@
 
 ## 6. Reproduktionsbefehle
 - Alle Kommandos aus Abschnitt 2-4 als kopierbare Befehlsblöcke.
+
+## 7. Stabile Version 0.15.0 (2026-11-30)
+- Version in appinfo/info.xml auf 0.15.0 erhöht (Nachfolger der rc-Version), CHANGELOG ergänzt, PR gemerged (Commit 98fdbdf).
+- Signiertes Stable-Paket: GitHub-Release v0.15.0 in Filzmann/nextcloud-flzcalendar:
+  https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/v0.15.0/flzcalendar-store-flzcalendar-stable-1-signed.tar.gz (HTTP 200 verifiziert)
+- SHA-256: f76bfae7e246634c405e808c61ebf7262732d60a61131e33bd9fe1ea4d2be18b
+- Release-Signatur (base64 sha512): /tmp/sig-flzcalendar-stable.txt
+- Signierung korrekt über das entpackte App-Verzeichnis (unpräfixierte Hash-Keys); `occ integrity:check-app flzcalendar --path=<entpackt>` Exit 0.
+- Store-Formular: neues Release 0.15.0, NC 33–35, URL + Signatur wie oben. Stable (kein „-" im Versionsstring) → auf Stable-Channel-Instanzen sichtbar.
