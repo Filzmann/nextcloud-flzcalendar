@@ -13,7 +13,18 @@ use OCP\EventDispatcher\IEventListener;
 /** @template-implements IEventListener<IntegrationCapabilityQueryEvent> */
 final class IntegrationCapabilityQueryListener implements IEventListener {
     public function handle(Event $event): void {
+        // Guard: Pruefe, ob die Event-Klasse existiert
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+            return;
+        }
+
         if (!$event instanceof IntegrationCapabilityQueryEvent) return;
+
+        // Guard: Pruefe, ob die IntegrationCapabilities-Klasse existiert
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilities')) {
+            return;
+        }
+
         $event->provide(Application::APP_ID, [
             IntegrationCapabilities::SCHEDULE_CONFLICT_READ,
             IntegrationCapabilities::SCHEDULE_BLOCK_WRITE,

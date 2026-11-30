@@ -20,7 +20,17 @@ final class ScheduleConflictQueryListener implements IEventListener {
     public function __construct(private CalendarEntryRepository $entries) {}
 
     public function handle(Event $event): void {
+        // Guard: Pruefe, ob die Event-Klasse existiert
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')) {
+            return;
+        }
+
         if (!$event instanceof ScheduleConflictQueryEvent) return;
+
+        // Guard: Pruefe, ob die Conflict-Klasse existiert
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+            return;
+        }
 
         foreach ($this->entries->findRange($event->start(), $event->end(), [$event->employeeUid()]) as $entry) {
             $label = $entry->type() === CalendarEntry::TYPE_SHIFT ? 'Dienst/Büro' : 'Termin';

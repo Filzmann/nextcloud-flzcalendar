@@ -29,6 +29,12 @@ final class PlanningConflictService {
      * @return array{status: 'available'|'unavailable', conflicts: list<array<string, mixed>>}
      */
     public function queryRange(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids): array {
+        // Guard: Pruefe, ob die Provider-Klassen existieren
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+            return ['status' => 'available', 'conflicts' => []];
+        }
+
         $conflicts = [];
         try {
             foreach (array_values(array_unique($employeeUids)) as $employeeUid) {
@@ -52,6 +58,12 @@ final class PlanningConflictService {
     }
 
     public function assertShiftWritable(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): void {
+        // Guard: Wenn Provider fehlt, keine Konfliktpruefung*noetig
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+            return; // Keine Konflikte moeglich, wenn Provider fehlt
+        }
+
         try {
             $conflicts = $this->query($employeeUid, $start, $end);
         } catch (\Throwable $error) {
@@ -65,6 +77,12 @@ final class PlanningConflictService {
 
     /** @return array{status: 'available'|'unavailable', blocked: bool} */
     public function checkShift(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): array {
+        // Guard: Wenn Provider fehlt, kein Blockieren moeglich
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+            return ['status' => 'available', 'blocked' => false];
+        }
+
         try {
             return ['status' => 'available', 'blocked' => $this->query($employeeUid, $start, $end) !== []];
         } catch (\Throwable $error) {
@@ -75,6 +93,13 @@ final class PlanningConflictService {
 
     /** @return list<ScheduleConflict> */
     private function query(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): array {
+        // Guard: Diese Methode sollte nur aufgerufen werden, wenn die Klassen existieren
+        // Aber zur Sicherheit nochmal pruen
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+            return [];
+        }
+
         $event = new ScheduleConflictQueryEvent($employeeUid, $start, $end, self::REQUESTER_APP_ID);
         $this->events->dispatchTyped($event);
 

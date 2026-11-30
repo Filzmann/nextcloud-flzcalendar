@@ -39,11 +39,16 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
             }
             $expected[$this->serializer->objectUri($entry)] = true;
         }
-        foreach ($absences as $absence) {
-            if (!$absence instanceof AbsenceInterval || $absence->employeeUid() !== $employeeUid) {
-                throw new RuntimeException('Der Kalenderabgleich enthält einen fremden Urlaub.');
+
+        // Guard: Wenn AbsenceInterval nicht existiert, ueberspringe Urlaube
+        // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval')) {
+            foreach ($absences as $absence) {
+                if (!$absence instanceof AbsenceInterval || $absence->employeeUid() !== $employeeUid) {
+                    throw new RuntimeException('Der Kalenderabgleich enthält einen fremden Urlaub.');
+                }
+                $expected[$this->serializer->absenceObjectUri($absence)] = true;
             }
-            $expected[$this->serializer->absenceObjectUri($absence)] = true;
         }
         foreach ($this->backend->getCalendarObjects($calendarId) as $object) {
             $object = $this->completeObject($calendarId, $object);
@@ -51,7 +56,10 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
             if ($this->isOwnedObject($object) && !isset($expected[$uri])) $this->deleteObject($calendarId, $uri);
         }
         foreach ($entries as $entry) $this->upsertEntry($calendarId, $entry);
-        foreach ($absences as $absence) $this->upsertAbsence($calendarId, $absence);
+        // Upsert Urlaube nur, wenn Provider existiert
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval')) {
+            foreach ($absences as $absence) $this->upsertAbsence($calendarId, $absence);
+        }
     }
 
     public function publish(CalendarEntry $entry): void {

@@ -54,6 +54,14 @@ final class ShiftCalendarEventSerializer {
     }
 
     public function serializeAbsence(AbsenceInterval $absence, ?string $dateStamp = null): string {
+        // Guard: Pruefe, ob die AbsenceInterval-Klasse existiert
+        // Diese Methode wird nur aufgerufen, wenn Urlaube vorhanden sind
+        // und der Provider installiert ist
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval')) {
+            // Fallback: Gib eine leere ICs-Darstellung zurueck
+            return '';
+        }
+
         $dateStamp ??= (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Ymd\THis\Z');
         $this->assertDateStamp($dateStamp);
         $absenceId = $this->absenceId($absence);
