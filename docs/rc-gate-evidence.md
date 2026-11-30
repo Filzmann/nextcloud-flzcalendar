@@ -36,8 +36,8 @@ orgsuite 0.4.0-rc.1
 - **Nextcloud-Unterstützung**: `min-version="33"`, `max-version="35"` —
   Nextcloud 35.0.3.2 liegt im unterstützten Bereich.
 - **PHP-Mindestversion**: 8.3
-- **Signaturstatus**: noch kein `appinfo/signature.json` im Paket (Signierung ist
-  separater CAL-STORE-08-Freigabeschritt).
+- **Signaturstatus**: Paket signiert (`appinfo/signature.json` enthalten), siehe
+  [Store-Delivery Evidence – Filzmann Kalender (CAL-STORE-08)](store-delivery-evidence.md).
 
 ### Store-Kandidat-Archiv
 
@@ -61,8 +61,8 @@ Build über das Parent-Skript `scripts/build-app-store-candidate.sh`:
 - **Datei**: `flzcalendar/flzcalendar.csr`
 - **Common Name (CN)**: `flzcalendar`
 - **DCO-Status**: SUCCESS
-- **Status**: OPEN (wartet auf Nextcloud-Review)
-- **Signierung/Upload**: verbleibende separate Freigabeschritte (CAL-STORE-08).
+- **Status**: MERGED 2026-11-30 (Zertifikat liegt im master-Branch)
+- **Signierung/Upload**: siehe [Store-Delivery Evidence – Filzmann Kalender (CAL-STORE-08)](store-delivery-evidence.md).
 
 ## Lokale Nachweise zum Gate-Zeitpunkt
 
