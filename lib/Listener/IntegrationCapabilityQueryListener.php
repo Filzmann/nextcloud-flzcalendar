@@ -11,19 +11,23 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
 /** @template-implements IEventListener<IntegrationCapabilityQueryEvent> */
-final class IntegrationCapabilityQueryListener implements IEventListener {
+class IntegrationCapabilityQueryListener implements IEventListener {
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')
+            && class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilities');
+    }
+
     public function handle(Event $event): void {
-        // Guard: Pruefe, ob die Event-Klasse existiert
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+        // Guard: Pruefe, ob die Provider-Klassen existieren
+        if (!$this->providerAvailable()) {
             return;
         }
 
         if (!$event instanceof IntegrationCapabilityQueryEvent) return;
-
-        // Guard: Pruefe, ob die IntegrationCapabilities-Klasse existiert
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilities')) {
-            return;
-        }
 
         $event->provide(Application::APP_ID, [
             IntegrationCapabilities::SCHEDULE_CONFLICT_READ,

@@ -141,6 +141,14 @@ class OrganizationRuntime
 
     protected function isContractCompatible(): bool
     {
+        return $this->providerAvailable();
+    }
+
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
         foreach ([
             self::CONTRACT,
             self::ORGANIZATION_SNAPSHOT,

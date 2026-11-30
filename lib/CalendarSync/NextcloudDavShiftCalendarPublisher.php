@@ -30,6 +30,14 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
         $this->replaceAllContent($employeeUid, $shifts, []);
     }
 
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval');
+    }
+
     public function replaceAllContent(string $employeeUid, array $entries, array $absences): void {
         $calendarId = $this->calendarId($employeeUid, true);
         $expected = [];
@@ -42,7 +50,7 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
 
         // Guard: Wenn AbsenceInterval nicht existiert, ueberspringe Urlaube
         // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
-        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval')) {
+        if ($this->providerAvailable()) {
             foreach ($absences as $absence) {
                 if (!$absence instanceof AbsenceInterval || $absence->employeeUid() !== $employeeUid) {
                     throw new RuntimeException('Der Kalenderabgleich enthält einen fremden Urlaub.');
@@ -57,7 +65,7 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
         }
         foreach ($entries as $entry) $this->upsertEntry($calendarId, $entry);
         // Upsert Urlaube nur, wenn Provider existiert
-        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval')) {
+        if ($this->providerAvailable()) {
             foreach ($absences as $absence) $this->upsertAbsence($calendarId, $absence);
         }
     }

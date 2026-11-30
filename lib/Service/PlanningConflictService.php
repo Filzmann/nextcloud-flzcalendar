@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
  * Zweck: Kapselt die optionale read-only Abfrage von Assistenzschichten hinter dem öffentlichen V1-Konfliktvertrag.
  * Vertrag: Fehlende Listener ergeben eine leere, gültige Antwort; Providerfehler werden lesend sichtbar und schreibend fail-closed behandelt.
  */
-final class PlanningConflictService {
+class PlanningConflictService {
     private const REQUESTER_APP_ID = 'flzcalendar';
     private const PROVIDER_APP_ID = 'flzplaner';
 
@@ -25,13 +25,21 @@ final class PlanningConflictService {
     ) {}
 
     /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            && class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict');
+    }
+
+    /**
      * @param list<string> $employeeUids
      * @return array{status: 'available'|'unavailable', conflicts: list<array<string, mixed>>}
      */
     public function queryRange(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids): array {
         // Guard: Pruefe, ob die Provider-Klassen existieren
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
-            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+        if (!$this->providerAvailable()) {
             return ['status' => 'available', 'conflicts' => []];
         }
 
@@ -58,9 +66,8 @@ final class PlanningConflictService {
     }
 
     public function assertShiftWritable(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): void {
-        // Guard: Wenn Provider fehlt, keine Konfliktpruefung*noetig
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
-            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+        // Guard: Wenn Provider fehlt, keine Konfliktpruefung noetig
+        if (!$this->providerAvailable()) {
             return; // Keine Konflikte moeglich, wenn Provider fehlt
         }
 
@@ -78,8 +85,7 @@ final class PlanningConflictService {
     /** @return array{status: 'available'|'unavailable', blocked: bool} */
     public function checkShift(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): array {
         // Guard: Wenn Provider fehlt, kein Blockieren moeglich
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
-            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+        if (!$this->providerAvailable()) {
             return ['status' => 'available', 'blocked' => false];
         }
 
@@ -94,9 +100,8 @@ final class PlanningConflictService {
     /** @return list<ScheduleConflict> */
     private function query(string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): array {
         // Guard: Diese Methode sollte nur aufgerufen werden, wenn die Klassen existieren
-        // Aber zur Sicherheit nochmal pruen
-        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
-            || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+        // Aber zur Sicherheit nochmal prufen
+        if (!$this->providerAvailable()) {
             return [];
         }
 
