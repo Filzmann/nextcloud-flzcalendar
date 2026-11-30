@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 (2026-11-30)
+
+- Stabile Version für den offiziellen Nextcloud App Store (Nachfolger von 0.15.0-rc.2).
+- Store-Paket signiert (Zertifikat nextcloud/app-certificate-requests, appinfo/signature.json mit unpräfixierten Hash-Pfaden), reproduzierbarer Build.
+
 ## Unreleased
 
 - SuiteMenuCapability-Fallback: Filzmann Kalender registriert seinen eigenen Nextcloud-Hauptnavigationseintrag, wenn OrgSuite aktiv ist, aber deren SuiteMenuCapability menu_enabled === false meldet. Dies ergänzt den bestehenden Vertrag (eigener Eintrag bei inaktiver OrgSuite) um den neuen consumer-seitigen Fall rückwärtskompatibel und defensiv (Capability fehlt → kein eigener Eintrag). Der
