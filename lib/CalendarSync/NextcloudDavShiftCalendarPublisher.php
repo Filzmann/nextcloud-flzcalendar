@@ -30,6 +30,14 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
         $this->replaceAllContent($employeeUid, $shifts, []);
     }
 
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval');
+    }
+
     public function replaceAllContent(string $employeeUid, array $entries, array $absences): void {
         $calendarId = $this->calendarId($employeeUid, true);
         $expected = [];
@@ -39,11 +47,16 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
             }
             $expected[$this->serializer->objectUri($entry)] = true;
         }
-        foreach ($absences as $absence) {
-            if (!$absence instanceof AbsenceInterval || $absence->employeeUid() !== $employeeUid) {
-                throw new RuntimeException('Der Kalenderabgleich enthält einen fremden Urlaub.');
+
+        // Guard: Wenn AbsenceInterval nicht existiert, ueberspringe Urlaube
+        // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
+        if ($this->providerAvailable()) {
+            foreach ($absences as $absence) {
+                if (!$absence instanceof AbsenceInterval || $absence->employeeUid() !== $employeeUid) {
+                    throw new RuntimeException('Der Kalenderabgleich enthält einen fremden Urlaub.');
+                }
+                $expected[$this->serializer->absenceObjectUri($absence)] = true;
             }
-            $expected[$this->serializer->absenceObjectUri($absence)] = true;
         }
         foreach ($this->backend->getCalendarObjects($calendarId) as $object) {
             $object = $this->completeObject($calendarId, $object);
@@ -51,7 +64,10 @@ final class NextcloudDavShiftCalendarPublisher implements ShiftCalendarPublisher
             if ($this->isOwnedObject($object) && !isset($expected[$uri])) $this->deleteObject($calendarId, $uri);
         }
         foreach ($entries as $entry) $this->upsertEntry($calendarId, $entry);
-        foreach ($absences as $absence) $this->upsertAbsence($calendarId, $absence);
+        // Upsert Urlaube nur, wenn Provider existiert
+        if ($this->providerAvailable()) {
+            foreach ($absences as $absence) $this->upsertAbsence($calendarId, $absence);
+        }
     }
 
     public function publish(CalendarEntry $entry): void {

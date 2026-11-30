@@ -18,8 +18,8 @@ use OCA\FlzCalendar\Privacy\CalendarProcessingMetadataProviderListener;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
-use OCA\FlzOrganization\PublicApi\V1\ScheduleConflictQueryEvent;
-use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
+// Class constants sind nicht verwendbar, wenn die Klasse nicht existiert
+// Verwende String-Literale für class_exists-Prüfungen
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -37,8 +37,22 @@ class Application extends App implements IBootstrap {
     public function register(IRegistrationContext $context): void {
         $context->registerServiceAlias(ShiftCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
         $context->registerServiceAlias(PersonalCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
-        $context->registerEventListener(ScheduleConflictQueryEvent::class, ScheduleConflictQueryListener::class);
-        $context->registerEventListener(IntegrationCapabilityQueryEvent::class, IntegrationCapabilityQueryListener::class);
+
+        // Registriere Event-Listener nur, wenn die Event-Klassen existieren
+        // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent',
+                ScheduleConflictQueryListener::class
+            );
+        }
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent',
+                IntegrationCapabilityQueryListener::class
+            );
+        }
+
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, CalendarPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, CalendarProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, CalendarPermissionProviderListener::class);

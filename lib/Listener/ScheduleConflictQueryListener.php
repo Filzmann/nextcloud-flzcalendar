@@ -16,10 +16,24 @@ use OCP\EventDispatcher\IEventListener;
  * Zusammenspiel: FlzUrlaub sendet ScheduleConflictQueryEvent; dieser Listener liest ausschließlich aus dem Kalender-Repository.
  * Vertrag: Der Listener verändert keine Kalendereinträge und liefert sichere, knappe Konfliktbezeichnungen.
  */
-final class ScheduleConflictQueryListener implements IEventListener {
+class ScheduleConflictQueryListener implements IEventListener {
     public function __construct(private CalendarEntryRepository $entries) {}
 
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            && class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict');
+    }
+
     public function handle(Event $event): void {
+        // Guard: Pruefe, ob die Provider-Klassen existieren
+        if (!$this->providerAvailable()) {
+            return;
+        }
+
         if (!$event instanceof ScheduleConflictQueryEvent) return;
 
         foreach ($this->entries->findRange($event->start(), $event->end(), [$event->employeeUid()]) as $entry) {

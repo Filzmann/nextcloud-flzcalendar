@@ -12,7 +12,7 @@ use OCA\FlzOrganization\PublicApi\V1\AbsenceInterval;
 use OCP\IL10N;
 
 /** Zweck: Serialisiert eigene persistierte FLZ-Einträge und datensparsame Urlaube als private VEVENTs. */
-final class ShiftCalendarEventSerializer {
+class ShiftCalendarEventSerializer {
     public function __construct(private IL10N $l10n) {}
 
     public function objectUri(CalendarEntry $entry): string {
@@ -53,7 +53,23 @@ final class ShiftCalendarEventSerializer {
         return 'flzcalendar-absence-' . $this->absenceId($absence) . '.ics';
     }
 
+    /**
+     * Seam: Ueberschreibbar für Tests, um den "Provider fehlt"-Zweig zu testen.
+     */
+    protected function providerAvailable(): bool
+    {
+        return class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AbsenceInterval');
+    }
+
     public function serializeAbsence(AbsenceInterval $absence, ?string $dateStamp = null): string {
+        // Guard: Pruefe, ob die AbsenceInterval-Klasse existiert
+        // Diese Methode wird nur aufgerufen, wenn Urlaube vorhanden sind
+        // und der Provider installiert ist
+        if (!$this->providerAvailable()) {
+            // Fallback: Gib eine leere ICs-Darstellung zurueck
+            return '';
+        }
+
         $dateStamp ??= (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Ymd\THis\Z');
         $this->assertDateStamp($dateStamp);
         $absenceId = $this->absenceId($absence);
