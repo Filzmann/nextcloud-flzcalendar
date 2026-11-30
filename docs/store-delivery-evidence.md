@@ -1,0 +1,27 @@
+# Store-Delivery Evidence – Filzmann Kalender (CAL-STORE-08)
+
+## 1. Zertifikat
+- Zertifikats-PR nextcloud/app-certificate-requests #1510 MERGED am 2026-11-30, Checks grün (validate-csr-cn, validate-folders, DCO).
+- Zertifikat ~/.nextcloud/certificates/flzcalendar.crt, CN=flzcalendar, gültig bis 2037-03-07, chmod 600. Signing-Key: ~/.nextcloud/certificates/flzcalendar.key. Niemals Keys in Repo/Doku.
+
+## 2. Signiertes Store-Paket
+- Paket: /tmp/storesign-flzcalendar/dist/flzcalendar-store-flzcalendar-store-1-signed.tar.gz (Repo-Stand Commit 099a563, Version 0.15.0-rc.2 aus appinfo/info.xml)
+- SHA-256: d83b506b695d3a40cc5af5e697eb3f15287c065043cfa95e93a0adeda44de544
+- Signierung: reproduzierbarer Build (scripts/build-app-store-candidate.sh + create-reproducible-tar-gz.sh, SOURCE_DATE_EPOCH=Commit-Zeit), dann in DDEV (nextcloud-dev) `ddev exec -d /var/www/html/html php occ integrity:sign-app --path=... --privateKey=... --certificate=...` (NC 35 hat kein appstore:sign), signature.json zurück ins Paket, repack. Keine Schlüssel im Repo/Workflow.
+
+## 3. GitHub-Release (Download-Quelle für den Store)
+- Release-Tag store-1 in Filzmann/nextcloud-flzcalendar: https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/store-1/flzcalendar-store-flzcalendar-store-1-signed.tar.gz
+- Download-URL per curl verifiziert: HTTP 200 am 2026-11-30.
+- Release-Signatur (base64 sha512, `openssl dgst -sha512 -sign <key> <tar.gz> | openssl base64 -A`): lag in /tmp/sig-flzcalendar.txt, öffentlich einsehbar im Store-API-Feld releases[].signature.
+
+## 4. Store-Registrierung und -Freigabe
+- App registriert über https://apps.nextcloud.com/developer/apps/new (App-ID flzcalendar, Zertifikat + ID-Signatur `echo -n "flzcalendar" | openssl dgst -sha512 -sign <key> | openssl base64 -A`).
+- Store-Seite: https://apps.nextcloud.com/apps/flzcalendar -> HTTP 200 am 2026-11-30.
+- Öffentliche Store-API https://apps.nextcloud.com/api/v1/apps.json listet flzcalendar mit Release version=0.15.0-rc.2, rawPlatformVersionSpec ">=33 <=35", licenses=["agpl"], isNightly=false, signatureDigest=sha512, created=2026-11-30T15:58:37.732068Z.
+- Freigabe-Zeitpunkt: 2026-11-30T15:58:37.732068Z (Eintrag in apps.json = freigegeben).
+
+## 5. Nightly vs. Stable
+- Aktuelles Release ist isNightly=false -> Stable-Kanal. Nightly-/Dev-Kanal später über separat freigegebene Nightly-Releases (Store-UI-Kennzeichnung bzw. Dev-Versionsschema); noch nicht eingerichtet, bewusst offen.
+
+## 6. Reproduktionsbefehle
+- Alle Kommandos aus Abschnitt 2-4 als kopierbare Befehlsblöcke.

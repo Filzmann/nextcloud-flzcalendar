@@ -41,7 +41,8 @@ Archiv entspricht exakt dem Commit-Stand `ac5e3cb`.
   `.vibe`, `.codex`, `AGENTS.md`, `ROADMAP.md`, keine `*.log`, keine Symlinks.
 - **Secret-Scan des entpackten Archivs:** `grep -rIl "PRIVATE KEY\|BEGIN
   CERTIFICATE REQUEST"` → 0 Treffer. Keine Zertifikate, CSR oder privaten
-  Schlüssel im Paket; Signierung bleibt CAL-STORE-08.
+  Schlüssel im Paket; Signierung siehe
+  [Store-Delivery Evidence – Filzmann Kalender (CAL-STORE-08)](store-delivery-evidence.md).
 
 ## CAL-STORE-05: Lizenz-/Urheberrechtsinventar
 

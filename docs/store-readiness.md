@@ -24,7 +24,7 @@ daher als Referenz bestehen bleibt:
   Secrets oder privaten Schlüssel; `info.xml` valide und vollständig.
 - Code-Signing über Nextcloud-Zertifikat (`occ appstore:register`/`sign`), privater
   Schlüssel geheim, `appinfo/signature.json`, erneute Signierung nach jeder
-  Paketänderung — eigener späterer Freigabeschritt (CAL-STORE-08).
+  Paketänderung — siehe [Store-Delivery Evidence – Filzmann Kalender (CAL-STORE-08)](docs/store-delivery-evidence.md).
 - Unterstützte Nextcloud-Versionen in `info.xml` (`min-version`/`max-version`);
   aktuell `33`–`35`.
 
