@@ -34,3 +34,14 @@
 - Release-Signatur (base64 sha512): /tmp/sig-flzcalendar-stable.txt
 - Signierung korrekt über das entpackte App-Verzeichnis (unpräfixierte Hash-Keys); `occ integrity:check-app flzcalendar --path=<entpackt>` Exit 0.
 - Store-Formular: neues Release 0.15.0, NC 33–35, URL + Signatur wie oben. Stable (kein „-" im Versionsstring) → auf Stable-Channel-Instanzen sichtbar.
+
+## 8. Patch-Release 0.15.1 (2026-12-01) — Provider-Missing-Guards + Standalone-Degrade
+- Version in appinfo/info.xml auf 0.15.1 erhöht, CHANGELOG ergänzt, PR #28 gemerged.
+- Guards gegen fehlende/alte `flz_organization` (PR #25, Seam `providerAvailable()` wegen 85 %-Coverage-Gate mit CI-Provider-Checkout); Wochen-/Monatsansicht degradiert ohne Ferienkalender-Provider auf leere `holidayCalendars` (PR #26, HTTP 200 statt 400/500).
+- DDEV-Standalone-Nachweis: ohne Provider-Apps alle Seiten/APIs HTTP 200, cron fehlerfrei, 0 Log-Fehler.
+- Signiertes Patch-Paket: GitHub-Release v0.15.1 in Filzmann/nextcloud-flzcalendar:
+  https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/v0.15.1/flzcalendar-store-flzcalendar-stable-2-signed.tar.gz (HTTP 200 verifiziert)
+- SHA-256: 73cc63d7446ba2975dad23cfb5d0b74453e33b752631632ad6042ed78b568605
+- Release-Signatur (base64 sha512, gegen flzcalendar.crt verifiziert): /tmp/storesign2/dist/flzcalendar-store-flzcalendar-stable-2-signed.tar.gz.sig
+- Store-Upload via API (JSON): HTTP 200 am 2026-12-01; Store-Seite apps/flzcalendar listet 0.15.0 + 0.15.1. apps.json-CDN puffert (max-age 14400s).
+- Production-Regel: ADR 0005 im Parent (keine breaking changes ab Store-Release).
