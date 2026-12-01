@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.1 (2026-12-01)
+
+- Provider-Missing-Guards: Fehlende oder zu alte `flz_organization` fuehrt nicht
+  mehr zu HTTP 500 ("Class not found"), sondern zu fail-closed Standalone-Verhalten.
+- Wochen-/Monatsansicht degradiert ohne Ferienkalender-Provider auf leere
+  `holidayCalendars` (HTTP 200 statt 400/500).
+
 ## 0.15.0 (2026-11-30)
 
 - Stabile Version für den offiziellen Nextcloud App Store (Nachfolger von 0.15.0-rc.2).
