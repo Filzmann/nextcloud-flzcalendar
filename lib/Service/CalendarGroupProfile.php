@@ -15,7 +15,9 @@ final class CalendarGroupProfile
         $definition = $this->organization->organization();
         if ($definition === null)
         {
-            return ['roles' => [], 'areas' => [], 'clusters' => []];
+            // Standalone-Fallback:Gruppennamen sind zugleich die Rollenfilter.
+            $roles = array_values($groupIds);
+            return ['roles' => $roles, 'areas' => [], 'clusters' => $roles];
         }
         $calendarRoles = array_filter($definition->roles(), static fn(array $role): bool => $role['calendarVisible']);
         uasort($calendarRoles, static function (array $left, array $right): int {

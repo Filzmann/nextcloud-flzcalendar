@@ -239,6 +239,8 @@ final class ApiController extends Controller {
         $response['shiftDefaults'] = $this->preferences->shiftDefaults($uid);
         $response['calendarSync'] = $this->shiftSync->status($uid);
         $response['organization'] = $this->settingsService->organization();
+        $response['organizationConfigured'] = $this->settingsService->organizationConfigured();
+        $response['isAdmin'] = $this->access->isAdminUser();
         $response['holidayCalendars'] = $this->holidayCalendars($response);
         return $response;
     }

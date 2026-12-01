@@ -389,7 +389,18 @@
   "Ungültige Serienkennung.": "Invalid series identifier.",
   "Ungültiger Kalenderbereich.": "Invalid calendar range.",
   "Ungültiges Kalenderdatum.": "Invalid calendar date.",
-  "Zeigt Dienste, darin liegende Termine und externe Sperrtermine in einer gemeinsamen Wochen- oder Monatsübersicht.": "Shows shifts, appointments contained in them and external blocking dates in a shared weekly or monthly overview."
+  "Zeigt Dienste, darin liegende Termine und externe Sperrtermine in einer gemeinsamen Wochen- oder Monatsübersicht.": "Shows shifts, appointments contained in them and external blocking dates in a shared weekly or monthly overview.",
+  "Mindestens eine Gruppe muss zugeordnet werden.": "At least one group must be assigned.",
+  "Unbekannte Gruppe: ": "Unknown group: ",
+  "Kalender-Gruppen zuordnen": "Assign calendar groups",
+  "Weisen Sie bestehende Gruppen dem Kalender zu, damit deren Mitglieder im Kalender sichtbar sind. Ohne Zuordnung ist nur die Administrator-Gruppe sichtbar.": "Assign existing groups to the calendar so that their members are visible in the calendar. Without an assignment, only the admin group is visible.",
+  "Zuordnung speichern": "Save assignment",
+  "Keine Gruppen vorhanden.": "No groups available.",
+  "Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.": "Group assignment saved. The calendar now shows the selected groups.",
+  "{count} Mitglied:::{count} Mitglieder": [
+   "{count} member",
+   "{count} members"
+  ]
  },
  "pluralForm": "nplurals=2; plural=(n != 1);"
 }

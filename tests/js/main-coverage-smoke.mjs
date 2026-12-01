@@ -25,6 +25,8 @@ const data = () => ({
     calendarSync: { enabled: true, calendarName: 'Team calendar' },
     holidayCalendars: [{ year: 2026, publicHolidays: [] }],
     organization: { staffRoleGroups: ['staff-a'] },
+    organizationConfigured: false,
+    isAdmin: true,
 });
 
 class ApiClient {
@@ -132,6 +134,11 @@ class WeekNavigation {
     constructor(options) { this.options = options; this.renders = 0; WeekNavigation.last = this; }
     render() { this.renders += 1; }
 }
+class OnboardingBanner {
+    static last;
+    constructor(options) { this.options = options; this.refreshes = []; OnboardingBanner.last = this; }
+    refresh(viewContext) { this.refreshes.push(viewContext); return Promise.resolve(); }
+}
 class EntryWorkflow {
     static last;
     constructor(options) { this.options = options; EntryWorkflow.last = this; }
@@ -164,7 +171,7 @@ const context = {
             },
             components: {
                 TabNavigation, CalendarCell, WeekTable, EntryDialog, MeetingFinder, ShiftDefaults,
-                ShiftCalendarSync, ExternalCalendars, CalendarFilters, WeekNavigation,
+                ShiftCalendarSync, ExternalCalendars, CalendarFilters, WeekNavigation, OnboardingBanner,
             },
         },
     },
@@ -183,6 +190,21 @@ if (!calls.some(call => call[0] === 'week') || !state.data?.entries[0].hydrated
     || ShiftDefaults.last.values.length !== 1 || ShiftCalendarSync.last.values.length !== 1
     || ExternalCalendars.last.loads !== 1 || !Notice.last.messages.some(item => item[1] === 'Google-Kalender wurde verbunden.')) {
     throw new Error('Initiale App-Orchestrierung lädt, hydriert oder rendert den Wochenzustand nicht vollständig.');
+}
+if (OnboardingBanner.last.refreshes.length !== 1
+    || OnboardingBanner.last.refreshes[0].organizationConfigured !== false
+    || OnboardingBanner.last.refreshes[0].isAdmin !== true) {
+    throw new Error('Onboarding-Banner erhält nach dem Laden keinen View-Kontext mit Organisations- und Admin-Flag.');
+}
+const weekCallsBeforeOnboardingSave = calls.filter(call => call[0] === 'week').length;
+await OnboardingBanner.last.options.onSaved({ assigned: ['admin'] });
+if (calls.filter(call => call[0] === 'week').length !== weekCallsBeforeOnboardingSave + 1
+    || !Notice.last.messages.some(item => item[1] === 'Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.')) {
+    throw new Error('Gespeicherte Gruppenzuordnung lädt den Kalender nicht neu und wird nicht bestätigt.');
+}
+OnboardingBanner.last.options.onError(new Error('onboarding failed'));
+if (!Notice.last.messages.some(item => item[0] === 'error' && String(item[1]).includes('onboarding failed'))) {
+    throw new Error('Onboarding-Fehler werden nicht als Fehlermeldung angezeigt.');
 }
 if (ApiClient.last.options.errorMessage({ error: 'safe error' }, 400) !== 'safe error'
     || ApiClient.last.options.errorMessage({ message: 'message' }, 400) !== 'message'

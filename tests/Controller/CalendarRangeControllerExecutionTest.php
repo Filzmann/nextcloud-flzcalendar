@@ -40,6 +40,7 @@ namespace OCA\FlzCalendar\Service {
         public function visibleEmployees(): array { return [['uid' => 'person-a', 'roles' => [], 'areas' => []]]; }
         public function currentUser(): ?\OCP\IUser { return new class implements \OCP\IUser { public function getUID(): string { return 'viewer'; } }; }
         public function currentProfile(): array { return ['roles' => [], 'areas' => []]; }
+        public function isAdminUser(): bool { return true; }
     }
     class CalendarService {
         public array $calls = [];
@@ -48,7 +49,7 @@ namespace OCA\FlzCalendar\Service {
             return ['start' => $start->format('Y-m-d'), 'end' => $end->format('Y-m-d'), 'employees' => $employees, 'entries' => [], 'absences' => []];
         }
     }
-    class CalendarSettingsService { public function organization(): array { return []; } }
+    class CalendarSettingsService { public function organization(): array { return []; } public function organizationConfigured(): bool { return true; } }
     class CalendarPreferenceService {
         public function filterDefault(string $uid, array $employees, array $roles, array $areas): ?array { return ['period' => 'month']; }
         public function shiftDefaults(string $uid): array { return []; }
