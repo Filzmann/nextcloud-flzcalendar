@@ -24,7 +24,13 @@ oder ungültiger Organisationsprovider schließt Organisationssicht und
 organisationsbasierte Fachrechte kontrolliert; die ausdrücklich dokumentierte
 native Kalender-Adminausnahme bleibt davon getrennt.
 
-Filzmann Kalender funktioniert einzeln. Ohne Filzmann Urlaubsplanung stehen manuelle Sperrtermine zur Verfügung; die read-only Urlaubsmarkierungen entfallen.
+Filzmann Kalender funktioniert einzeln — auch installiert direkt aus dem
+Nextcloud App Store ohne Begleit-Apps. Fehlende oder zu alte optionale
+Provider (`flz_organization`, FlzPlaner, Filzmann Urlaubsplanung) erzeugen
+keine Fehler, sondern fail-closed Standalone-Verhalten (z. B. leere
+`holidayCalendars` und `planningConflictStatus: available`). Ohne Filzmann
+Urlaubsplanung stehen manuelle Sperrtermine zur Verfügung; die read-only
+Urlaubsmarkierungen entfallen.
 
 Ist FlzPlaner aktiv, erscheinen belegte Assistenzschichten über den
 öffentlichen V1-Konfliktvertrag von `flz_organization` als nicht bearbeitbare Sperrzeiten.
