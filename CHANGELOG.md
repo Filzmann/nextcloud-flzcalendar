@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.2 (2026-12-01)
+
+- Onboarding für Store-Neuinstallationen ohne Organisationsdefinition: Der Kalender
+  zeigt per Default die `admin`-Gruppe, und Admins erhalten ein Banner, um vorhandene
+  Nextcloud-Gruppen dem Kalender zuzuordnen (GET/PUT `/api/admin/onboarding`,
+  admin-gated, serverseitig gegen den GroupManager validiert).
+- Standalone-Fallback: Ohne Organisationsdefinition sind die zugeordneten Gruppen
+  sichtbar und deren Mitglieder leseberichtigt; ohne Zuordnung bleibt es bei `admin`.
+- Rückwärtskompatibilität (ADR 0005): rein additiv — neue AppConfig
+  `calendar_visible_groups` (Default `['admin']`), neue optionale Felder
+  `organizationConfigured`/`isAdmin` in der Wochen-/Monatsantwort, neue Endpunkte;
+  bestehende Antworten und Rechte bleiben unverändert.
+
 ## 0.15.1 (2026-12-01)
 
 - Provider-Missing-Guards: Fehlende oder zu alte `flz_organization` fuehrt nicht
