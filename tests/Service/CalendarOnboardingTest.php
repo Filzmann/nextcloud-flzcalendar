@@ -96,12 +96,12 @@ namespace {
     }
 
     final class FakeGroupManager implements \OCP\IGroupManager {
-        /** @param array<string,\OCP\IGroup> $groups */
-        public function __construct(private array $groups, private array $admins = ['admin']) {}
+        /** @param array<string,\OCP\IGroup> $groups @param array<string,list<string>> $membership */
+        public function __construct(private array $groups, private array $admins = ['admin'], private array $membership = []) {}
         public function get(string $gid): ?\OCP\IGroup { return $this->groups[$gid] ?? null; }
         public function search(string $search): array { return array_values($this->groups); }
         public function isAdmin(string $uid): bool { return in_array($uid, $this->admins, true); }
-        public function getUserGroupIds($user): array { return $user === null ? [] : [$user->getUID() === 'admin' ? 'admin' : 'other']; }
+        public function getUserGroupIds($user): array { return $user === null ? [] : ($this->membership[$user->getUID()] ?? ['other']); }
     }
 
     final class FakeUserManager implements \OCP\IUserManager {
@@ -116,12 +116,13 @@ namespace {
 
     $adminUser = onboardingUser('admin');
     $pfkUser = onboardingUser('pfk-1');
+    $strangerUser = onboardingUser('stranger');
     $groups = [
         'admin' => onboardingGroup('admin', [$adminUser]),
         'flz-PFK' => onboardingGroup('flz-PFK', [$pfkUser]),
     ];
-    $groupManager = new FakeGroupManager($groups);
-    $userManager = new FakeUserManager(['admin' => $adminUser, 'pfk-1' => $pfkUser]);
+    $groupManager = new FakeGroupManager($groups, ['admin'], ['admin' => ['admin'], 'pfk-1' => ['flz-PFK'], 'stranger' => ['other']]);
+    $userManager = new FakeUserManager(['admin' => $adminUser, 'pfk-1' => $pfkUser, 'stranger' => $strangerUser]);
     $session = new FakeUserSession();
     $session->user = $adminUser;
     $appConfig = new FakeAppConfig();
@@ -149,6 +150,20 @@ namespace {
     if (array_column($visible, 'uid') !== ['pfk-1']) {
         throw new RuntimeException('Nach Zuordnung muss die gewählte Gruppe sichtbar sein.');
     }
+
+    // 2b) Standalone-Zugriff: Admin und Mitglieder zugeordneter Gruppen duerfen sehen, Fremde nicht
+    if (!$access->canView()) {
+        throw new RuntimeException('Admin muss im Standalone-Modus sehen duerfen.');
+    }
+    $session->user = $pfkUser;
+    if (!$access->canView()) {
+        throw new RuntimeException('Mitglied einer zugeordneten Gruppe muss im Standalone-Modus sehen duerfen.');
+    }
+    $session->user = $strangerUser;
+    if ($access->canView() || $access->visibleEmployees() !== []) {
+        throw new RuntimeException('Konto ohne zugeordnete Gruppe darf im Standalone-Modus nicht sehen.');
+    }
+    $session->user = $adminUser;
     try {
         $onboarding->saveAssignedGroups(['does-not-exist']);
         throw new RuntimeException('Unbekannte Gruppe muss abgelehnt werden.');
