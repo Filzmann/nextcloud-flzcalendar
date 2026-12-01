@@ -29,7 +29,8 @@ namespace OCA\FlzCalendar\Service {
     class HolidayCalendar { public function __construct(private int $year) {} public function toArray(): array { return ['year' => $this->year, 'publicHolidays' => []]; } }
     class OrganizationHolidayCalendarService {
         public array $calls = [];
-        public function forYear(int $year): HolidayCalendar { $this->calls[] = $year; return new HolidayCalendar($year); }
+        public bool $available = true;
+        public function tryForYear(int $year): ?HolidayCalendar { $this->calls[] = $year; return $this->available ? new HolidayCalendar($year) : null; }
     }
 }
 namespace OCA\FlzCalendar\Service {
@@ -97,6 +98,13 @@ namespace {
     if ($controller->range('kein-datum', '2026-08-03')->getStatus() !== 400 || $logger->errors === []) {
         throw new RuntimeException('Ungültiger Monatsbereich wird nicht sicher behandelt und protokolliert.');
     }
+    // Standalone-Fall: Provider fehlt -> tryForYear liefert null, die Ansicht bleibt ohne Ferienkalender nutzbar
+    $holidays->available = false;
+    $standalone = $controller->range('2026-06-29', '2026-08-03');
+    if ($standalone->getStatus() !== 200 || ($standalone->getData()['holidayCalendars'] ?? ['x']) !== []) {
+        throw new RuntimeException('Fehlender Ferienkalender-Provider muss die Ansicht auf leere holidayCalendars degradieren, nicht auf Fehler.');
+    }
+    $holidays->available = true;
 
     echo "CalendarRangeControllerExecutionTest: OK\n";
 }

@@ -48,6 +48,7 @@ namespace OCA\FlzCalendar\Repository {
 
 namespace {
     use OCA\FlzCalendar\Service\OrganizationRuntime;
+    use OCA\FlzCalendar\Service\OrganizationHolidayCalendarService;
     use OCA\FlzCalendar\Service\AbsenceService;
     use OCA\FlzCalendar\Service\PlanningConflictService;
     use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
@@ -101,6 +102,14 @@ namespace {
         throw new \RuntimeException('holidayCalendar() should return null when provider not available');
     }
     echo "  PASS: All methods returned empty values\n\n";
+
+    // Test 1b: OrganizationHolidayCalendarService degradiert ohne Provider auf null (kein Throw)
+    echo "Test 1b: OrganizationHolidayCalendarService.tryForYear() = null (via Seam)\n";
+    $holidayService = new OrganizationHolidayCalendarService($runtime);
+    if ($holidayService->tryForYear(2026) !== null) {
+        throw new \RuntimeException('tryForYear() should return null when provider not available');
+    }
+    echo "  PASS: tryForYear() returned null without exception\n\n";
 
     // Test 2: OrganizationRuntime mit providerAvailable() = true (Normal-Modus)
     echo "Test 2: OrganizationRuntime with providerAvailable() = true (Normal mode)\n";

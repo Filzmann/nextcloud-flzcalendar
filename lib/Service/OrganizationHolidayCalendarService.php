@@ -15,14 +15,13 @@ final class OrganizationHolidayCalendarService
     {
     }
 
-    public function forYear(int $year): object
+    /**
+     * Standalone-faehig: Liefert null statt zu werfen, wenn der Provider fehlt oder
+     * kein Ferienkalender-Snapshot verfuegbar ist.
+     */
+    public function tryForYear(int $year): ?object
     {
-        $snapshot = $this->organization->holidayCalendar($year);
-        if ($snapshot === null)
-        {
-            throw new RuntimeException('Der Organisations-Ferienkalender ist nicht verfügbar.');
-        }
-        return $snapshot;
+        return $this->organization->holidayCalendar($year);
     }
 
     /**
