@@ -9,6 +9,7 @@ use OCA\FlzCalendar\Http\LocalizedErrorResponseFactory;
 use OCA\FlzCalendar\Service\CalendarOnboardingService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -33,6 +34,7 @@ final class OnboardingAdminController extends Controller {
         parent::__construct(Application::APP_ID, $request);
     }
 
+    #[NoCSRFRequired]
     public function show(): JSONResponse {
         if (!$this->isAdmin()) return $this->errors->create('forbidden', 'Keine Berechtigung.', Http::STATUS_FORBIDDEN);
         $assigned = $this->onboarding->assignedGroups();
@@ -53,6 +55,7 @@ final class OnboardingAdminController extends Controller {
         ]);
     }
 
+    #[NoCSRFRequired]
     public function save(): JSONResponse {
         if (!$this->isAdmin()) return $this->errors->create('forbidden', 'Keine Berechtigung.', Http::STATUS_FORBIDDEN);
         $groups = $this->request->getParam('groups', []);

@@ -125,7 +125,12 @@ final class CalendarAccessService {
 
     private function isOrganizationMember(array $groupIds): bool {
         $definition = $this->definition();
-        return $definition !== null && array_intersect($groupIds, $definition->roleGroupIds()) !== [];
+        if ($definition !== null) {
+            return array_intersect($groupIds, $definition->roleGroupIds()) !== [];
+        }
+        // Standalone-Fallback: ohne Organisationsdefinition gelten die per
+        // Onboarding zugeordneten Gruppen (Default: admin).
+        return array_intersect($groupIds, $this->onboarding->assignedGroups()) !== [];
     }
 
     private function definition(): ?CalendarOrganization

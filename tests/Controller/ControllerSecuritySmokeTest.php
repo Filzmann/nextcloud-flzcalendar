@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 $source = file_get_contents(__DIR__ . '/../../lib/Controller/ApiController.php');
 $meetingSource = file_get_contents(__DIR__ . '/../../lib/Controller/MeetingController.php');
+$onboardingSource = file_get_contents(__DIR__ . '/../../lib/Controller/OnboardingAdminController.php');
 $routes = file_get_contents(__DIR__ . '/../../appinfo/routes.php');
-if ($source === false || $meetingSource === false || $routes === false) throw new RuntimeException('Controllervertrag konnte nicht gelesen werden.');
+if ($source === false || $meetingSource === false || $onboardingSource === false || $routes === false) throw new RuntimeException('Controllervertrag konnte nicht gelesen werden.');
 if (!str_contains($source, 'use DateTimeImmutable;') || !str_contains($source, 'new DateTimeImmutable($start)')) throw new RuntimeException('Wochencontroller löst DateTimeImmutable nicht aus dem globalen Namespace auf.');
 
 foreach (['create', 'update', 'delete'] as $method) {
@@ -45,6 +46,18 @@ foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntr
 }
 if (str_contains($source, 'Response::STATUS_') || !str_contains($source, 'Http::STATUS_BAD_REQUEST')) {
     throw new RuntimeException('Controller verwendet nicht den Nextcloud-HTTP-Statusvertrag.');
+}
+foreach (['show', 'save'] as $method) {
+    if (!preg_match('/#\[NoCSRFRequired\]\s+public function ' . $method . '\b/s', $onboardingSource)) {
+        throw new RuntimeException("Onboarding-Endpunkt {$method} traegt kein NoCSRFRequired (Requesttoken-Header des Shared-Clients).");
+    }
+}
+if (str_contains($onboardingSource, 'NoAdminRequired') || str_contains($onboardingSource, 'PublicPage')) {
+    throw new RuntimeException('Onboarding-Admin-Endpunkt darf die Adminpruefung nicht per Attribut oeffnen.');
+}
+if (!str_contains($onboardingSource, 'isAdmin()')) throw new RuntimeException('Onboarding-Admin-Endpunkt prueft den Adminstatus nicht serverseitig.');
+foreach (["'onboarding_admin#show'", "'onboarding_admin#save'", "'/api/admin/onboarding'"] as $route) {
+    if (!str_contains($routes, $route)) throw new RuntimeException("Onboarding-Route fehlt: {$route}");
 }
 
 echo "ControllerSecuritySmokeTest: OK\n";
