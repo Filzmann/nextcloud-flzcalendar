@@ -93,12 +93,18 @@ await repository.meetingGaps('2026-07-06', ['a', 'b'], 45);
 await repository.blockMeeting('start', 'end', ['a', 'b'], 'Planning');
 await repository.updateMeeting('meeting/id', 'start-2', 'end-2', 'Updated');
 await repository.removeMeeting('meeting/id');
-if (repository.calls.length !== 16
+await repository.onboarding();
+await repository.saveOnboarding(['admin', 'flz-PFK']);
+if (repository.calls.length !== 18
     || repository.calls[3][0] !== '/api/entries/id%2F1'
     || repository.calls[3][1].method !== 'PUT'
     || JSON.parse(repository.calls[3][1].body).seriesScope !== 'series'
     || repository.calls[10][0] !== '/api/external-calendars/manual%2Fprovider'
-    || repository.calls[15][0] !== '/api/meetings/meeting%2Fid') {
+    || repository.calls[15][0] !== '/api/meetings/meeting%2Fid'
+    || repository.calls[16][0] !== '/api/admin/onboarding'
+    || repository.calls[17][0] !== '/api/admin/onboarding'
+    || repository.calls[17][1].method !== 'PUT'
+    || JSON.parse(repository.calls[17][1].body).groups[1] !== 'flz-PFK') {
     throw new Error('CalendarRepository bildet Pfade, Methoden oder Payloads nicht vollständig stabil ab.');
 }
 
@@ -389,5 +395,83 @@ const seriesDialog = workflowDocument.body.children.at(-1);
 await seriesDialog.children[3].fire('click');
 if (await seriesPromise !== 'series' || !seriesDialog.removed) throw new Error('Seriendialog liefert den gewählten Scope nicht zurück.');
 if (workflowReloads < 5) throw new Error('Erfolgreiche Mutationen laden den Kalender nicht erneut.');
+
+// OnboardingBanner: visibility gating, group rendering, save payload and error paths.
+const bannerCalls = [];
+const bannerRepository = {
+    async onboarding() {
+        if (bannerRepository.failLoad) throw new Error('load failed');
+        return {
+            configured: false,
+            assigned: ['admin'],
+            groups: [
+                { gid: 'admin', displayName: 'Administratoren', members: 2, assigned: true },
+                { gid: 'flz-PFK', displayName: 'Pflege', members: 5, assigned: false },
+            ],
+        };
+    },
+    async saveOnboarding(groups) {
+        if (bannerRepository.failSave) throw new Error('save failed');
+        bannerCalls.push(['save', groups]);
+        return { assigned: groups, configured: false };
+    },
+};
+const bannerContext = { window: { FlzCalendar: { l10n } }, document: documentFor({}), Object, JSON };
+load('../../js/components/onboarding-banner.js', bannerContext);
+const OnboardingBanner = bannerContext.window.FlzCalendar.components.OnboardingBanner;
+const bannerContainer = new FakeNode();
+const banner = new OnboardingBanner({
+    container: bannerContainer,
+    repository: bannerRepository,
+    onSaved: result => bannerCalls.push(['saved', result.assigned]),
+    onError: error => bannerCalls.push(['error', String(error)]),
+});
+await banner.refresh({ organizationConfigured: true, isAdmin: true });
+await banner.refresh({ organizationConfigured: false, isAdmin: false });
+await banner.refresh(null);
+if (!bannerContainer.hidden || bannerContainer.children.length !== 0) {
+    throw new Error('Onboarding-Banner blendet sich nicht für konfigurierte Organisation, Nicht-Admins oder fehlenden Kontext aus.');
+}
+await banner.refresh({ organizationConfigured: false, isAdmin: true });
+if (bannerContainer.hidden || bannerContainer.children.length !== 1 || banner.checkboxes.length !== 2) {
+    throw new Error('Onboarding-Banner rendert keine Gruppenliste für Admins ohne Organisation.');
+}
+if (banner.checkboxes[0].checked !== true || banner.checkboxes[0].dataset.gid !== 'admin'
+    || banner.checkboxes[1].checked !== false || !bannerContainer.children[0].children[2].children[1].children[0].children[1].textContent.includes('5 Mitglieder')) {
+    throw new Error('Onboarding-Banner übernimmt die serverseitige Vorbelegung oder die Mitgliederzahl nicht.');
+}
+banner.checkboxes[0].checked = false;
+banner.checkboxes[1].checked = true;
+await banner.save();
+if (JSON.stringify(bannerCalls[0]) !== JSON.stringify(['save', ['flz-PFK']])
+    || JSON.stringify(bannerCalls[1]) !== JSON.stringify(['saved', ['flz-PFK']])
+    || !bannerContainer.hidden) {
+    throw new Error('Onboarding-Banner speichert nicht die gewählten Gruppen oder blendet sich danach nicht aus.');
+}
+await banner.refresh({ organizationConfigured: false, isAdmin: true });
+banner.checkboxes.forEach(checkbox => { checkbox.checked = false; });
+await banner.save();
+if (!bannerCalls.some(call => call[0] === 'error' && call[1].includes('Mindestens eine Gruppe'))) {
+    throw new Error('Onboarding-Banner verweigert das Speichern ohne gewählte Gruppe nicht.');
+}
+await banner.refresh({ organizationConfigured: false, isAdmin: true });
+banner.checkboxes[1].checked = true;
+bannerRepository.failSave = true;
+await banner.save();
+if (!bannerCalls.some(call => call[0] === 'error' && call[1].includes('save failed'))) {
+    throw new Error('Onboarding-Banner meldet Speicherfehler nicht über onError.');
+}
+bannerRepository.failSave = false;
+bannerRepository.failLoad = true;
+const failingBanner = new OnboardingBanner({
+    container: new FakeNode(),
+    repository: bannerRepository,
+    onSaved: () => {},
+    onError: error => bannerCalls.push(['error', String(error)]),
+});
+await failingBanner.refresh({ organizationConfigured: false, isAdmin: true });
+if (!bannerCalls.some(call => call[0] === 'error' && call[1].includes('load failed'))) {
+    throw new Error('Onboarding-Banner meldet Ladefehler nicht über onError.');
+}
 
 console.log('Component coverage smoke: OK');

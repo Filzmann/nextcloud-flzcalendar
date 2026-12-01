@@ -39,6 +39,14 @@
             return this.request('/api/preferences/calendar-sync', { method: 'PUT', body: JSON.stringify({ enabled }) });
         }
 
+        onboarding() {
+            return this.request('/api/admin/onboarding');
+        }
+
+        saveOnboarding(groups) {
+            return this.request('/api/admin/onboarding', { method: 'PUT', body: JSON.stringify({ groups }) });
+        }
+
         externalCalendars() {
             return this.request('/api/external-calendars');
         }

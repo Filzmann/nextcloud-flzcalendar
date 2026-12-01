@@ -55,6 +55,14 @@
         leadershipStaffRoles,
         onChange: renderTable,
     });
+    const onboardingBanner = new window.FlzCalendar.components.OnboardingBanner({
+        repository,
+        onSaved: async () => {
+            await load();
+            show(l10n.t('Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.'));
+        },
+        onError: error => show(error, true),
+    });
     const weekNavigation = new window.FlzCalendar.components.WeekNavigation({
         state,
         onWeekChange: load,
@@ -148,6 +156,7 @@
             renderTable();
             tabs.show(state.activeTab, false);
             show('');
+            onboardingBanner.refresh(data);
         } catch (error) {
             if (sequence === loadSequence) show(error, true);
         }

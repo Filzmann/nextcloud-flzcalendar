@@ -41,4 +41,10 @@ final class CalendarSettingsService
     {
         return $this->organization->organization()?->toArray() ?? [];
     }
+
+    /** True, sobald eine gültige Organisationsdefinition bereitsteht (kein Onboarding nötig). */
+    public function organizationConfigured(): bool
+    {
+        return $this->organization->organization() !== null;
+    }
 }

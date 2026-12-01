@@ -24,6 +24,7 @@ translation('flzcalendar');
 \OCP\Util::addScript('flzcalendar', 'components/tab-navigation');
 \OCP\Util::addScript('flzcalendar', 'components/week-navigation');
 \OCP\Util::addScript('flzcalendar', 'components/week-table');
+\OCP\Util::addScript('flzcalendar', 'components/onboarding-banner');
 \OCP\Util::addScript('flzcalendar', 'main');
 \OCP\Util::addStyle('flzcalendar', 'style');
 ?>
@@ -36,6 +37,7 @@ translation('flzcalendar');
         </div>
     </header>
     <div id="flz-calendar-notice" role="status" aria-live="polite"></div>
+    <div id="flz-calendar-onboarding" hidden></div>
     <nav class="flz-calendar-tabs" role="tablist" aria-label="<?php p($l->t('Filzmann-Kalender-Bereiche')); ?>">
         <button type="button" id="flz-calendar-tab-calendar" role="tab" aria-controls="flz-calendar-calendar-view" aria-selected="true"><?php p($l->t('Kalender')); ?></button>
         <button type="button" id="flz-calendar-tab-settings" role="tab" aria-controls="flz-calendar-settings-view" aria-selected="false"><?php p($l->t('Einstellungen')); ?></button>

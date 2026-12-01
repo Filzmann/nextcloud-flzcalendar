@@ -22,12 +22,18 @@ final class CalendarAccessService {
         private IUserManager $users,
         private CalendarGroupProfile $profiles,
         private OrganizationRuntime $organization,
+        private CalendarOnboardingService $onboarding,
     )
     {
     }
 
     public function currentUser(): ?IUser {
         return $this->session->getUser();
+    }
+
+    public function isAdminUser(): bool {
+        $user = $this->currentUser();
+        return $user !== null && $this->groups->isAdmin($user->getUID());
     }
 
     public function canView(): bool {
@@ -71,14 +77,26 @@ final class CalendarAccessService {
         $definition = $this->definition();
         if ($definition === null)
         {
-            return [];
-        }
-        foreach ($definition->roleGroupIds(static fn(array $role): bool => ($role['calendarVisible'] ?? false) === true) as $role) {
-            $group = $this->groups->get($role);
-            if ($group === null) continue;
+            // Standalone-Fallback: ohne Organisationsdefinition sind die per
+            // Onboarding zugeordneten Gruppen sichtbar (Default: admin).
+            foreach ($this->onboarding->assignedGroups() as $gid) {
+                $group = $this->groups->get($gid);
+                if ($group === null) continue;
 
-            foreach ($group->getUsers() as $user) {
-                $byUid[$user->getUID()] = $user;
+                foreach ($group->getUsers() as $user) {
+                    $byUid[$user->getUID()] = $user;
+                }
+            }
+        }
+        else
+        {
+            foreach ($definition->roleGroupIds(static fn(array $role): bool => ($role['calendarVisible'] ?? false) === true) as $role) {
+                $group = $this->groups->get($role);
+                if ($group === null) continue;
+
+                foreach ($group->getUsers() as $user) {
+                    $byUid[$user->getUID()] = $user;
+                }
             }
         }
 

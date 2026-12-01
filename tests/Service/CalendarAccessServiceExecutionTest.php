@@ -30,6 +30,11 @@ namespace OCA\FlzCalendar\Service {
         public function organization(): ?CalendarOrganization { return new CalendarOrganization(); }
         public function canManage(...$arguments): bool { $this->calls[] = $arguments; return $this->allowed; }
     }
+    final class CalendarOnboardingService {
+        public array $assigned = ['admin'];
+        public function assignedGroups(): array { return $this->assigned; }
+        public function organizationConfigured(): bool { return true; }
+    }
     final class CalendarGroupProfile {
         public function get(array $groups): array {
             return [
@@ -45,6 +50,7 @@ namespace {
 
     use OCA\FlzCalendar\Service\CalendarAccessService;
     use OCA\FlzCalendar\Service\CalendarGroupProfile;
+    use OCA\FlzCalendar\Service\CalendarOnboardingService;
     use OCA\FlzCalendar\Service\OrganizationRuntime;
     use OCP\IGroupManager;
     use OCP\IUser;
@@ -93,6 +99,7 @@ namespace {
         $users,
         new CalendarGroupProfile(),
         $organization,
+        new CalendarOnboardingService(),
     );
 
     if ($access->currentUser() !== null || $access->canView() || $access->canManage('alpha')
