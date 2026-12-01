@@ -250,7 +250,10 @@ final class ApiController extends Controller {
         $lastVisibleDay = $end->modify('-1 day');
         $calendars = [];
         for ($year = (int)$start->format('Y'); $year <= (int)$lastVisibleDay->format('Y'); $year++) {
-            $calendars[] = $this->holidays->forYear($year)->toArray();
+            $snapshot = $this->holidays->tryForYear($year);
+            if ($snapshot !== null) {
+                $calendars[] = $snapshot->toArray();
+            }
         }
         return $calendars;
     }
