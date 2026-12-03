@@ -45,3 +45,10 @@
 - Release-Signatur (base64 sha512, gegen flzcalendar.crt verifiziert): /tmp/storesign2/dist/flzcalendar-store-flzcalendar-stable-2-signed.tar.gz.sig
 - Store-Upload via API (JSON): HTTP 200 am 2026-12-01; Store-Seite apps/flzcalendar listet 0.15.0 + 0.15.1. apps.json-CDN puffert (max-age 14400s).
 - Production-Regel: ADR 0005 im Parent (keine breaking changes ab Store-Release).
+
+## 9. Patch-Release 0.15.3 (2026-12-03)
+- Version 0.15.3 in `appinfo/info.xml`, CHANGELOG ergänzt; Commit 8f83503 auf Branch `release/flzcalendar-0.15.3` (gepusht, PR #34 offen — main ist per Branch-Protection PR-pflichtig).
+- Inhalt: Handbuch-Screenshots inkl. Meetinglücke-Dialog gegen echte DDEV-Ansichten ausgetauscht (docs-only, rückwärtskompatibel).
+- Store-Kandidat: `dist/flzcalendar-store-0.15.3.tar.gz` (Gate grün); signiert `dist/flzcalendar-store-v0.15.3-signed.tar.gz`, SHA-256 `b2fa52b5647a3b12cc6d3a1c7af95ebf42597983f87b631dcf90a2ccb15b608b`; signature.json 163 Hashes; `occ integrity:check-app` Exit 0 + manuell sha512 163/163.
+- GitHub-Release v0.15.3 (Commit 8f83503): https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/v0.15.3/flzcalendar-store-v0.15.3-signed.tar.gz (HTTP 200 verifiziert).
+- Store-Upload: POST /api/v1/apps/releases (JSON) → HTTP 201 am 2026-12-03; Store-Seite apps/flzcalendar listet 0.15.3.
