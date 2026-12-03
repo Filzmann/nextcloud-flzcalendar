@@ -114,3 +114,13 @@ Stand: 29. November 2026.
 - **Testanpassung:** `tests/Ui/L10nCatalogContractTest.php` angepasst, um `description`-Tags mit
   `lang`-Attributen zu ignorieren (diese sind bereits lokalisiert und benötigen keine
   l10n-Katalogeinträge).
+
+## Store-Kandidat rc-gate-2026-12-03 (03.12.2026)
+
+`scripts/build-app-store-candidate.sh --app flzcalendar --label rc-gate-2026-12-03`
+aus sauberem Commit 629b47b: alle Maschinenprüfungen OK (Archivwurzel
+`flzcalendar/`, keine Entwicklungsdateien, AGPL-Lizenz, l10n-Kataloge, kein
+LocalBase-Bezug, Handbuch-Vertrag vollständig mit den neuen Screenshots,
+PHP-Lint, Handbuch-PDF im Paket). Artefakt + Evidence:
+`dist/flzcalendar-store-rc-gate-2026-12-03.tar.gz(.evidence.json)`.
+DDEV-HTTP-Smoke auf NC 35.0.3 grün (`tests/http-smoke.sh` exit 0).
