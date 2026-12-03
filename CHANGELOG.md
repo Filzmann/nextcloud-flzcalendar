@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.15.3 (2026-12-03)
+
 - Handbuch-Screenshots gegen echte App-Ansichten ausgetauscht: Wochenplan,
   Monatsplan, Filter/Personenvergleich, Meetinglückensuche (Suche und
   Ergebnis), Einstellungs-Tab und Admin-Bereich. Alle Bilder wurden in der
