@@ -105,7 +105,22 @@ Stand: 29. November 2026.
   - EN: "Shift and appointment planning with weekly/monthly matrix, shifts, appointments, meeting gap search, standard shift times, absence markers and optional CalDAV sync. Open app by Filzmann Software – learn more at https://simonbeyer.de/filzmann/"
 - **Inhalt:** Faktische, kompakte Store-Beschreibung mit Fokus auf Dienst- und Terminplanung;
   ein dezenter Cross-Product-Hinweis auf https://simonbeyer.de/filzmann/ gemäß Store-Strategie.
+- **Screenshots für das Store-Listing (Stand 03.12.2026):** echte App-Ansichten mit
+  ausschließlich synthetischen Demo-Daten liegen in `docs/manual/screenshots/`
+  (Wochenplan, Monatsplan, Filter/Personenvergleich, Meetinglückensuche, Einstellungen,
+  Admin-Bereich; Manifest in `docs/manual/screenshots.tsv`). Sie bebildern die oben
+  finalisierte Beschreibung und werden beim Store-Listing manuell hochgeladen.
 - **name und id:** unverändert (`<name>Filzmann Kalender</name>`, `<id>flzcalendar</id>`).
 - **Testanpassung:** `tests/Ui/L10nCatalogContractTest.php` angepasst, um `description`-Tags mit
   `lang`-Attributen zu ignorieren (diese sind bereits lokalisiert und benötigen keine
   l10n-Katalogeinträge).
+
+## Store-Kandidat rc-gate-2026-12-03 (03.12.2026)
+
+`scripts/build-app-store-candidate.sh --app flzcalendar --label rc-gate-2026-12-03`
+aus sauberem Commit 629b47b: alle Maschinenprüfungen OK (Archivwurzel
+`flzcalendar/`, keine Entwicklungsdateien, AGPL-Lizenz, l10n-Kataloge, kein
+LocalBase-Bezug, Handbuch-Vertrag vollständig mit den neuen Screenshots,
+PHP-Lint, Handbuch-PDF im Paket). Artefakt + Evidence:
+`dist/flzcalendar-store-rc-gate-2026-12-03.tar.gz(.evidence.json)`.
+DDEV-HTTP-Smoke auf NC 35.0.3 grün (`tests/http-smoke.sh` exit 0).

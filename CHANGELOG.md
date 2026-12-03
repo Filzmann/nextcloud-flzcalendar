@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+## 0.15.3 (2026-12-03)
+
+- Handbuch-Screenshots gegen echte App-Ansichten ausgetauscht: Wochenplan,
+  Monatsplan, Filter/Personenvergleich, Meetinglückensuche (Suche und
+  Ergebnis), Einstellungs-Tab und Admin-Bereich. Alle Bilder wurden in der
+  lokalen DDEV-Umgebung mit dem synthetischen Demo-Pack aufgenommen
+  (`docs/manual/screenshots/`, Manifest in `screenshots.tsv`); das
+  Handbuch referenziert jeden Eintrag.
+
 ## 0.15.2 (2026-12-01)
 
 - Onboarding für Store-Neuinstallationen ohne Organisationsdefinition: Der Kalender
