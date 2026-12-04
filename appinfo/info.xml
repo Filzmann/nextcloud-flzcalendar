@@ -11,6 +11,8 @@
 - Dienste, Termine, Standard-Dienstzeiten und Meeting-Lückensuche
 - Optionale CalDAV-Kalenderverbindung und Abwesenheitsmarkierungen
 
+**Voraussetzung:** Personen-, Rollen- und Bereichsfilter sowie Meeting-Lückensuche über mehrere Personen setzen die App `flz_organization` (Filzmann Organisation) voraus; ohne sie ist der Kalender auf die eigenen Einträge beschränkt.
+
 Serverseitige Berechtigungen, Least Privilege und Privacy/Security by Design.
 
 Offene App von Filzmann Software – mehr unter https://simonbeyer.de/filzmann/</description>
@@ -21,10 +23,12 @@ Offene App von Filzmann Software – mehr unter https://simonbeyer.de/filzmann/<
 - Shifts, appointments, standard shift times and meeting gap search
 - Optional CalDAV calendar sync and absence markers
 
+**Requirement:** Person, role and area filters as well as multi-person meeting gap search require the `flz_organization` app (Filzmann Organization); without it the calendar is limited to your own entries.
+
 Server-side permissions, least privilege and privacy/security by design.
 
 Open app by Filzmann Software – learn more at https://simonbeyer.de/filzmann/</description>
-    <version>0.15.4</version>
+    <version>0.15.5</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>
     <namespace>FlzCalendar</namespace>

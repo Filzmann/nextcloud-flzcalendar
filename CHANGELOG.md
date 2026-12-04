@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.5 (2026-12-04)
+
+- Fix: `flzcalendar:demo:seed` brach auf Instanzen ohne `flz_organization` mit QueryNotFoundException, weil NCs DI-Container den Konstruktor-Parameter `?CalendarOrganization $override` serverseitig auflöste. Der Override ist jetzt Test-Seam `withOverride()`; Regression-Test prüft per Reflection, dass keine nicht auflösbaren Klassen-Parameter im DI-Konstruktor verbleiben. Store-Beschreibung de/en nennt die `flz_organization`-Voraussetzung für Filter und Meeting-Lückensuche.
+
+
 ## 0.15.4 (2026-12-04)
 
 - Store-Auftritt überarbeitet (beauftragt Simon, 04.12.2026): neues Filzmann-App-Icon (`img/app.svg`, Markenfarbe #245b78 mit Kalender-Motiv), Markdown-Beschreibungen de/en in `appinfo/info.xml` mit Feature-Liste und dezentem Verweis auf https://simonbeyer.de/filzmann/ sowie sechs Store-Screenshots (`<screenshot>`-URLs auf simonbeyer.de, lokale Kopien in `img/screenshots/`).
