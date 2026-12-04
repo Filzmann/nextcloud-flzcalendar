@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.15.5 (2026-12-04)
+
+- Standalone-Verhalten ohne `flz_organization` gedreht (beauftragt Simon, 04.12.2026): Alle eingeloggten Konten sehen alle Kalender (week/range liefern alle Konten) und verwalten ihre eigenen Einträge; fremde Einträge bleiben verweigert, native Admins verwalten alle. Die Einschränkung erfolgt über Nextcloud-App-Gruppen. Meeting-Lückensuche über mehrere Personen funktioniert damit ebenfalls standalone.
+- Fix: `flzcalendar:demo:seed` brach auf Instanzen ohne `flz_organization` mit QueryNotFoundException, weil NCs DI-Container den Konstruktor-Parameter `?CalendarOrganization $override` serverseitig auflöste. Der Override ist jetzt Test-Seam `withOverride()`; Regression-Test prüft per Reflection, dass keine nicht auflösbaren Klassen-Parameter im DI-Konstruktor verbleiben. Store-Beschreibung de/en nennt die `flz_organization`-Voraussetzung für Filter und Meeting-Lückensuche.
+
+
+## 0.15.4 (2026-12-04)
+
+- Store-Auftritt überarbeitet (beauftragt Simon, 04.12.2026): neues Filzmann-App-Icon (`img/app.svg`, Markenfarbe #245b78 mit Kalender-Motiv), Markdown-Beschreibungen de/en in `appinfo/info.xml` mit Feature-Liste und dezentem Verweis auf https://simonbeyer.de/filzmann/ sowie sechs Store-Screenshots (`<screenshot>`-URLs auf simonbeyer.de, lokale Kopien in `img/screenshots/`).
 
 ## 0.15.3 (2026-12-03)
 

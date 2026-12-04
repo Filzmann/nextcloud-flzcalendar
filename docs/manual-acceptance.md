@@ -188,6 +188,46 @@ bis eine ausdrücklich freigegebene DDEV- oder Staging-Umgebung verfügbar ist.
 
 
 
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): freigegebene Tags: store-1, v0.15.0; Entwicklungsreferenzstand `8b06771` (HEAD), Nextcloud 35.0.3 (lokale DDEV-Runtime) – als Entwicklungsstand, nicht als freigegeben, kennzeichnen.
+
+Automatisierter semantischer Browser-Smoke (lokales DDEV, synthetischer Testnutzer `flz-smoke`, 2026-12-04, Stand `6bcb83e`, Nextcloud 35.0.3, synthetische Daten, keine Pixelvergleiche): BESTANDEN – HTTP 200; Menüpunkt „Kalender“ aktiv, App-Root sichtbar, Bezeichnung korrekt. Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Abschnitt A: Navigation, Wochen- und Monatsansicht | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Abschnitt B: Personen-, Rollen- und Bereichsfilter | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Abschnitt C: Reihenfolge, Hierarchie und Bearbeitungsrechte | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R4 | Abschnitt D: Dienste, Termine, Meetings, Standards und Urlaub | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R5 | Abschnitt E: Persönlicher Nextcloud-Dienstkalender | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R6 | Abschnitt F: Kopano und manuelles CalDAV | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |

@@ -25,8 +25,20 @@ foreach ($requiredGroups as $group) {
 $custom = $definition->toArray();
 $custom['roles']['office']['groupId'] = 'custom-office';
 $customDefinition = new CalendarOrganization(OrganizationDefinition::get($custom)->toArray());
-$customFixtures = (new DemoFixtureCatalog($runtime($customDefinition), $customDefinition))->all();
+$customFixtures = (new DemoFixtureCatalog($runtime($customDefinition)))->withOverride($customDefinition)->all();
 if (!in_array('custom-office', array_merge(...array_column($customFixtures, 'groups')), true)) throw new RuntimeException('Demodaten verwenden nicht die konfigurierte Gruppen-ID.');
+
+// DI-Safety: NCs SimpleContainer loest Klassen-Parameter auch mit Default null serverseitig
+// auf und wirft QueryNotFoundException, wenn der Konstruktor nicht aufloesbar ist (z. B.
+// CalendarOrganization mit array-Parameter). Das hat flzcalendar:demo:seed standalone
+// gekostet. Erlaubt ist nur OrganizationRuntime (app-eigene, aufloesbare Klasse).
+$ctor = new ReflectionMethod(DemoFixtureCatalog::class, '__construct');
+foreach ($ctor->getParameters() as $param) {
+    $type = $param->getType();
+    if ($type instanceof ReflectionNamedType && !$type->isBuiltin() && $type->getName() !== OrganizationRuntime::class) {
+        throw new RuntimeException("DI-Parameter \${$param->getName()} ({$type->getName()}) ist serverseitig nicht aufloesbar; Seed brach standalone mit QueryNotFoundException.");
+    }
+}
 $uids = [];
 foreach ($fixtures as $fixture) {
     if (isset($uids[$fixture['uid']])) throw new RuntimeException("Doppelte Demo-UID: {$fixture['uid']}");

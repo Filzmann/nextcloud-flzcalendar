@@ -7,11 +7,24 @@ namespace OCA\FlzCalendar\Service;
 /** Builds neutral calendar demo identities from the public organization definition. */
 final class DemoFixtureCatalog
 {
+    private ?CalendarOrganization $override = null;
+
     public function __construct(
         private OrganizationRuntime $organization,
-        private ?CalendarOrganization $override = null,
     )
     {
+    }
+
+    /**
+     * Test-Seam: Organisationsdefinition überschreiben. Nicht als Konstruktor-Parameter,
+     * weil NCs DI-Container Klassen-Parameter auch mit Default null serverseitig auflöst
+     * und CalendarOrganization (array-Parameter) dann QueryNotFoundException wirft.
+     */
+    public function withOverride(?CalendarOrganization $definition): self
+    {
+        $clone = clone $this;
+        $clone->override = $definition;
+        return $clone;
     }
 
     /** @return list<array{uid:string,name:string,groups:list<string>}> */

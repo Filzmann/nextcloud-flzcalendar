@@ -52,3 +52,12 @@
 - Store-Kandidat: `dist/flzcalendar-store-0.15.3.tar.gz` (Gate grün); signiert `dist/flzcalendar-store-v0.15.3-signed.tar.gz`, SHA-256 `b2fa52b5647a3b12cc6d3a1c7af95ebf42597983f87b631dcf90a2ccb15b608b`; signature.json 163 Hashes; `occ integrity:check-app` Exit 0 + manuell sha512 163/163.
 - GitHub-Release v0.15.3 (Commit 8f83503): https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/v0.15.3/flzcalendar-store-v0.15.3-signed.tar.gz (HTTP 200 verifiziert).
 - Store-Upload: POST /api/v1/apps/releases (JSON) → HTTP 201 am 2026-12-03; Store-Seite apps/flzcalendar listet 0.15.3.
+
+## 10. Patch-Release 0.15.5 (2026-12-04) — Standalone-Drehung + Demo-Seed-Fix
+- Version 0.15.5 in `appinfo/info.xml`, CHANGELOG ergänzt; Commit c329b34 auf Branch `feat/store-auftritt` (gepusht).
+- Inhalt: Ohne `flz_organization` (Provider-Status MISSING/DISABLED) sehen alle eingeloggten Konten alle Kalender und verwalten eigene Eintraege; Einschraenkung ueber Nextcloud-App-Gruppen. Mit org rollen-/bereichsbasierte Filter + Hierarchie. Demo-Seed-Crash ohne Org-Provider behoben (withOverride-Seam in DemoFixtureCatalog). Red-Green nachgewiesen; Clean-Instanz verifiziert (week/range 200 mit 30 Personen, meeting-gaps 200). Store-Text de/en nennt das Standalone-Verhalten.
+- Store-Kandidat: `dist/flzcalendar-store-0.15.5.tar.gz` (Gate gruen, Commit c329b34), SHA-256 `f95ce38f740871edf7a04f5d99748bceb70c7d4afc6ce8c648ec35fbfebb9103`; Evidence `dist/flzcalendar-store-0.15.5.evidence.json`.
+- Signierung auf Clean-Instanz (nc-compat-reserved, NC 35.0.3.2): `occ integrity:sign-app --path --privateKey --certificate` (Zertifikat CN=flzcalendar aus ~/.nextcloud/certificates); signiertes Paket `dist/flzcalendar-store-v0.15.5-signed.tar.gz`, SHA-256 `6812fbf02e4cd3f7d590b297b429466028e4662ce0deae06aecfcea5583c4f8e`; signature.json 169 Hashes, manuell sha512 169/169 verifiziert, `occ integrity:check-app` Exit 0. Private Key lag nur in /tmp der Instanz und wurde entfernt.
+- Release-Signatur (base64 sha512, gegen flzcalendar.crt verifiziert: "Verified OK"): /tmp/sig-flzcalendar-v0.15.5.txt
+- GitHub-Release v0.15.5 (Commit c329b34): https://github.com/Filzmann/nextcloud-flzcalendar/releases/download/v0.15.5/flzcalendar-store-v0.15.5-signed.tar.gz (HTTP 200 verifiziert).
+- Store-Upload: POST /api/v1/apps/releases (JSON download+signature, Account-API-Token) -> HTTP 201 am 2026-12-04; Store-Seite apps/flzcalendar listet 0.15.5.
