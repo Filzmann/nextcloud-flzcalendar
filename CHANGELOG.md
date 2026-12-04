@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Store-Auftritt überarbeitet (beauftragt Simon, 04.12.2026): neues Filzmann-App-Icon (`img/app.svg`, Markenfarbe #245b78 mit Kalender-Motiv), Markdown-Beschreibungen de/en in `appinfo/info.xml` mit Feature-Liste und dezentem Verweis auf https://simonbeyer.de/filzmann/ sowie sechs Store-Screenshots (`<screenshot>`-URLs auf simonbeyer.de, lokale Kopien in `img/screenshots/`).
+
 ## 0.15.3 (2026-12-03)
 
 - Handbuch-Screenshots gegen echte App-Ansichten ausgetauscht: Wochenplan,
