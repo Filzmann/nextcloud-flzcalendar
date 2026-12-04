@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Migration auf das zentrale Modul `SuiteNavigation` aus `flz_shared` 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon 2026-12-01): Vendor-Bundle `vendor/flz-shared` neu gebaut (Lock-Version 0.5.0, inkl. `SuiteNavigation\StandaloneNavigationListener` und `SuiteMenuReader` auf der korrekten Schnittstelle `OCP\INavigationManager` mit `TYPE_APPS === 'link'`). `lib/Listener/StandaloneNavigationListener.php` ist jetzt eine dünne Subklasse des Vendor-Listeners; app-lokal bleiben nur App-ID `flzcalendar`, Suite `flz` und der byte-identische Navigationseintrag (id `flzcalendar`, Order 80, Name „Kalender“, Route `flzcalendar.page.index`). Die Capability wird über den Vendor-`SuiteMenuReader` von der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API gelesen (kein `Server::get`/privater CapabilitiesManager mehr); DI erfolgt per Autowiring. Apps ohne eigenen `menu_apps`-Eintrag erhalten den Fallback gegen stilles Verschwinden (verbindlicher SuiteMenu-Vertrag 2026-12-01). Tests auf die Vendor-Klassen umgebogen (Verhaltensfälle inkl. `menu_apps.flz`-Fallback und `SuiteMenuReader`-Vertrag); `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 ## 0.15.5 (2026-12-04)
 
 - Standalone-Verhalten ohne `flz_organization` gedreht (beauftragt Simon, 04.12.2026): Alle eingeloggten Konten sehen alle Kalender (week/range liefern alle Konten) und verwalten ihre eigenen Einträge; fremde Einträge bleiben verweigert, native Admins verwalten alle. Die Einschränkung erfolgt über Nextcloud-App-Gruppen. Meeting-Lückensuche über mehrere Personen funktioniert damit ebenfalls standalone.

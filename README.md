@@ -94,6 +94,10 @@ Kalenderansicht, eigene Einträge und Meetinglückensuche stehen Personen mit ei
 
 Als ausdrücklich dokumentierte App-Ausnahme dürfen aktuell bestätigte native Nextcloud-Admins alle Kalendereinträge verwalten und das synthetische Demo-Pack installieren. Eine temporäre app-lokale Freigabe ist dafür nicht mehr erforderlich und kann nicht mehr erteilt werden. Frühere Freigaben bleiben ausschließlich als subjectgebundene read-only Datenschutzprojektion erhalten. Technische OAuth-, CalDAV- und Kalenderdefault-Konfiguration bleibt im Nextcloud-Adminbereich; persönliche Konnektoren verwaltet jedes angemeldete Konto ausschließlich für sich selbst.
 
+## Menü und Navigation
+
+Der `StandaloneNavigationListener` (Order 80) registriert den Eintrag „Kalender“, wenn OrgSuite nicht aktiv ist oder der öffentliche `SuiteMenuCapability`-Vertrag (orgsuite, Simon 2026-12-01) `menu_enabled === false` oder eine `menu_apps`-FLZ-Liste ohne `flzcalendar` meldet (Fallback gegen stilles Verschwinden). Gelesen wird der Vertrag ausschließlich über das zentrale Modul `SuiteNavigation` aus dem app-lokalen Vendor-Bundle `flz_shared` 0.5.0 (`SuiteMenuReader` auf der öffentlichen `ICapabilitiesManager`-API); private Nextcloud-APIs werden nicht verwendet. Navigation erteilt keine Rechte.
+
 ## Roadmap
 
 Geplante Erweiterungen und offene Produktentscheidungen stehen in der [Roadmap](ROADMAP.md).

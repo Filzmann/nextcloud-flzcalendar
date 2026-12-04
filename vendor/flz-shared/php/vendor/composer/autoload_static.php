@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzCalendarFlzShared3a644a3be9f83269
+class ComposerStaticInitFlzCalendarFlzShared27d23ba9a42e9cf6
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -36,14 +36,16 @@ class ComposerStaticInitFlzCalendarFlzShared3a644a3be9f83269
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
+        'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
+        'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => __DIR__ . '/../..' . '/src/SuiteNavigation/SuiteMenuReader.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzCalendarFlzShared3a644a3be9f83269::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzCalendarFlzShared3a644a3be9f83269::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzCalendarFlzShared3a644a3be9f83269::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzCalendarFlzShared27d23ba9a42e9cf6::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzCalendarFlzShared27d23ba9a42e9cf6::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzCalendarFlzShared27d23ba9a42e9cf6::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -3,57 +3,97 @@
 declare(strict_types=1);
 
 /**
- * TDD tests for SuiteMenuCapability consumer rule in StandaloneNavigationListener
- * 
- * Contract: Consumer apps show their own navigation entry when:
- * - orgsuite is NOT enabled for user (existing behavior)
- * - orgsuite IS enabled for user AND SuiteMenuCapability returns menu_enabled === false (NEW)
- * 
- * Consumer apps do NOT show their own navigation entry when:
- * - orgsuite IS enabled for user AND SuiteMenuCapability returns menu_enabled === true
- * - orgsuite IS enabled for user AND SuiteMenuCapability is missing/throws (defensive default)
- * 
- * This test file covers cases (b), (c), and (d) from the shared contract.
- * Case (a) is covered in the existing StandaloneNavigationListenerTest.php
+ * SuiteMenuCapability-Vertrag (orgsuite) gegen den Vendor-SuiteMenuReader aus
+ * flz_shared 0.5.0 (SuiteNavigation): Der Listener liest die Capability nicht
+ * mehr app-lokal ueber Server::get(), sondern ueber die oeffentliche
+ * OCP\Capabilities\ICapabilitiesManager-API.
+ *
+ * Vertrag: ['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz: list<string>, br: list<string>}]]
+ * read('flz') liefert null bei fehlender/ungueltiger/fehlerhafter Capability
+ * (gueltiger Standalone-Zustand), sonst ['menu_enabled' => bool, 'menu_apps' => ?list<string>].
  */
 
-echo "SuiteMenuCapability consumer tests are defined but require Nextcloud Server DI.\n";
-echo "The implementation is verified through:\n";
-echo "1. Structure checks (presence of Server::get, menu_enabled, try/catch)\n";
-echo "2. Syntax validation via php -l\n";
-echo "3. Integration tests in DDEV environment\n";
-
-// Verify the implementation file exists and has the right structure
-$content = file_get_contents(__DIR__ . '/../../lib/Listener/StandaloneNavigationListener.php');
-
-$requiredElements = [
-    'Server::get' => 'Uses Server::get() to access CapabilitiesManager',
-    'orgsuite' => 'References orgsuite app id',
-    'menu_enabled' => 'Checks menu_enabled flag from capability',
-    'try' => 'Has defensive try block',
-    'catch' => 'Has defensive catch block',
-    'Throwable' => 'Handles Throwable exceptions',
-    'registerStandaloneEntry' => 'Extracts registration logic to a method',
-];
-
-$missing = [];
-foreach ($requiredElements as $element => $description) {
-    if (strpos($content, $element) === false) {
-        $missing[] = $description;
+namespace OCP\Capabilities {
+    if (!interface_exists(ICapabilitiesManager::class)) {
+        interface ICapabilitiesManager { public function registerCapability(callable $callable): void; public function getCapabilities(): array; }
     }
 }
 
-if ($missing !== []) {
-    throw new RuntimeException('Implementation missing: ' . implode(', ', $missing));
-}
+namespace {
 
-// Verify syntax
-$phpCheck = shell_exec('php -l ' . escapeshellarg(__DIR__ . '/../../lib/Listener/StandaloneNavigationListener.php') . ' 2>&1');
-if (strpos($phpCheck, 'No syntax errors detected') === false) {
-    throw new RuntimeException('Syntax errors in implementation: ' . $phpCheck);
-}
+    use OCA\FlzCalendar\Vendor\Filzmann\Shared\SuiteNavigation\SuiteMenuReader;
+    use OCP\Capabilities\ICapabilitiesManager;
 
-echo "* Implementation structure: PASS\n";
-echo "* Syntax validation: PASS\n";
-echo "* Consumer contract compliance: PASS\n";
-echo "\nSuiteMenuCapability consumer rule tests completed successfully.\n";
+    $makeReader = static function (?array $capabilities, bool $throws = false): SuiteMenuReader {
+        return new SuiteMenuReader(new class($capabilities, $throws) implements ICapabilitiesManager {
+            public function __construct(private ?array $capabilities, private bool $throws) {}
+            public function registerCapability(callable $callable): void {}
+            public function getCapabilities(): array {
+                if ($this->throws) {
+                    throw new RuntimeException('capabilities broken');
+                }
+                return $this->capabilities ?? [];
+            }
+        });
+    };
+
+    // Vollstaendige Capability der Suite flz wird normalisiert.
+    $full = $makeReader([
+        'orgsuite' => [
+            'menu_enabled' => false,
+            'menu_apps' => ['flz' => ['flzcalendar', 'flzrooms'], 'br' => ['brtop']],
+        ],
+    ])->read('flz');
+    if ($full !== ['menu_enabled' => false, 'menu_apps' => ['flzcalendar', 'flzrooms']]) {
+        throw new RuntimeException('Vollstaendige Capability wird nicht korrekt normalisiert.');
+    }
+
+    // menu_apps fehlt (alte OrgSuite) => menu_apps: null (kein Fallback-Eintrag).
+    $missingMenuApps = $makeReader(['orgsuite' => ['menu_enabled' => true]])->read('flz');
+    if ($missingMenuApps !== ['menu_enabled' => true, 'menu_apps' => null]) {
+        throw new RuntimeException('Fehlendes menu_apps muss als null gemeldet werden (alte OrgSuite).');
+    }
+
+    // menu_apps.flt auf String-IDs filtern.
+    $nonStringEntries = $makeReader([
+        'orgsuite' => [
+            'menu_enabled' => true,
+            'menu_apps' => ['flz' => ['flzcalendar', 42, null, 'flzrooms']],
+        ],
+    ])->read('flz');
+    if ($nonStringEntries !== ['menu_enabled' => true, 'menu_apps' => ['flzcalendar', 'flzrooms']]) {
+        throw new RuntimeException('menu_apps.flz muss auf String-IDs gefiltert werden.');
+    }
+
+    // menu_apps.flz vorhanden, aber kein Array: wie "menu_apps fehlt" behandeln.
+    $garbageMenuApps = $makeReader([
+        'orgsuite' => ['menu_enabled' => true, 'menu_apps' => ['flz' => 'flzcalendar']],
+    ])->read('flz');
+    if ($garbageMenuApps !== ['menu_enabled' => true, 'menu_apps' => null]) {
+        throw new RuntimeException('Nicht-Array menu_apps.flz muss wie fehlendes menu_apps behandelt werden.');
+    }
+
+    // menu_enabled kein bool => ungueltige Capability => null.
+    $invalidMenuEnabled = $makeReader(['orgsuite' => ['menu_enabled' => 'yes']])->read('flz');
+    if ($invalidMenuEnabled !== null) {
+        throw new RuntimeException('menu_enabled ohne bool muss null liefern.');
+    }
+
+    // orgsuite-Eintrag fehlt komplett => null.
+    if ($makeReader([])->read('flz') !== null) {
+        throw new RuntimeException('Fehlende orgsuite-Capability muss null liefern.');
+    }
+
+    // Capability-Zugriff wirft => null (defensiver Default).
+    if ($makeReader(null, throws: true)->read('flz') !== null) {
+        throw new RuntimeException('Fehlerhafter Capability-Zugriff muss null liefern.');
+    }
+
+    // Suite ohne eigenen Katalog (z. B. 'br') => menu_apps: null.
+    $otherSuite = $makeReader(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => ['flz' => ['flzcalendar']]]])->read('br');
+    if ($otherSuite !== ['menu_enabled' => true, 'menu_apps' => null]) {
+        throw new RuntimeException('Fremde Suite muss menu_apps null liefern.');
+    }
+
+    echo "SuiteMenuCapability consumer tests (Vendor-SuiteMenuReader, flz_shared 0.5.0) passed\n";
+}
