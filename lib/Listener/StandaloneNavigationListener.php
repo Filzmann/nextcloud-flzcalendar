@@ -8,7 +8,7 @@ use OCA\FlzCalendar\AppInfo\AppId;
 use OCA\FlzCalendar\Vendor\Filzmann\Shared\SuiteNavigation\StandaloneNavigationListener as SuiteNavigationListener;
 use OCA\FlzCalendar\Vendor\Filzmann\Shared\SuiteNavigation\SuiteMenuReader;
 use OCP\App\IAppManager;
-use OCP\Capabilities\ICapabilitiesManager;
+use OC\CapabilitiesManager;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use OCP\INavigationManager;
@@ -32,7 +32,7 @@ final class StandaloneNavigationListener extends SuiteNavigationListener {
         IUserSession $userSession,
         IAppManager $appManager,
         INavigationManager $navigation,
-        ?ICapabilitiesManager $capabilities,
+        ?CapabilitiesManager $capabilitiesManager,
         private IURLGenerator $url,
         private IL10N $l10n,
     ) {
@@ -40,9 +40,7 @@ final class StandaloneNavigationListener extends SuiteNavigationListener {
             $userSession,
             $appManager,
             $navigation,
-            $capabilities !== null
-                ? new SuiteMenuReader($capabilities)
-                : new SuiteMenuReader(self::emptyCapabilitiesManager()),
+            new SuiteMenuReader($capabilitiesManager),
             AppId::VALUE,
             self::SUITE,
             fn (): array => [
@@ -57,17 +55,4 @@ final class StandaloneNavigationListener extends SuiteNavigationListener {
         );
     }
 
-    /**
-     * Fallback ohne auflösbarem CapabilitiesManager: leere Capabilities, damit
-     * SuiteMenuReader null liefert (bisheriges defensives Verhalten bei
-     * fehlerhafter Capability: kein eigener Eintrag bei aktiver OrgSuite).
-     */
-    private static function emptyCapabilitiesManager(): ICapabilitiesManager {
-        return new class implements ICapabilitiesManager {
-            public function registerCapability(callable $callable): void {}
-            public function getCapabilities(): array {
-                return [];
-            }
-        };
-    }
 }

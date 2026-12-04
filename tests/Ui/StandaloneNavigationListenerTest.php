@@ -38,9 +38,9 @@ namespace OCP\App {
         interface IAppManager { public function isEnabledForUser($appId, $user = null); }
     }
 }
-namespace OCP\Capabilities {
-    if (!interface_exists(ICapabilitiesManager::class)) {
-        interface ICapabilitiesManager { public function registerCapability(callable $callable): void; public function getCapabilities(): array; }
+namespace OC {
+    if (!class_exists(CapabilitiesManager::class)) {
+        class CapabilitiesManager { public function registerCapability(callable $callable): void {} public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } }
     }
 }
 
@@ -48,7 +48,7 @@ namespace {
 
     use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
     use OCP\App\IAppManager;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OC\CapabilitiesManager;
     use OCP\EventDispatcher\Event;
     use OCP\IL10N;
     use OCP\IURLGenerator;
@@ -73,11 +73,11 @@ namespace {
             public function isEnabledForUser($appId, $user = null): bool { return $appId === 'orgsuite' && $this->suiteEnabled; }
         };
     };
-    $makeCapabilities = static function (array $capabilities, bool $throws = false): ICapabilitiesManager {
-        return new class($capabilities, $throws) implements ICapabilitiesManager {
+    $makeCapabilities = static function (array $capabilities, bool $throws = false): CapabilitiesManager {
+        return new class($capabilities, $throws) extends CapabilitiesManager {
             public function __construct(private array $capabilities, private bool $throws) {}
             public function registerCapability(callable $callable): void {}
-            public function getCapabilities(): array {
+            public function getCapabilities(bool $public = false, bool $initialState = false): array {
                 if ($this->throws) { throw new RuntimeException('capabilities broken'); }
                 return $this->capabilities;
             }
@@ -86,7 +86,7 @@ namespace {
     $makeNav = static function (): INavigationManager {
         return new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
     };
-    $makeListener = static function (IUserSession $session, bool $suiteEnabled, INavigationManager $nav, ?ICapabilitiesManager $capabilities) use ($url, $l10n, $makeApps): StandaloneNavigationListener {
+    $makeListener = static function (IUserSession $session, bool $suiteEnabled, INavigationManager $nav, ?CapabilitiesManager $capabilities) use ($url, $l10n, $makeApps): StandaloneNavigationListener {
         return new StandaloneNavigationListener($session, $makeApps($suiteEnabled), $nav, $capabilities, $url, $l10n);
     };
     $entryAt = static function (INavigationManager $nav, int $index): array {

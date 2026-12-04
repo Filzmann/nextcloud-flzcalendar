@@ -6,29 +6,29 @@ declare(strict_types=1);
  * SuiteMenuCapability-Vertrag (orgsuite) gegen den Vendor-SuiteMenuReader aus
  * flz_shared 0.5.0 (SuiteNavigation): Der Listener liest die Capability nicht
  * mehr app-lokal ueber Server::get(), sondern ueber die oeffentliche
- * OCP\Capabilities\ICapabilitiesManager-API.
+ * OC\CapabilitiesManager-API.
  *
  * Vertrag: ['orgsuite' => ['menu_enabled' => bool, 'menu_apps' => array{flz: list<string>, br: list<string>}]]
  * read('flz') liefert null bei fehlender/ungueltiger/fehlerhafter Capability
  * (gueltiger Standalone-Zustand), sonst ['menu_enabled' => bool, 'menu_apps' => ?list<string>].
  */
 
-namespace OCP\Capabilities {
-    if (!interface_exists(ICapabilitiesManager::class)) {
-        interface ICapabilitiesManager { public function registerCapability(callable $callable): void; public function getCapabilities(): array; }
+namespace OC {
+    if (!class_exists(CapabilitiesManager::class)) {
+        class CapabilitiesManager { public function registerCapability(callable $callable): void {} public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } }
     }
 }
 
 namespace {
 
     use OCA\FlzCalendar\Vendor\Filzmann\Shared\SuiteNavigation\SuiteMenuReader;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OC\CapabilitiesManager;
 
     $makeReader = static function (?array $capabilities, bool $throws = false): SuiteMenuReader {
-        return new SuiteMenuReader(new class($capabilities, $throws) implements ICapabilitiesManager {
+        return new SuiteMenuReader(new class($capabilities, $throws) extends CapabilitiesManager {
             public function __construct(private ?array $capabilities, private bool $throws) {}
             public function registerCapability(callable $callable): void {}
-            public function getCapabilities(): array {
+            public function getCapabilities(bool $public = false, bool $initialState = false): array {
                 if ($this->throws) {
                     throw new RuntimeException('capabilities broken');
                 }
