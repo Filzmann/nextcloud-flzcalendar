@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace OCP {
     interface IUser { public function getUID(): string; public function getDisplayName(): string; }
     interface IUserSession { public function getUser(): ?IUser; }
-    interface IUserManager { public function get(string $uid): ?IUser; }
+    interface IUserManager {
+        public function get(string $uid): ?IUser;
+        public function search(string $pattern, ?int $limit = null, ?int $offset = null): array;
+    }
     interface IGroupManager {
         public function isAdmin(string $uid): bool;
         public function getUserGroupIds(IUser $user): array;
@@ -27,7 +30,8 @@ namespace OCA\FlzCalendar\Service {
     final class OrganizationRuntime {
         public array $calls = [];
         public bool $allowed = true;
-        public function organization(): ?CalendarOrganization { return new CalendarOrganization(); }
+        public bool $hasDefinition = true;
+        public function organization(): ?CalendarOrganization { return $this->hasDefinition ? new CalendarOrganization() : null; }
         public function canManage(...$arguments): bool { $this->calls[] = $arguments; return $this->allowed; }
     }
     final class CalendarOnboardingService {
@@ -73,6 +77,7 @@ namespace {
     $users = new class implements IUserManager {
         public array $users = [];
         public function get(string $uid): ?IUser { return $this->users[$uid] ?? null; }
+        public function search(string $pattern, ?int $limit = null, ?int $offset = null): array { return array_values($this->users); }
     };
     $users->users = ['actor' => $actor, 'alpha' => $alpha, 'zeta' => $zeta, 'outsider' => $outsider];
     $groups = new class implements IGroupManager {
@@ -135,6 +140,25 @@ namespace {
     }
     $organization->allowed = false;
     if ($access->canManage('zeta')) throw new RuntimeException('Verweigertes Policy-Ergebnis wird nicht durchgesetzt.');
+    $organization->allowed = true;
+
+    // Standalone ohne Organisationsdefinition (beauftragt Simon, 04.12.2026): alle sehen alle;
+    // eigene Kalender verwaltbar, fremde nicht; native Admins verwalten alle.
+    $organization->hasDefinition = false;
+    $groups->groupIds['actor'] = [];
+    $groups->admins = [];
+    if (!$access->canView()) throw new RuntimeException('Standalone ohne Org: Lesen muss für alle Konten erlaubt sein.');
+    $standaloneVisible = array_column($access->visibleEmployees(), 'uid');
+    sort($standaloneVisible);
+    if ($standaloneVisible !== ['actor', 'alpha', 'outsider', 'zeta']) {
+        throw new RuntimeException('Standalone ohne Org: sichtbare Konten müssen alle Konten sein: ' . json_encode($standaloneVisible));
+    }
+    if (!$access->canManage('actor')) throw new RuntimeException('Standalone ohne Org: eigene Einträge müssen verwaltbar sein.');
+    if ($access->canManage('alpha')) throw new RuntimeException('Standalone ohne Org: fremde Einträge dürfen nicht verwaltbar sein.');
+    $groups->admins = ['actor'];
+    if (!$access->canManage('alpha')) throw new RuntimeException('Standalone ohne Org: native Admins müssen alle Kalender verwalten dürfen.');
+    $groups->admins = [];
+    $organization->hasDefinition = true;
 
     echo "CalendarAccessServiceExecutionTest: OK\n";
 }

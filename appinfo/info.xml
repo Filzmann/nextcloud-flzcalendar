@@ -11,7 +11,7 @@
 - Dienste, Termine, Standard-Dienstzeiten und Meeting-Lückensuche
 - Optionale CalDAV-Kalenderverbindung und Abwesenheitsmarkierungen
 
-**Voraussetzung:** Personen-, Rollen- und Bereichsfilter sowie Meeting-Lückensuche über mehrere Personen setzen die App `flz_organization` (Filzmann Organisation) voraus; ohne sie ist der Kalender auf die eigenen Einträge beschränkt.
+**Ohne `flz_organization` (Filzmann Organisation):** sehen alle Nutzer*innen alle Kalender und verwalten ihre eigenen Einträge; die Einschränkung erfolgt über die Nextcloud-App-Gruppen. Mit `flz_organization` kommen rollen- und bereichsbasierte Filter sowie die Hierarchie hinzu.
 
 Serverseitige Berechtigungen, Least Privilege und Privacy/Security by Design.
 
@@ -23,7 +23,7 @@ Offene App von Filzmann Software – mehr unter https://simonbeyer.de/filzmann/<
 - Shifts, appointments, standard shift times and meeting gap search
 - Optional CalDAV calendar sync and absence markers
 
-**Requirement:** Person, role and area filters as well as multi-person meeting gap search require the `flz_organization` app (Filzmann Organization); without it the calendar is limited to your own entries.
+**Without `flz_organization` (Filzmann Organization):** all users see all calendars and manage their own entries; restriction happens via Nextcloud app groups. With `flz_organization`, role- and area-based filters and the hierarchy are added.
 
 Server-side permissions, least privilege and privacy/security by design.
 

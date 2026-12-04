@@ -2,6 +2,7 @@
 
 ## 0.15.5 (2026-12-04)
 
+- Standalone-Verhalten ohne `flz_organization` gedreht (beauftragt Simon, 04.12.2026): Alle eingeloggten Konten sehen alle Kalender (week/range liefern alle Konten) und verwalten ihre eigenen Einträge; fremde Einträge bleiben verweigert, native Admins verwalten alle. Die Einschränkung erfolgt über Nextcloud-App-Gruppen. Meeting-Lückensuche über mehrere Personen funktioniert damit ebenfalls standalone.
 - Fix: `flzcalendar:demo:seed` brach auf Instanzen ohne `flz_organization` mit QueryNotFoundException, weil NCs DI-Container den Konstruktor-Parameter `?CalendarOrganization $override` serverseitig auflöste. Der Override ist jetzt Test-Seam `withOverride()`; Regression-Test prüft per Reflection, dass keine nicht auflösbaren Klassen-Parameter im DI-Konstruktor verbleiben. Store-Beschreibung de/en nennt die `flz_organization`-Voraussetzung für Filter und Meeting-Lückensuche.
 
 

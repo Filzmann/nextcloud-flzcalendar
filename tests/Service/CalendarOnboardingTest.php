@@ -107,6 +107,7 @@ namespace {
     final class FakeUserManager implements \OCP\IUserManager {
         public function __construct(private array $users) {}
         public function get(string $uid): ?\OCP\IUser { return $this->users[$uid] ?? null; }
+        public function search(string $pattern, ?int $limit = null, ?int $offset = null): array { return array_values($this->users); }
     }
 
     final class FakeUserSession implements \OCP\IUserSession {
@@ -136,9 +137,13 @@ namespace {
     if ($onboarding->assignedGroups() !== ['admin']) {
         throw new RuntimeException('Default-Zuordnung muss ["admin"] sein.');
     }
+    // Standalone ohne Organisationsdefinition (beauftragt Simon, 04.12.2026): alle Konten
+    // sind sichtbar; die Onboarding-Zuordnung begrenzt die Sichtbarkeit nicht mehr.
     $visible = $access->visibleEmployees();
-    if (array_column($visible, 'uid') !== ['admin'] || ($visible[0]['roles'] ?? []) !== ['admin']) {
-        throw new RuntimeException('Ohne Organisationsdefinition muss die admin-Gruppe per Default sichtbar sein.');
+    $visibleUids = array_column($visible, 'uid');
+    sort($visibleUids);
+    if ($visibleUids !== ['admin', 'pfk-1', 'stranger']) {
+        throw new RuntimeException('Ohne Organisationsdefinition müssen alle Konten sichtbar sein: ' . json_encode($visibleUids));
     }
 
     // 2) Speichern einer vorhandenen Gruppe; ungültige Gruppe wird abgelehnt ohne Zustandsänderung
@@ -147,21 +152,23 @@ namespace {
         throw new RuntimeException('Gespeicherte Gruppenzuordnung muss übernommen werden.');
     }
     $visible = $access->visibleEmployees();
-    if (array_column($visible, 'uid') !== ['pfk-1']) {
-        throw new RuntimeException('Nach Zuordnung muss die gewählte Gruppe sichtbar sein.');
+    $visibleUids = array_column($visible, 'uid');
+    sort($visibleUids);
+    if ($visibleUids !== ['admin', 'pfk-1', 'stranger']) {
+        throw new RuntimeException('Standalone ohne Org: Onboarding-Zuordnung darf die Sichtbarkeit nicht einschränken.');
     }
 
-    // 2b) Standalone-Zugriff: Admin und Mitglieder zugeordneter Gruppen duerfen sehen, Fremde nicht
+    // 2b) Standalone-Zugriff: ohne Org sehen alle eingeloggten Konten alles
     if (!$access->canView()) {
         throw new RuntimeException('Admin muss im Standalone-Modus sehen duerfen.');
     }
     $session->user = $pfkUser;
     if (!$access->canView()) {
-        throw new RuntimeException('Mitglied einer zugeordneten Gruppe muss im Standalone-Modus sehen duerfen.');
+        throw new RuntimeException('Konto muss im Standalone-Modus sehen duerfen.');
     }
     $session->user = $strangerUser;
-    if ($access->canView() || $access->visibleEmployees() !== []) {
-        throw new RuntimeException('Konto ohne zugeordnete Gruppe darf im Standalone-Modus nicht sehen.');
+    if (!$access->canView() || count($access->visibleEmployees()) !== 3) {
+        throw new RuntimeException('Standalone ohne Org: jedes Konto muss alle Konten sehen.');
     }
     $session->user = $adminUser;
     try {
@@ -238,8 +245,10 @@ namespace {
         throw new RuntimeException('PUT mit gültigen Gruppen muss persistieren.');
     }
     $visible = $access->visibleEmployees();
-    if (array_column($visible, 'uid') !== ['admin', 'pfk-1']) {
-        throw new RuntimeException('Nach Zuordnung beider Gruppen müssen beide sichtbar sein.');
+    $visibleUids = array_column($visible, 'uid');
+    sort($visibleUids);
+    if ($visibleUids !== ['admin', 'pfk-1', 'stranger']) {
+        throw new RuntimeException('Standalone ohne Org: alle Konten bleiben sichtbar.');
     }
 
     echo "CalendarOnboardingTest: OK\n";
