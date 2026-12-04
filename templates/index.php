@@ -7,7 +7,7 @@ translation('flzcalendar');
 \OCP\Util::addScript('flzcalendar', 'models/calendar-entry');
 \OCP\Util::addScript('flzcalendar', 'models/organization');
 \OCP\Util::addScript('flzcalendar', 'repositories/calendar-repository');
-\OCP\Util::addScript('flzcalendar', 'modules/localization');
+\OCP\Util::addScript('flzcalendar', 'shared/l10n');
 \OCP\Util::addScript('flzcalendar', 'modules/calendar-date');
 \OCP\Util::addScript('flzcalendar', 'modules/holiday-calendar');
 \OCP\Util::addScript('flzcalendar', 'modules/calendar-state');
