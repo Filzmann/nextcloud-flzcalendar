@@ -20,7 +20,7 @@ namespace OCP {
 }
 
 namespace {
-    use OCA\FlzCalendar\Repository\TemporaryAdminAccessRepository;
+    use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
     use OCP\IDBConnection;
 
     final class TemporaryAdminResult {
@@ -86,14 +86,18 @@ namespace {
         'revoked_by' => null,
     ], $overrides);
     $db = new TemporaryAdminConnection();
-    $repository = new TemporaryAdminAccessRepository($db);
+    $repository = new DbTemporaryAdminAccessRepository($db, 'flz_calendar_admin_access');
 
     $revoked = $row(['id' => 18, 'revoked_at' => '2026-10-08T11:00:00+00:00', 'revoked_by' => 'privacy-officer']);
-    $db->queue(new TemporaryAdminQueryBuilder(new TemporaryAdminResult(rows: [$revoked])));
+    $historyBuilder = new TemporaryAdminQueryBuilder(new TemporaryAdminResult(rows: [$revoked]));
+    $db->queue($historyBuilder);
     $subjectHistory = $repository->historyForUid('privacy-officer', 25);
     if (count($subjectHistory) !== 1 || $subjectHistory[0]['revokedAt']?->format(DATE_ATOM) !== '2026-10-08T11:00:00+00:00'
         || $subjectHistory[0]['revokedBy'] !== 'privacy-officer') {
         throw new RuntimeException('Read-only-Freigabehistorie verliert Widerruf oder Betroffenenbezug.');
+    }
+    if (!in_array(['from', ['flz_calendar_admin_access']], $historyBuilder->calls, true)) {
+        throw new RuntimeException('Das gebündelte Adminfreigabe-Repository liest nicht die app-lokale Tabelle flz_calendar_admin_access.');
     }
 
     echo "TemporaryAdminAccessRepositoryExecutionTest: OK\n";

@@ -11,9 +11,9 @@ use OCA\FlzCalendar\AppInfo\AppId;
 use OCA\FlzCalendar\CalendarSync\ExternalCalendarConnectionStore;
 use OCA\FlzCalendar\Model\CalendarEntry;
 use OCA\FlzCalendar\Repository\CalendarEntryRepository;
-use OCA\FlzCalendar\Repository\TemporaryAdminAccessRepository;
 use OCA\FlzCalendar\Service\CalendarPreferenceService;
 use OCA\FlzCalendar\Service\OrganizationRuntime;
+use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataEntry;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataPage;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataProvider;
@@ -26,7 +26,7 @@ final class CalendarPersonalDataProvider implements PersonalDataProvider {
         private OrganizationRuntime $organization,
         private CalendarPreferenceService $preferences,
         private ExternalCalendarConnectionStore $externalConnections,
-        private TemporaryAdminAccessRepository $adminAccess,
+        private TemporaryAdminAccessRepositoryInterface $adminAccess,
     ) {}
 
     public function descriptor(): ProviderDescriptor {
