@@ -19,4 +19,4 @@ if (PHP_VERSION_ID < 50600) {
 
 require_once __DIR__ . '/composer/autoload_real.php';
 
-return ComposerAutoloaderInitFlzCalendarFlzSharededa3ca9979647a1c::getLoader();
+return ComposerAutoloaderInitFlzCalendarFlzShared3a644a3be9f83269::getLoader();
