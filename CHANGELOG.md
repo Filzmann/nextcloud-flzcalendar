@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `CalendarPermissionProvider` konsolidiert Rollen- und Peer-Projektionen: eine Regel pro
+  Berechtigung mit Bedingung `any(roleGroups)` (Kalender lesen, Besprechungslücken suchen)
+  bzw. „Peer-Gruppe“ (`peer:configured`, `any(peerGroups)`) statt pro Rolle/pro
+  Peer-Gruppe; Admin-Regeln bleiben unverändert. Die Berechtigungsmatrix zeigt dadurch
+  34 statt 74 Zeilen; das fachliche Berechtigungsverhalten ist unverändert (TDD:
+  Provider-Test red→green, Suiten grün).
 - Der clientseitige l10n-Adapter (`window.FlzCalendar.l10n`) kommt jetzt aus dem zentralen Kategorie-A-Modul `l10n` des app-lokal gebündelten `flz_shared`-Browser-Bundles (`js/shared/l10n.js`, Bundle 0.2.0; exportiert `window.OCA.FlzCalendar.Shared.l10n` und das bewahrte App-Global `window.FlzCalendar.l10n`). Die app-lokale Kopie `js/modules/localization.js` entfällt; `templates/index.php` und `templates/admin.php` laden statt `modules/localization` das `shared/l10n`-Script an derselben Position. Sichtbares Verhalten der l10n-Funktionen bleibt unverändert.
 - Migration auf das zentrale Modul `SuiteNavigation` aus `flz_shared` 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon 2026-12-01): Vendor-Bundle `vendor/flz-shared` neu gebaut (Lock-Version 0.5.0, inkl. `SuiteNavigation\StandaloneNavigationListener` und `SuiteMenuReader` auf der korrekten Schnittstelle `OCP\INavigationManager` mit `TYPE_APPS === 'link'`). `lib/Listener/StandaloneNavigationListener.php` ist jetzt eine dünne Subklasse des Vendor-Listeners; app-lokal bleiben nur App-ID `flzcalendar`, Suite `flz` und der byte-identische Navigationseintrag (id `flzcalendar`, Order 80, Name „Kalender“, Route `flzcalendar.page.index`). Die Capability wird über den Vendor-`SuiteMenuReader` von der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API gelesen (kein `Server::get`/privater CapabilitiesManager mehr); DI erfolgt per Autowiring. Apps ohne eigenen `menu_apps`-Eintrag erhalten den Fallback gegen stilles Verschwinden (verbindlicher SuiteMenu-Vertrag 2026-12-01). Tests auf die Vendor-Klassen umgebogen (Verhaltensfälle inkl. `menu_apps.flz`-Fallback und `SuiteMenuReader`-Vertrag); `php tests/run.php` und `node tests/run-js.mjs` grün.
 

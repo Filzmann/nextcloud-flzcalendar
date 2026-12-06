@@ -131,3 +131,23 @@ Leserechte erhalten und realistische Lastgrenzen nachweisen.
 - Vollständiges Zustandsmodell, Idempotenz, Replay/Retry und Nebenläufigkeit.
 - Rechteänderungen, manipulierte oder fremde Providerobjekte, veraltete ETags,
   Teilfehler, Wiederanlauf und datensparsame Diagnose.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzcalendar.md, review-2026-12-06.md)
+
+### MKT-CAL-01 – CalDAV/ICS-Export als Portabilitäts-USP dokumentieren und kommunizieren
+
+- Aufgabe: CalDAV/ICS-Export (export-only, SSRF-geschützt) in Handbuch/Vertriebsunterlagen (RR-01) dokumentieren und als Portabilitäts-USP kommunizieren (EU Data Act ab 2027).
+- Begründung: `docs/market-analysis/produkte/flzcalendar.md` — einziger DAV/CalDAV-Export (export-only, kein Rückimport) im Planungs-Quartett und selten im NC-Store; `docs/market-analysis/roadmap-empfehlungen.md` §3 empfiehlt Export/Portabilität (Data Act/Art. 20) als Souveränitätsargument.
+- Status: offen; Gate: Freigabe Simon.
+
+### MKT-CAL-02 – Consumer für flzrooms-Capabilities ROOM_AVAILABILITY_READ/ROOM_BOOKING_WRITE bauen
+
+- Aufgabe: Consumer für die flzrooms-Capabilities ROOM_AVAILABILITY_READ/ROOM_BOOKING_WRITE bauen (Direktbuchung von Räumen aus dem Kalender).
+- Begründung: `docs/market-analysis/produkte/flzroom.md` und `docs/market-analysis/produkte/flzcalendar.md` — Capabilities existieren ohne Consumer; Direktbuchung ist ein ausgewiesener Mehrwert gegenüber M365 Shifts/Places.
+- Status: offen — Cross-App-Änderung, gesonderter Auftrag nach Prüfung des Vertrags; Gate: Freigabe Simon.
+
+### MKT-CAL-03 – Vermarktung als Production-App (DSGVO/On-Prem vs. M365 Shifts/Places)
+
+- Aufgabe: Vermarktung als Production-App (Store seit 30.11.2026); Positionierung DSGVO/On-Prem vs. M365 Shifts/Places (Preiserhöhung 1.7.2026).
+- Begründung: `docs/market-analysis/produkte/flzcalendar.md` — M365-Preiserhöhung Juli 2026 inkl. Frontline-Tarife ist das Marktfenster gegen den inkludierten Gratis-Konkurrenten Shifts; `docs/market-analysis/roadmap-empfehlungen.md` P0.
+- Status: offen; Gate: Freigabe Simon.
