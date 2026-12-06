@@ -1,6 +1,7 @@
 OC.L10N.register(
     "flzcalendar",
     {
+    "Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Shift and appointment planning – GDPR-compliant, self-hosted on your own Nextcloud server.",
     "Montag" : "Monday",
     "Dienstag" : "Tuesday",
     "Mittwoch" : "Wednesday",

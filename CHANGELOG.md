@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
 - `CalendarPermissionProvider` konsolidiert Rollen- und Peer-Projektionen: eine Regel pro
   Berechtigung mit Bedingung `any(roleGroups)` (Kalender lesen, Besprechungslücken suchen)
   bzw. „Peer-Gruppe“ (`peer:configured`, `any(peerGroups)`) statt pro Rolle/pro
