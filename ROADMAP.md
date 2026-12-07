@@ -59,9 +59,11 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 - **RC-Gate Evidence.bin 29.11.2026:** Dokumentation in `docs/rc-gate-evidence.md`
   (DDEV NC 35.0.3.2, flzcalendar 0.15.0-rc.2, assets OK, builds byte-identisch,
   SHA-256 `c8f373b962c7b4b145ca6b5d6aa195ab569b64c4bca05d7c969f71fba6c29d5c`).
-- **Zertifikatsantrag:** `nextcloud/app-certificate-requests` **PR #1510** OPEN
-  (Datei `flzcalendar/flzcalendar.csr`, CN=flzcalendar, DCO SUCCESS; analog
-  flzrooms PR #1507) — wartet auf Nextcloud-Review.
+- **Zertifikatsantrag:** `nextcloud/app-certificate-requests` **PR #1510** am
+  30.11.2026 13:58Z gemerged (Datei `flzcalendar/flzcalendar.csr`, CN=flzcalendar,
+  DCO SUCCESS; analog flzrooms PR #1507, ebenfalls gemerged). Signiertes Zertifikat
+  liegt im Registry (upstream master `flzcalendar/flzcalendar.crt`) und lokal in
+  `~/.nextcloud/certificates/flzcalendar.crt` (geprüft 07.12.2026).
 - **Hinweis:** Signierung/Upload bleiben separate Freigabeschritte.
 
 ## Offene Abnahmen
