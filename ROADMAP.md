@@ -138,7 +138,7 @@ Leserechte erhalten und realistische Lastgrenzen nachweisen.
 
 - Aufgabe: CalDAV/ICS-Export (export-only, SSRF-geschützt) in Handbuch/Vertriebsunterlagen (RR-01) dokumentieren und als Portabilitäts-USP kommunizieren (EU Data Act ab 2027).
 - Begründung: `docs/market-analysis/produkte/flzcalendar.md` — einziger DAV/CalDAV-Export (export-only, kein Rückimport) im Planungs-Quartett und selten im NC-Store; `docs/market-analysis/roadmap-empfehlungen.md` §3 empfiehlt Export/Portabilität (Data Act/Art. 20) als Souveränitätsargument.
-- Status: offen; Gate: Freigabe Simon.
+- Status: in `docs/manual/HANDBUCH.md` dokumentiert 2026-12-06 (Abschnitt Portabilität). Verbleibend: aktive Vermarktung des USP. Gate: Freigabe Simon.
 
 ### MKT-CAL-02 – Consumer für flzrooms-Capabilities ROOM_AVAILABILITY_READ/ROOM_BOOKING_WRITE bauen
 

@@ -41,6 +41,11 @@ einen privaten Nextcloud-Kalender, verbinden externe Kalender (Kopano,
 Google, Apple oder manuelles CalDAV) und speichern Ihre Standard-Dienstzeiten
 pro Wochentag.
 
+**Portabilität:** Ihre Dienste lassen sich über die externen
+Kalenderverbindungen als CalDAV/ICS exportieren (export-only,
+SSRF-geschützt, kein Rückimport). Planungsdaten bleiben so auch beim Wechsel
+des Systems maschinenlesbar erhalten (Art. 20 DSGVO, EU Data Act ab 2027).
+
 ![Einstellungs-Tab mit synthetischen Demo-Daten](screenshots/einstellungen.png)
 
 ## Für Administratorinnen und Administratoren
