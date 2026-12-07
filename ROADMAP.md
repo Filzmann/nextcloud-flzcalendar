@@ -68,14 +68,18 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### FLZC-STAGING-ACCEPTANCE – bestehenden Kernumfang fachlich abnehmen
 
-- Wochen- und Monatsplanung, Meeting-Lückensuche, persönliche Standards,
-  Rollen-/Bereichsfilter und Urlaubsmarkierungen auf Staging prüfen.
-- Globale Rollen, Backend-Reihenfolge und Hierarchie sichtbar abnehmen.
-- Internen DAV-Abgleich, administrativen Zielkalendernamen,
-  Bestandsumbenennung und datensparsame Jobstatusanzeige prüfen.
-- Die ausdrücklich entschiedene native Kalender-Adminausnahme mit einem
-  neutralen Admin- und einem Nichtadmin-Konto in DDEV oder Staging prüfen;
-  direkte API-Aufrufe, Rollenverlust und ausbleibende Seiteneffekte einschließen.
+- Maschinell geprüft 2026-12-06 (DDEV-Lauf, NC 35.0.3.2, flzcalendar 0.15.5):
+  Seite 200, CSS/JS-Assets mit korrektem Content-Type über HTTPS, HTTP-Smoke,
+  Access-Smoke (allow/deny), Access-Matrix-Smoke, Reconciliation-Status-Smoke,
+  Browser-Smoke — alles OK, dokumentiert in `docs/manual-acceptance.md`
+  (Abschnitt „DDEV-Abnahmelauf 2026-12-06").
+- Weiterhin offen (manuelle Browser-/Staging-Abnahme): fachliche Abnahme von
+  Wochen-/Monatsplanung, Meeting-Lückensuche, persönlichen Standards,
+  Rollen-/Bereichsfiltern, Urlaubsmarkierungen; sichtbare Abnahme globaler
+  Rollen, Backend-Reihenfolge und Hierarchie; interner DAV-Abgleich,
+  Zielkalendernamen, Bestandsumbenennung, Jobstatusanzeige; native
+  Kalender-Adminausnahme mit neutralem Admin- und Nichtadmin-Konto inkl.
+  direkter API-Aufrufe, Rollenverlust und Seiteneffekten.
 - Ergebnisse ausschließlich in `docs/manual-acceptance.md` dokumentieren.
 
 ### FLZC-STAGING-FOLLOWUP – Abweichungen der laufenden Abnahme schließen

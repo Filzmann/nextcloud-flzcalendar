@@ -228,6 +228,31 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R5 | Abschnitt E: Persönlicher Nextcloud-Dienstkalender | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R6 | Abschnitt F: Kopano und manuelles CalDAV | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
+## DDEV-Abnahmelauf 2026-12-06 (FLZC-STAGING-ACCEPTANCE, maschinell prüfbarer Anteil)
+
+Beauftragter DDEV-Lauf gegen die lokale Runtime (Nextcloud 35.0.3.2,
+flzcalendar 0.15.5 aktiv, `occ status`: installed, maintenance false,
+needsDbUpgrade false):
+
+- App-Seite: `GET /index.php/apps/flzcalendar/` als admin → HTTP 200.
+- Assets über HTTPS mit korrektem Content-Type: `css/style.css` → 200
+  `text/css`; sämtliche `js/*.js` (inkl. `js/main.js`, Komponenten, Shared-
+  Bundle) → 200 `text/javascript`.
+- `tests/http-smoke.sh` (admin) → OK.
+- `tests/access-http-smoke.sh` (flz-demo-eb-west,
+  `FLZC_EXPECTED="flz-demo-eb-west=true,flz-demo-eb-no=false"`) → OK
+  (eigene Einträge bearbeitbar, fremde nicht; Deny-Pfad ohne Nebenwirkung).
+- `tests/access-matrix-ddev-smoke.sh` (selbstaufräumend) → OK.
+- `tests/reconciliation-status-ddev-smoke.sh` (selbstaufräumend) → OK.
+- Browser-Smoke (Parent `scripts/browser-ddev-smoke.sh`, flz-demo-eb-west,
+  Flow `flzcalendar/tests/js/browser-ddev-smoke.mjs`) → STATUS 200, Flow OK.
+
+Nicht automatisiert geprüft in diesem Lauf (manuelle Browser-Abnahme
+erforderlich): die Einzelfälle A5, B7, C1 aus FLZC-STAGING-FOLLOWUP
+(Filter-Overlay, Fokus/Escape, Leitungs-/Stabsschalter, bereichsabhängige
+Filtersemantik) sowie FLZC-MOBILE-ACCEPTANCE (reale Smartphone-Browser) —
+diese bleiben offen und sind hier als „nicht geprüft" zu werten.
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |
