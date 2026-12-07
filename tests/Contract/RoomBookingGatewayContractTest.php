@@ -60,6 +60,20 @@ namespace OCA\FlzRooms\PublicApi\V1 {
         public function status(): string { return $this->status; }
         public function booking(): ?array { return $this->booking; }
     }
+    final class RoomCatalogQueryEvent extends Event {
+        public const CONTRACT_VERSION = '1.0';
+        private ?array $rooms = null;
+        public function __construct(
+            private string $consumerAppId,
+            private string $requestedContractVersion,
+            private string $actorUid,
+        ) { parent::__construct(); }
+        public function consumerAppId(): string { return $this->consumerAppId; }
+        public function requestedContractVersion(): string { return $this->requestedContractVersion; }
+        public function actorUid(): string { return $this->actorUid; }
+        public function respond(array $rooms): void { if ($this->rooms === null) { $this->rooms = $rooms; } }
+        public function rooms(): ?array { return $this->rooms; }
+    }
 }
 namespace OCA\FlzCalendar\Service {
     use OCP\IUser;
@@ -93,6 +107,7 @@ namespace {
     use OCA\FlzCalendar\Service\MeetingService;
     use OCA\FlzCalendar\Service\RoomBookingGateway;
     use OCA\FlzRooms\PublicApi\V1\RoomBookingRequestEvent;
+    use OCA\FlzRooms\PublicApi\V1\RoomCatalogQueryEvent;
     use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilities;
     use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
     use OCP\EventDispatcher\IEventDispatcher;
@@ -112,21 +127,41 @@ namespace {
             throw new RuntimeException('Provider-Vertrag hat ' . $needle . ' nicht.');
         }
     }
+    $catalogFile = dirname(__DIR__, 2) . '/../flzroom/lib/PublicApi/V1/RoomCatalogQueryEvent.php';
+    if (!is_file($catalogFile)) throw new RuntimeException('Katalog-Provider-Vertrag fehlt: ' . $catalogFile);
+    $catalogSource = (string)file_get_contents($catalogFile);
+    foreach (['CONTRACT_VERSION', 'function respond(', 'function rooms(', 'function actorUid('] as $needle)
+    {
+        if (!str_contains($catalogSource, $needle))
+        {
+            throw new RuntimeException('Katalog-Provider-Vertrag hat ' . $needle . ' nicht.');
+        }
+    }
 
     final class RecordingDispatcher implements IEventDispatcher {
         public bool $provideRooms = true;
+        public bool $provideCatalog = true;
         public string $bookingStatus = 'booked';
         public ?array $booking = ['id' => 77];
+        public array $catalogRooms = [['id' => 2, 'name' => 'Konferenzraum', 'sortOrder' => 10], ['id' => 1, 'name' => 'Kleiner Raum', 'sortOrder' => 20]];
         public array $dispatched = [];
         public function dispatchTyped(object $event): object {
             $this->dispatched[] = $event;
             if ($event instanceof IntegrationCapabilityQueryEvent && $this->provideRooms)
             {
                 $event->provide('flzrooms', [IntegrationCapabilities::ROOM_BOOKING_WRITE]);
+                if ($this->provideCatalog)
+                {
+                    $event->provide('flzrooms', [IntegrationCapabilities::ROOM_AVAILABILITY_READ]);
+                }
             }
             if ($event instanceof RoomBookingRequestEvent)
             {
                 $event->respond($this->bookingStatus, $this->booking);
+            }
+            if ($event instanceof RoomCatalogQueryEvent)
+            {
+                $event->respond($this->catalogRooms);
             }
             return $event;
         }
@@ -199,6 +234,38 @@ namespace {
     $response = $controller->block('2026-12-08T10:00:00+01:00', '2026-12-08T11:00:00+01:00', ['alice', 'bob'], 'Planning');
     if ($response->getStatus() !== 201 || isset($response->getData()['room'])) throw new RuntimeException('block ohne roomId: unverändertes Verhalten erwartet.');
     foreach (array_slice($dispatcher->dispatched, $before) as $e) if ($e instanceof RoomBookingRequestEvent) throw new RuntimeException('block ohne roomId: kein RoomBookingRequestEvent erwartet.');
+
+    // 8) Raumkatalog: Capability ROOM_AVAILABILITY_READ -> listRooms liefert Provider-Liste.
+    if (!$gateway->isRoomCatalogAvailable()) throw new RuntimeException('gateway: catalog available expected.');
+    $rooms = $gateway->listRooms('alice');
+    if ($rooms !== $dispatcher->catalogRooms) throw new RuntimeException('gateway: listRooms muss die Provider-Antwort liefern.');
+    $catalogEvent = null;
+    foreach ($dispatcher->dispatched as $e) if ($e instanceof RoomCatalogQueryEvent) $catalogEvent = $e;
+    if ($catalogEvent === null) throw new RuntimeException('gateway: RoomCatalogQueryEvent wurde nicht dispatched.');
+    if ($catalogEvent->consumerAppId() !== 'flzcalendar' || $catalogEvent->actorUid() !== 'alice'
+        || $catalogEvent->requestedContractVersion() !== RoomCatalogQueryEvent::CONTRACT_VERSION)
+    {
+        throw new RuntimeException('gateway: Katalog-Event-Felder falsch.');
+    }
+
+    // 9) Katalog ohne Provider-Capability: fail-closed, leere Liste.
+    $dispatcher->provideCatalog = false;
+    if ($gateway->isRoomCatalogAvailable()) throw new RuntimeException('gateway: catalog unavailable expected without capability.');
+    if ($gateway->listRooms('alice') !== []) throw new RuntimeException('gateway: listRooms ohne Provider muss [] liefern.');
+    $dispatcher->provideCatalog = true;
+
+    // 10) Endpoint meeting#rooms: 200 mit available+rooms; ohne View-Recht 403.
+    $response = $controller->rooms();
+    if ($response->getStatus() !== 200) throw new RuntimeException('rooms: 200 erwartet.');
+    $data = $response->getData();
+    if (($data['available'] ?? null) !== true || ($data['rooms'] ?? null) !== $dispatcher->catalogRooms)
+    {
+        throw new RuntimeException('rooms: Antwort muss available + rooms enthalten.');
+    }
+    $access->view = false;
+    $response = $controller->rooms();
+    if ($response->getStatus() !== 403) throw new RuntimeException('rooms: ohne canView 403 erwartet.');
+    $access->view = true;
 
     echo "RoomBooking consumer contract passed\n";
 }

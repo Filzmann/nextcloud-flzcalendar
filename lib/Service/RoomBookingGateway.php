@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilities;
 use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
 use OCA\FlzRooms\PublicApi\V1\RoomBookingRequestEvent;
+use OCA\FlzRooms\PublicApi\V1\RoomCatalogQueryEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -32,13 +33,46 @@ final class RoomBookingGateway
 
     public function isRoomBookingAvailable(): bool
     {
-        if (!class_exists(IntegrationCapabilityQueryEvent::class) || !class_exists(RoomBookingRequestEvent::class))
+        return $this->providerProvides(IntegrationCapabilities::ROOM_BOOKING_WRITE, RoomBookingRequestEvent::class);
+    }
+
+    public function isRoomCatalogAvailable(): bool
+    {
+        return $this->providerProvides(IntegrationCapabilities::ROOM_AVAILABILITY_READ, RoomCatalogQueryEvent::class);
+    }
+
+    private function providerProvides(string $capability, string $eventClass): bool
+    {
+        if (!class_exists(IntegrationCapabilityQueryEvent::class) || !class_exists($eventClass))
         {
             return false;
         }
-        $query = new IntegrationCapabilityQueryEvent([IntegrationCapabilities::ROOM_BOOKING_WRITE]);
+        $query = new IntegrationCapabilityQueryEvent([$capability]);
         $this->events->dispatchTyped($query);
-        return in_array(self::PROVIDER_APP_ID, $query->providersFor(IntegrationCapabilities::ROOM_BOOKING_WRITE), true);
+        return in_array(self::PROVIDER_APP_ID, $query->providersFor($capability), true);
+    }
+
+    /**
+     * Liefert den buchbaren Raumkatalog über den öffentlichen flzrooms-V1-Vertrag
+     * (Capability ROOM_AVAILABILITY_READ). Ohne Provider oder ohne class_exists
+     * wird eine leere Liste geliefert (fail-closed).
+     *
+     * @return list<array{id: int, name: string, sortOrder: int}>
+     */
+    public function listRooms(string $actorUid): array
+    {
+        if (!$this->isRoomCatalogAvailable())
+        {
+            return [];
+        }
+        $event = new RoomCatalogQueryEvent(
+            'flzcalendar',
+            RoomCatalogQueryEvent::CONTRACT_VERSION,
+            $actorUid,
+        );
+        $this->events->dispatchTyped($event);
+        $rooms = $event->rooms();
+        return is_array($rooms) ? $rooms : [];
     }
 
     /**

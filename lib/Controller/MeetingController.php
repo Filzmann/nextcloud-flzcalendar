@@ -42,6 +42,16 @@ final class MeetingController extends Controller {
     }
 
     #[NoAdminRequired]
+    public function rooms(): JSONResponse {
+        if (!$this->access->canView()) return $this->denied();
+        $actorUid = $this->access->currentUser()?->getUID() ?? '';
+        return new JSONResponse([
+            'available' => $this->rooms->isRoomCatalogAvailable(),
+            'rooms' => $this->rooms->listRooms($actorUid),
+        ]);
+    }
+
+    #[NoAdminRequired]
     public function block(string $start, string $end, array $employeeUids, string $title, int $roomId = 0): JSONResponse {
         if (!$this->access->canView()) return $this->denied();
         try {

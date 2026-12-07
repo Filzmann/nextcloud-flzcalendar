@@ -36,10 +36,12 @@ Zeitfenster oder – wie hier – dass keine Lücke gefunden wurde.
 
 **Raum direkt mitbuchen:** Ist Filzmann Rooms (flzrooms) installiert und stellt
 die Capability `ROOM_BOOKING_WRITE` bereit, kann beim Blockieren eines
-Meetings über die API (`POST /api/meetings` mit `roomId`) direkt ein Raum im
-gleichen Zeitfenster gebucht werden. Der Raum wird vor dem Meeting gebucht;
-bei belegtem Raum oder belegtem Zeitfenster wird nichts angelegt (409). Ohne
-flzrooms bleibt die Funktion deaktiviert (fail-closed).
+Meetings direkt ein Raum im gleichen Zeitfenster gebucht werden. Der Dialog
+zeigt dann die Auswahl `Raum (optional)` mit dem buchbaren Raumkatalog
+(`GET /api/meeting-rooms`, Capability `ROOM_AVAILABILITY_READ`); die gewählte
+`roomId` wird mit `POST /api/meetings` gesendet. Der Raum wird vor dem Meeting
+gebucht; bei belegtem Raum oder belegtem Zeitfenster wird nichts angelegt
+(409). Ohne flzrooms bleibt die Raumauswahl ausgeblendet (fail-closed).
 
 ![Meetinglückensuche mit zwei ausgewählten Personen und Ergebnis mit synthetischen Demo-Daten](screenshots/meetingluecke.png)
 
