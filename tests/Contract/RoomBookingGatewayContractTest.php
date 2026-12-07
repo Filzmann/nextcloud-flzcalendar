@@ -117,7 +117,11 @@ namespace {
     use Psr\Log\LoggerInterface;
 
     // Drift-Check: Der Stub muss zur echten Provider-Datei passen.
-    $providerFile = dirname(__DIR__, 2) . '/../flzroom/lib/PublicApi/V1/RoomBookingRequestEvent.php';
+    $providerFile = null;
+    foreach ([dirname(__DIR__, 2) . '/../flzroom', dirname(__DIR__, 2) . '/../flzrooms'] as $base) {
+        $candidate = $base . '/lib/PublicApi/V1/RoomBookingRequestEvent.php';
+        if (is_file($candidate)) { $providerFile = $candidate; break; }
+    }
     if (!is_file($providerFile)) throw new RuntimeException('Provider-Vertrag fehlt: ' . $providerFile);
     $providerSource = (string)file_get_contents($providerFile);
     foreach (['CONTRACT_VERSION', 'function respond(', 'function status(', 'function booking('] as $needle)
@@ -127,7 +131,11 @@ namespace {
             throw new RuntimeException('Provider-Vertrag hat ' . $needle . ' nicht.');
         }
     }
-    $catalogFile = dirname(__DIR__, 2) . '/../flzroom/lib/PublicApi/V1/RoomCatalogQueryEvent.php';
+    $catalogFile = null;
+    foreach ([dirname(__DIR__, 2) . '/../flzroom', dirname(__DIR__, 2) . '/../flzrooms'] as $base) {
+        $candidate = $base . '/lib/PublicApi/V1/RoomCatalogQueryEvent.php';
+        if (is_file($candidate)) { $catalogFile = $candidate; break; }
+    }
     if (!is_file($catalogFile)) throw new RuntimeException('Katalog-Provider-Vertrag fehlt: ' . $catalogFile);
     $catalogSource = (string)file_get_contents($catalogFile);
     foreach (['CONTRACT_VERSION', 'function respond(', 'function rooms(', 'function actorUid('] as $needle)
