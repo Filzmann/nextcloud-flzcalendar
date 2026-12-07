@@ -29,6 +29,16 @@ final class MeetingService {
     }
 
     /** Vertrag: Gemeinsame Termine werden vollständig oder gar nicht angelegt. */
+    /** Verfügbarkeits-Vorprüfung ohne Schreibzugriff (z. B. vor einer optionalen Raumbuchung). */
+    public function isAvailable(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids): bool {
+        try {
+            $this->assertAvailable($start, $end, $employeeUids);
+            return true;
+        } catch (InvalidArgumentException | MeetingSlotUnavailableException) {
+            return false;
+        }
+    }
+
     public function block(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids, string $title, string $actorUid): array {
         $title = $this->validTitle($title);
         $this->assertActor($actorUid);

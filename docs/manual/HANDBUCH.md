@@ -34,6 +34,13 @@ Die Teilnehmenden haken Sie in der gefilterten Liste an, Dauer und Titel
 legen Sie im Dialog fest. Nach der Suche zeigt der Dialog gemeinsame freie
 Zeitfenster oder – wie hier – dass keine Lücke gefunden wurde.
 
+**Raum direkt mitbuchen:** Ist Filzmann Rooms (flzrooms) installiert und stellt
+die Capability `ROOM_BOOKING_WRITE` bereit, kann beim Blockieren eines
+Meetings über die API (`POST /api/meetings` mit `roomId`) direkt ein Raum im
+gleichen Zeitfenster gebucht werden. Der Raum wird vor dem Meeting gebucht;
+bei belegtem Raum oder belegtem Zeitfenster wird nichts angelegt (409). Ohne
+flzrooms bleibt die Funktion deaktiviert (fail-closed).
+
 ![Meetinglückensuche mit zwei ausgewählten Personen und Ergebnis mit synthetischen Demo-Daten](screenshots/meetingluecke.png)
 
 Im Tab `Einstellungen` schalten Sie die Synchronisation Ihrer Dienste in

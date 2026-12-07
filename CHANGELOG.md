@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Direktbuchung (Cross-App-Sonderlauf flzroom+flzcalendar, 2026-12-06): Neuer optionaler Consumer `RoomBookingGateway` — Capability-Discovery über flz_organization V1 (`ROOM_BOOKING_WRITE` von flzrooms), fail-closed ohne Provider; bucht über den neuen flzrooms-Vertrag `PublicApi\V1\RoomBookingRequestEvent`. `POST /api/meetings` akzeptiert optional `roomId` (additiv nach ADR 0005): Verfügbarkeits-Vorprüfung (`MeetingService::isAvailable`), dann Raumbuchung, dann Meeting; Antworten 201 mit `room`, 409 bei Slot- oder Raumkonflikt, 400 wenn der Dienst fehlt. Tests: `tests/Contract/RoomBookingGatewayContractTest.php` (inkl. Drift-Check gegen die echte Provider-Datei); PHP-/JS-Suiten grün; DDEV-E2E verifiziert (Event-Pfad legt Buchung an; belegter Slot erzeugt keine verwaiste Buchung). L10n: 3 neue Fehlerschlüssel.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
 - `CalendarPermissionProvider` konsolidiert Rollen- und Peer-Projektionen: eine Regel pro
   Berechtigung mit Bedingung `any(roleGroups)` (Kalender lesen, Besprechungslücken suchen)
