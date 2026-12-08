@@ -137,3 +137,10 @@ DDEV-HTTP-Smoke auf NC 35.0.3 grün (`tests/http-smoke.sh` exit 0).
 - Release-POST `POST /api/v1/apps/releases` für 0.15.5 mit Kandidat `-02`: **HTTP 200, kein 201** — die Version 0.15.5 ist bereits seit 2026-12-04 im Store; der Store überschreibt bestehende Versionen nicht.
 - Store-Seite listet weiterhin 0.15.5 (geprüft 2026-12-08). Kandidat `-02` (SHA-256 `01154979…`) liegt signiert bereit.
 - Offene Entscheidung (Simon): bestehende Version stehen lassen oder Versions-Bump (z. B. 0.15.6) + Rebuild + Re-Sign + neuer POST. CAL-STORE-08 bleibt bis zur Entscheidung offen.
+
+## Stand 2026-12-08 (Store-Release 0.15.6 — LIVE nach Versions-Bump)
+
+- Store-POST für 0.15.5 mit Kandidat `-02` war HTTP 200 (Version existierte seit 04.12., kein Overwrite) → Entscheidung Simon: Bump.
+- Version 0.15.6 in info.xml + CHANGELOG (Commit `9a7c908`); Kandidat `dist/flzcalendar-store-nc35-rc20261208-03.tar.gz` aus `9a7c908` gebaut (Gate exit 0), in DDEV signiert: `dist/flzcalendar-store-nc35-rc20261208-03-signed.tar.gz`, SHA-256 `631cd3a6e831a2b7c8167bf9e81bfcedec5993cb0875059dfc844c598ee4f979`, sha512-Hashes verifiziert + Tamper-Negativtest bestanden, Release-Signatur gegen crt Verified OK.
+- GitHub-Release v0.15.6 angelegt (Asset HTTP 200). Store-Release-POST: **HTTP 201** am 2026-12-08.
+- Store-Seite `https://apps.nextcloud.com/apps/flzcalendar` listet **0.15.6** (geprüft 2026-12-08). CAL-STORE-08 damit erledigt.
