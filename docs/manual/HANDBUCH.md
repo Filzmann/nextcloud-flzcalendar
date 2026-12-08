@@ -2,6 +2,10 @@
 
 Dienst- und Terminplanung für Mitarbeiter*innen im Büro.
 
+**Positionierung (ab 2026-12-08):** DSGVO-konforme, selbstgehostete On-Prem-Alternative
+zu Microsoft 365 Shifts/Places — alle Daten bleiben in der eigenen Nextcloud-Instanz,
+kein AVV mit US-Cloud abgeschlossen, bewusst ohne KI-Funktionen.
+
 ## Für Anwenderinnen und Anwender
 
 Sie öffnen die App über das App-Menü oben in Nextcloud. Der Kalender zeigt

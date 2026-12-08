@@ -157,4 +157,4 @@ Leserechte erhalten und realistische Lastgrenzen nachweisen.
 
 - Aufgabe: Vermarktung als Production-App (Store seit 30.11.2026); Positionierung DSGVO/On-Prem vs. M365 Shifts/Places (Preiserhöhung 1.7.2026).
 - Begründung: `docs/market-analysis/produkte/flzcalendar.md` — M365-Preiserhöhung Juli 2026 inkl. Frontline-Tarife ist das Marktfenster gegen den inkludierten Gratis-Konkurrenten Shifts; `docs/market-analysis/roadmap-empfehlungen.md` P0.
-- Status: offen; Gate: Freigabe Simon.
+- Status: entschieden 2026-12-08 (Simon): **On-Prem/DSGVO positionieren** — Vermarktung als DSGVO-konforme, selbstgehostete Alternative zu M365 Shifts/Places (Marktfenster: M365-Preiserhöhung Juli 2026 inkl. Frontline-Tarife); Positionierung in HANDBUCH-Einleitung verankert. Verbleibend: Store-Release (signierter Kandidat `nc35-rc20261208-02`, GitHub-Release v0.15.5 liegt) + aktive Vermarktung. Gate: Freigabe Simon.
