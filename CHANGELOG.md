@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Store-Release 0.15.6 live (2026-12-08): Bump nötig, weil der Store 0.15.5 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `9a7c908` signiert (SHA-256 `631cd3a6…4979`), GitHub-Release v0.15.6 + Store-POST HTTP 201; Store-Seite listet 0.15.6. CAL-STORE-08 erledigt.
+
 ## 0.15.6 (2026-12-08)
 
 - Store-Release 0.15.6: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.15.5 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.15.5 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
