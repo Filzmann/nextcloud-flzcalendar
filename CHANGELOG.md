@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `fc91455` gebaut (Gate exit 0, SHA-256 `a8b1b32c…d198`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzcalendar-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `01154979…d5e5`, 227 Dateien; Zertifikat PR #1510, crt-SHA-256 `d2956892…fe02` gegen upstream master verifiziert). Verbleibend: Store-Upload (Simon). Details in `docs/store-readiness.md`.
 - UI-Raumwahl im Meeting-Dialog + Raumkatalog-Consumer (Cross-App-Sonderlauf 2026-12-08, MKT-CAL-02): `RoomBookingGateway::listRooms` konsumiert den neuen flzrooms-V1-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (Capability-Discovery via flz_organization V1 `ROOM_AVAILABILITY_READ`, fail-closed ohne Provider). Neuer Endpoint `GET /api/meeting-rooms` (nur mit View-Recht; liefert `available` + `rooms`). Meeting-Dialog enthält eine optionale Raumauswahl (versteckt ohne Provider/bei Fehler), `blockMeeting` sendet `roomId` mit. Tests: `RoomBookingGatewayContractTest` erweitert (Katalog-Drift-Check, listRooms, fail-closed, Endpoint 200/403), JS-Smoke (Select befüllt/versteckt, roomId im Request); PHP-/JS-Suiten grün; l10n-Schlüssel „Raum (optional)“ und „Kein Raum“ in 8 Dateien.
 
 - Store: Zertifikats-PR nextcloud/app-certificate-requests#1510 am 30.11.2026 gemerged; `flzcalendar.crt` liegt im Registry (upstream master) und lokal in `~/.nextcloud/certificates/flzcalendar.crt` (geprüft 07.12.2026) — nächster Store-Release signierbar.

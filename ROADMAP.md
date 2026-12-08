@@ -65,6 +65,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
   liegt im Registry (upstream master `flzcalendar/flzcalendar.crt`) und lokal in
   `~/.nextcloud/certificates/flzcalendar.crt` (geprüft 07.12.2026).
 - **Hinweis:** Signierung/Upload bleiben separate Freigabeschritte.
+- **Aktualisiert 08.12.2026:** Kandidat `nc35-rc20261208-02` aus HEAD `fc91455` gebaut (Gate exit 0) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flzcalendar-store-nc35-rc20261208-02-signed.tar.gz` SHA-256 `01154979…d5e5` (227 Dateien; crt-SHA-256 `d2956892…fe02` gegen upstream verifiziert). Verbleibend: Store-Upload (eigener Freigabeschritt). Details: `docs/store-readiness.md`.
 
 ## Offene Abnahmen
 

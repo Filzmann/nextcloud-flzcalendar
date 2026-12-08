@@ -124,3 +124,10 @@ LocalBase-Bezug, Handbuch-Vertrag vollständig mit den neuen Screenshots,
 PHP-Lint, Handbuch-PDF im Paket). Artefakt + Evidence:
 `dist/flzcalendar-store-rc-gate-2026-12-03.tar.gz(.evidence.json)`.
 DDEV-HTTP-Smoke auf NC 35.0.3 grün (`tests/http-smoke.sh` exit 0).
+
+## Stand 2026-12-08 (Signierung nc35-rc20261208-02)
+
+- Store-Kandidat frisch gebaut aus HEAD `fc91455` (Arbeitsbaum clean; Gate exit 0, alle Maschinenprüfungen OK): `dist/flzcalendar-store-nc35-rc20261208-02.tar.gz`, SHA-256 `a8b1b32c2669417d3107b3ab38ecec318af474d70168cacbea2242ca8dead198`, Evidence `dist/flzcalendar-store-nc35-rc20261208-02.evidence.json`.
+- Signierung in DDEV (NC 35.0.3.2) mit `occ integrity:sign-app` (key + `flzcalendar.crt` aus PR #1510, SHA-256 `d295689283da6982fb1ed2a0ae8129e8e311b8bdd5508e3e867987f46176fe02`, identisch mit upstream master; key↔cert-Pubkey-Match verifiziert): signiertes Archiv `dist/flzcalendar-store-nc35-rc20261208-02-signed.tar.gz`, SHA-256 `01154979ca783435c185fa0529d58896b58962ac2bbdc0d30016f1aa8f7bd5e5`, 227 Dateien, signiert 2026-12-08T13:59:08Z (reproduzierbar, SOURCE_DATE_EPOCH=1796676133 = Commit-Epoche), Evidence `dist/flzcalendar-store-nc35-rc20261208-02-signed.tar.gz.evidence.json`.
+- Verifikation: alle 181 Hashes aus `appinfo/signature.json` sha512-match (mismatches=0); Negativtest (Tamper an `appinfo/info.xml`) erkannt (mismatches=1), nach Restore wieder 0. Log: `/home/filzmann/br-compat-gate/work/buildsign-20261208-02.log`.
+- Verbleibend (eigener Freigabeschritt, Simon): Store-Upload, GitHub-Release. CAL-STORE-08 bleibt bis dahin offen.
