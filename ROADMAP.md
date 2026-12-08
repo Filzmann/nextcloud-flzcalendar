@@ -69,6 +69,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ## Offene Abnahmen
 
+- Staging-Pass 2026-12-08 (DDEV, NC 35.0.3.2): http-smoke, access-matrix, integration, admin-defaults, reconciliation-status alle OK. `access-http-smoke.sh` nicht bestanden wegen Seed-Drift (flz-demo-eb-no hängt in EB-Sammelgruppe des Compat-Seeds; erwartet false) — access-matrix-smoke (selbst-seedend) ist der maßgebliche Nachweis und grün. Verbleibend: Browser-Abnahme.
 ### FLZC-STAGING-ACCEPTANCE – bestehenden Kernumfang fachlich abnehmen
 
 - Maschinell geprüft 2026-12-06 (DDEV-Lauf, NC 35.0.3.2, flzcalendar 0.15.5):
