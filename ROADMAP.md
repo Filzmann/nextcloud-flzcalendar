@@ -91,6 +91,11 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 - Die lokal automatisiert abgesicherte Nacharbeit für Filter-Overlay,
   Fokus/Escape, Leitungs-/Stabsschalter und bereichsabhängige Filtersemantik
   auf Staging über die Fälle A5, B7 und C1 erneut prüfen.
+- Stand 2026-12-08 (DDEV NC 35.0.3.2): Browser-Smoke `browser-ddev-smoke.mjs` OK (Seite 200,
+  App-Root rendert); JS-Suite grün inkl. `calendar-workflow-smoke.mjs` — B7 (Leitungs-/Stabsblock)
+  und C1 (Gruppenreihenfolge/Kürzel `BO-NO`, `EB-W`, Stv. PDL vor BO-Pflege/PFK, IT→Fahrzeugverwaltung,
+  Sekretariat→Empfang) component-seitig abgesichert. A5 (Scrollen bei geöffnetem Filter auf kleinem
+  Viewport) ist ein reiner Viewport-Fall und bleibt manuelle Browser-Abnahme (nicht automatisiert).
 - Neutrale Testkonten für jeden konfigurierten Bereich und die relevanten
   Hierarchiepfade bereitstellen, damit Rollen-, Bereichs- und Deny-Fälle
   vollständig abgenommen werden können.
