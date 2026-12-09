@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
+$flzCalendarRoot = dirname(__DIR__);
+
+require_once $flzCalendarRoot . '/vendor/flz-shared/php/vendor/autoload.php';
 require_once __DIR__ . '/../../test-harness/bootstrap.php';
 
-$root = dirname(__DIR__);
-
-spl_autoload_register(static function (string $class) use ($root): void {
+spl_autoload_register(static function (string $class) use ($flzCalendarRoot): void {
     foreach ([
-        'OCA\\FlzCalendar\\' => $root . '/lib/',
-        'OCA\\FlzDataProtection\\' => $root . '/tests/stubs/FlzDataProtection/',
-        'OCA\\FlzOrganization\\' => $root . '/../flz_organization/lib/',
+        'OCA\\FlzCalendar\\' => $flzCalendarRoot . '/lib/',
+        'OCA\\FlzDataProtection\\' => $flzCalendarRoot . '/tests/stubs/FlzDataProtection/',
+        'OCA\\FlzOrganization\\' => $flzCalendarRoot . '/../flz_organization/lib/',
     ] as $prefix => $directory) {
         if (!str_starts_with($class, $prefix)) continue;
         $relative = str_replace('\\', '/', substr($class, strlen($prefix)));

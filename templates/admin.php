@@ -1,7 +1,7 @@
 <?php
 translation('flzcalendar');
 \OCP\Util::addScript('flzcalendar', 'shared/api-client');
-\OCP\Util::addScript('flzcalendar', 'modules/localization');
+\OCP\Util::addScript('flzcalendar', 'shared/l10n');
 \OCP\Util::addScript('flzcalendar', 'admin');
 \OCP\Util::addStyle('flzcalendar', 'admin');
 $calendarSyncStatus = $_['calendarSyncStatus'] ?? ['hasRun' => false, 'lastRunAt' => 0, 'lastRunLabel' => $l->t('Noch kein Hintergrundlauf erfasst'), 'attempted' => 0, 'succeeded' => 0, 'failed' => 0, 'state' => 'pending'];

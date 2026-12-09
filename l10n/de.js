@@ -1,6 +1,7 @@
 OC.L10N.register(
     "flzcalendar",
     {
+    "Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
     "Montag" : "Montag",
     "Dienstag" : "Dienstag",
     "Mittwoch" : "Mittwoch",
@@ -16,6 +17,7 @@ OC.L10N.register(
     "Einstellungen" : "Einstellungen",
     "Filter und Personenvergleich" : "Filter und Personenvergleich",
     "Alle Personen" : "Alle Personen",
+    "Raum (optional)" : "Raum (optional)",
     "Rollen" : "Rollen",
     "Bereiche" : "Bereiche",
     "Person suchen" : "Person suchen",
@@ -247,6 +249,7 @@ OC.L10N.register(
     "{count} ausgewählt:::{count} ausgewählt" : "{count} ausgewählt:::{count} ausgewählt",
     "{count} gefiltert:::{count} gefiltert" : "{count} gefiltert:::{count} gefiltert",
     "Noch kein Hintergrundlauf erfasst" : "Noch kein Hintergrundlauf erfasst",
+    "Kein Raum" : "Kein Raum",
     "Keine Berechtigung." : "Keine Berechtigung.",
     "Die Kalendervorgaben sind ungültig." : "Die Kalendervorgaben sind ungültig.",
     "Die Kalendervorgaben konnten nicht gespeichert werden." : "Die Kalendervorgaben konnten nicht gespeichert werden.",

@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- Store-Release 0.15.6 live (2026-12-08): Bump nötig, weil der Store 0.15.5 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `9a7c908` signiert (SHA-256 `631cd3a6…4979`), GitHub-Release v0.15.6 + Store-POST HTTP 201; Store-Seite listet 0.15.6. CAL-STORE-08 erledigt.
+
+## 0.15.6 (2026-12-08)
+
+- Store-Release 0.15.6: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.15.5 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.15.5 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
+
+
+- Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `fc91455` gebaut (Gate exit 0, SHA-256 `a8b1b32c…d198`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzcalendar-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `01154979…d5e5`, 227 Dateien; Zertifikat PR #1510, crt-SHA-256 `d2956892…fe02` gegen upstream master verifiziert). Verbleibend: Store-Upload (Simon). Details in `docs/store-readiness.md`.
+- UI-Raumwahl im Meeting-Dialog + Raumkatalog-Consumer (Cross-App-Sonderlauf 2026-12-08, MKT-CAL-02): `RoomBookingGateway::listRooms` konsumiert den neuen flzrooms-V1-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (Capability-Discovery via flz_organization V1 `ROOM_AVAILABILITY_READ`, fail-closed ohne Provider). Neuer Endpoint `GET /api/meeting-rooms` (nur mit View-Recht; liefert `available` + `rooms`). Meeting-Dialog enthält eine optionale Raumauswahl (versteckt ohne Provider/bei Fehler), `blockMeeting` sendet `roomId` mit. Tests: `RoomBookingGatewayContractTest` erweitert (Katalog-Drift-Check, listRooms, fail-closed, Endpoint 200/403), JS-Smoke (Select befüllt/versteckt, roomId im Request); PHP-/JS-Suiten grün; l10n-Schlüssel „Raum (optional)“ und „Kein Raum“ in 8 Dateien.
+
+- Store: Zertifikats-PR nextcloud/app-certificate-requests#1510 am 30.11.2026 gemerged; `flzcalendar.crt` liegt im Registry (upstream master) und lokal in `~/.nextcloud/certificates/flzcalendar.crt` (geprüft 07.12.2026) — nächster Store-Release signierbar.
+- Direktbuchung (Cross-App-Sonderlauf flzroom+flzcalendar, 2026-12-06): Neuer optionaler Consumer `RoomBookingGateway` — Capability-Discovery über flz_organization V1 (`ROOM_BOOKING_WRITE` von flzrooms), fail-closed ohne Provider; bucht über den neuen flzrooms-Vertrag `PublicApi\V1\RoomBookingRequestEvent`. `POST /api/meetings` akzeptiert optional `roomId` (additiv nach ADR 0005): Verfügbarkeits-Vorprüfung (`MeetingService::isAvailable`), dann Raumbuchung, dann Meeting; Antworten 201 mit `room`, 409 bei Slot- oder Raumkonflikt, 400 wenn der Dienst fehlt. Tests: `tests/Contract/RoomBookingGatewayContractTest.php` (inkl. Drift-Check gegen die echte Provider-Datei); PHP-/JS-Suiten grün; DDEV-E2E verifiziert (Event-Pfad legt Buchung an; belegter Slot erzeugt keine verwaiste Buchung). L10n: 3 neue Fehlerschlüssel.
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
+- `CalendarPermissionProvider` konsolidiert Rollen- und Peer-Projektionen: eine Regel pro
+  Berechtigung mit Bedingung `any(roleGroups)` (Kalender lesen, Besprechungslücken suchen)
+  bzw. „Peer-Gruppe“ (`peer:configured`, `any(peerGroups)`) statt pro Rolle/pro
+  Peer-Gruppe; Admin-Regeln bleiben unverändert. Die Berechtigungsmatrix zeigt dadurch
+  34 statt 74 Zeilen; das fachliche Berechtigungsverhalten ist unverändert (TDD:
+  Provider-Test red→green, Suiten grün).
+- Der clientseitige l10n-Adapter (`window.FlzCalendar.l10n`) kommt jetzt aus dem zentralen Kategorie-A-Modul `l10n` des app-lokal gebündelten `flz_shared`-Browser-Bundles (`js/shared/l10n.js`, Bundle 0.2.0; exportiert `window.OCA.FlzCalendar.Shared.l10n` und das bewahrte App-Global `window.FlzCalendar.l10n`). Die app-lokale Kopie `js/modules/localization.js` entfällt; `templates/index.php` und `templates/admin.php` laden statt `modules/localization` das `shared/l10n`-Script an derselben Position. Sichtbares Verhalten der l10n-Funktionen bleibt unverändert.
+- Migration auf das zentrale Modul `SuiteNavigation` aus `flz_shared` 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon 2026-12-01): Vendor-Bundle `vendor/flz-shared` neu gebaut (Lock-Version 0.5.0, inkl. `SuiteNavigation\StandaloneNavigationListener` und `SuiteMenuReader` auf der korrekten Schnittstelle `OCP\INavigationManager` mit `TYPE_APPS === 'link'`). `lib/Listener/StandaloneNavigationListener.php` ist jetzt eine dünne Subklasse des Vendor-Listeners; app-lokal bleiben nur App-ID `flzcalendar`, Suite `flz` und der byte-identische Navigationseintrag (id `flzcalendar`, Order 80, Name „Kalender“, Route `flzcalendar.page.index`). Die Capability wird über den Vendor-`SuiteMenuReader` von der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API gelesen (kein `Server::get`/privater CapabilitiesManager mehr); DI erfolgt per Autowiring. Apps ohne eigenen `menu_apps`-Eintrag erhalten den Fallback gegen stilles Verschwinden (verbindlicher SuiteMenu-Vertrag 2026-12-01). Tests auf die Vendor-Klassen umgebogen (Verhaltensfälle inkl. `menu_apps.flz`-Fallback und `SuiteMenuReader`-Vertrag); `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 ## 0.15.5 (2026-12-04)
 
 - Standalone-Verhalten ohne `flz_organization` gedreht (beauftragt Simon, 04.12.2026): Alle eingeloggten Konten sehen alle Kalender (week/range liefern alle Konten) und verwalten ihre eigenen Einträge; fremde Einträge bleiben verweigert, native Admins verwalten alle. Die Einschränkung erfolgt über Nextcloud-App-Gruppen. Meeting-Lückensuche über mehrere Personen funktioniert damit ebenfalls standalone.

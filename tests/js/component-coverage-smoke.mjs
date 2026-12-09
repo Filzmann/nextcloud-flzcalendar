@@ -216,14 +216,16 @@ if (filterElements['flz-calendar-filters'].open || !filterElements['flz-calendar
 // MeetingFinder: validation, search, permission note, week advance, deselection and blocking.
 const meetingIds = [
     'flz-calendar-meeting-dialog', 'flz-calendar-meeting-form', 'flz-calendar-meeting-search', 'flz-calendar-meeting-people', 'flz-calendar-meeting-duration',
-    'flz-calendar-meeting-title', 'flz-calendar-meeting-results', 'flz-calendar-meeting-week', 'flz-calendar-meeting-close', 'flz-calendar-meeting-cancel',
+    'flz-calendar-meeting-title', 'flz-calendar-meeting-room-row', 'flz-calendar-meeting-room', 'flz-calendar-meeting-results', 'flz-calendar-meeting-week', 'flz-calendar-meeting-close', 'flz-calendar-meeting-cancel',
 ];
 const meetingElements = Object.fromEntries(meetingIds.map(id => [id, new FakeNode(id.includes('form') ? 'form' : 'div')]));
 const gapCalls = []; const blockCalls = []; const meetingErrors = [];
 let gapResponse = { gaps: [], canBlockAll: false };
+let roomResponse = { available: false, rooms: [] };
 const meetingRepository = {
     async meetingGaps(...args) { gapCalls.push(args); if (gapResponse instanceof Error) throw gapResponse; return gapResponse; },
     async blockMeeting(...args) { blockCalls.push(args); if (args[3] === 'fail') throw new Error('block failed'); },
+    async meetingRooms() { if (roomResponse instanceof Error) throw roomResponse; return roomResponse; },
 };
 const calendarDate = { isoDay: date => new Date(date).toISOString().slice(0, 10) };
 const meetingDocument = documentFor(meetingElements);
@@ -240,6 +242,23 @@ finder.open('2026-07-06', employees, ['a']);
 if (!meetingElements['flz-calendar-meeting-dialog'].open || !meetingElements['flz-calendar-meeting-search'].focused || finder.selected.size !== 1) {
     throw new Error('Meetingdialog initialisiert Auswahl, Fokus oder Modalzustand nicht.');
 }
+// Raumwahl: ohne Provider-Capability bleibt die Auswahl versteckt (fail-closed).
+roomResponse = { available: false, rooms: [] };
+await finder.loadRooms();
+if (!meetingElements['flz-calendar-meeting-room-row'].hidden) throw new Error('Raumauswahl muss ohne Provider versteckt bleiben.');
+roomResponse = { available: true, rooms: [{ id: 2, name: 'Konferenzraum' }, { id: 1, name: 'Kleiner Raum' }] };
+await finder.loadRooms();
+if (meetingElements['flz-calendar-meeting-room-row'].hidden
+    || meetingElements['flz-calendar-meeting-room'].children.length !== 3
+    || meetingElements['flz-calendar-meeting-room'].children[0].value !== '0'
+    || meetingElements['flz-calendar-meeting-room'].value !== '0') {
+    throw new Error('Raumauswahl muss die Provider-Räume plus Kein Raum anbieten.');
+}
+roomResponse = new Error('rooms failed');
+await finder.loadRooms();
+if (!meetingElements['flz-calendar-meeting-room-row'].hidden) throw new Error('Raumauswahl muss bei Providerfehler versteckt bleiben.');
+roomResponse = { available: true, rooms: [{ id: 2, name: 'Konferenzraum' }, { id: 1, name: 'Kleiner Raum' }] };
+await finder.loadRooms();
 await finder.searchWeek();
 if (!meetingElements['flz-calendar-meeting-results'].textContent.includes('mindestens zwei Personen')) throw new Error('Meeting-Suche akzeptiert zu wenige Personen.');
 finder.selected.add('b'); meetingElements['flz-calendar-meeting-duration'].value = '10';
@@ -256,6 +275,11 @@ await blockButton.fire('click');
 if (blockCalls.length !== 1 || blocked !== 1 || !meetingElements['flz-calendar-meeting-results'].textContent.includes('blockiert')) {
     throw new Error('Gemeinsame Meetingblockierung wird nicht vollständig ausgeführt.');
 }
+if (blockCalls[0][4] !== 0) throw new Error('Blockierung ohne Raumauswahl muss roomId 0 senden.');
+meetingElements['flz-calendar-meeting-room'].value = '2';
+await finder.block(new Date('2026-07-06T12:00:00Z'), new Date('2026-07-06T12:30:00Z'), blockButton);
+if (blockCalls.length !== 2 || blockCalls[1][4] !== 2) throw new Error('Blockierung muss die gewählte roomId an den Server senden.');
+meetingElements['flz-calendar-meeting-room'].value = '0';
 gapResponse = { gaps: [{ start: '2026-07-06T11:00:00Z' }], canBlockAll: false };
 await finder.searchWeek();
 if (meetingElements['flz-calendar-meeting-results'].children.length !== 3) throw new Error('Fehlendes gemeinsames Bearbeitungsrecht wird nicht erklärt.');

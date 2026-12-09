@@ -33,7 +33,7 @@ foreach (['IAppConfig', 'ExternalCalendarUrlValidator', 'calendar_default_name_h
     if (!str_contains($calendarTargets, $contract)) throw new RuntimeException("Validierter AppConfig-Kalendervertrag fehlt: {$contract}");
 }
 foreach (['id="flz-calendar-demo-confirm"', 'id="flz-calendar-demo-install"', 'nicht automatisch installiert', 'Dienstkalender-Abgleich', 'calendarSyncStatus', 'Keine Konten- oder Kalenderkennungen'] as $contract) if (!str_contains($template, $contract)) throw new RuntimeException("Demo- oder DAV-Adminoberfläche fehlt: {$contract}");
-$localizationScript = "\\OCP\\Util::addScript('flzcalendar', 'modules/localization');";
+$localizationScript = "\\OCP\\Util::addScript('flzcalendar', 'shared/l10n');";
 $adminScript = "\\OCP\\Util::addScript('flzcalendar', 'admin');";
 $localizationPosition = strpos($template, $localizationScript);
 $adminPosition = strpos($template, $adminScript);

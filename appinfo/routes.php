@@ -18,6 +18,7 @@ return [
         ['name' => 'external_calendar#googleStart', 'url' => '/api/external-calendars/google/start', 'verb' => 'POST'],
         ['name' => 'external_calendar#googleCallback', 'url' => '/oauth/google/callback', 'verb' => 'GET'],
         ['name' => 'meeting#gaps', 'url' => '/api/meeting-gaps', 'verb' => 'POST'],
+        ['name' => 'meeting#rooms', 'url' => '/api/meeting-rooms', 'verb' => 'GET'],
         ['name' => 'meeting#block', 'url' => '/api/meetings', 'verb' => 'POST'],
         ['name' => 'meeting#update', 'url' => '/api/meetings/{meetingUid}', 'verb' => 'PUT'],
         ['name' => 'meeting#delete', 'url' => '/api/meetings/{meetingUid}', 'verb' => 'DELETE'],

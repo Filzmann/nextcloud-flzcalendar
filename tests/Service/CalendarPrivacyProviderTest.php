@@ -48,11 +48,15 @@ namespace OCA\FlzCalendar\Repository {
             ))));
         }
     }
-    class TemporaryAdminAccessRepository {
+    class TemporaryAdminAccessRepository implements \OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface {
         public array $items = [];
         public function historyForUid(string $uid, int $limit): array {
             return array_slice(array_values(array_filter($this->items, static fn(array $item): bool => in_array($uid, [$item['targetUid'], $item['grantedBy'], $item['revokedBy']], true))), 0, $limit);
         }
+        public function replaceActive(string $targetUid, string $grantedBy, \DateTimeImmutable $startsAt, \DateTimeImmutable $endsAt): array { return []; }
+        public function revokeActive(string $targetUid, string $revokedBy, \DateTimeImmutable $revokedAt): bool { return false; }
+        public function activeFor(string $targetUid, \DateTimeImmutable $at): ?array { return null; }
+        public function history(): array { return $this->items; }
     }
 }
 

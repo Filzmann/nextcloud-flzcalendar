@@ -1,6 +1,11 @@
 (function() {
     'use strict';
 
+    window.OCA = window.OCA || {};
+    window.OCA.FlzCalendar = window.OCA.FlzCalendar || {};
+    window.OCA.FlzCalendar.Shared = window.OCA.FlzCalendar.Shared || {};
+    const shared = window.OCA.FlzCalendar.Shared;
+
     const appId = 'flzcalendar';
     const root = document.documentElement;
     const defaultLocale = 'de-DE';
@@ -41,6 +46,8 @@
         },
     };
 
+    shared.l10n = l10n;
+    // Bewahrtes App-Global der bisherigen app-lokalen l10n.js-Kopien.
     window.FlzCalendar = window.FlzCalendar || {};
     window.FlzCalendar.l10n = l10n;
 })();

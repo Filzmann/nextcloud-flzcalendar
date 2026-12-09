@@ -72,10 +72,14 @@
             });
         }
 
-        blockMeeting(start, end, employeeUids, title) {
+        meetingRooms() {
+            return this.request('/api/meeting-rooms', { method: 'GET' });
+        }
+
+        blockMeeting(start, end, employeeUids, title, roomId = 0) {
             return this.request('/api/meetings', {
                 method: 'POST',
-                body: JSON.stringify({ start, end, employeeUids, title }),
+                body: JSON.stringify({ start, end, employeeUids, title, roomId }),
             });
         }
 

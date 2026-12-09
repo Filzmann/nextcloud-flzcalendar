@@ -55,7 +55,6 @@ final class OnboardingAdminController extends Controller {
         ]);
     }
 
-    #[NoCSRFRequired]
     public function save(): JSONResponse {
         if (!$this->isAdmin()) return $this->errors->create('forbidden', 'Keine Berechtigung.', Http::STATUS_FORBIDDEN);
         $groups = $this->request->getParam('groups', []);

@@ -31,7 +31,7 @@ foreach ($roots as $relativeRoot) {
     }
 }
 
-foreach (['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($root . '/js/shared/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -46,7 +46,7 @@ if (is_file($lockPath)) {
         || ($lock['app_namespace'] ?? null) !== 'FlzCalendar'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzCalendar.Shared'
         || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.1.0'
+        || ($lock['packages']['browser']['version'] ?? null) !== '0.2.0'
         || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';
@@ -64,7 +64,7 @@ if (is_file($licensePath)) {
 
 $indexTemplate = (string)file_get_contents($root . '/templates/index.php');
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
-foreach (['api-client', 'model', 'repository', 'ui'] as $asset) {
+foreach (['api-client', 'l10n', 'model', 'repository', 'ui'] as $asset) {
     if (!str_contains($indexTemplate, "addScript('flzcalendar', 'shared/{$asset}')")) {
         $violations[] = "templates/index.php: shared/{$asset} wird nicht app-lokal geladen";
     }

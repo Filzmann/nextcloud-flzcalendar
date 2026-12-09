@@ -38,12 +38,19 @@ namespace OCA\FlzCalendar\Service {
         public function visibleEmployees(): array { return $this->visible; }
         public function currentUser(): ?IUser { return $this->user; }
     }
+    final class RoomBookingGateway {
+        public function isRoomBookingAvailable(): bool { return false; }
+        public function bookRoom(int $roomId, \DateTimeImmutable $start, \DateTimeImmutable $end, string $title, string $subjectUid): array {
+            return ['status' => 'unavailable', 'booking' => null];
+        }
+    }
     final class MeetingService {
         public array $calls = [];
         public array $meetingEntries = [];
         public ?\Throwable $failure = null;
         private function fail(): void { if ($this->failure !== null) throw $this->failure; }
         public function gaps(\DateTimeImmutable $start, array $uids, int $duration): array { $this->fail(); $this->calls[] = ['gaps', $start, $uids, $duration]; return [['start' => $start->format(DATE_ATOM)]]; }
+        public function isAvailable(\DateTimeImmutable $start, \DateTimeImmutable $end, array $uids): bool { return true; }
         public function block(\DateTimeImmutable $start, \DateTimeImmutable $end, array $uids, string $title, string $actor): array { $this->fail(); $this->calls[] = ['block', $uids, $title, $actor]; return [11, 12]; }
         public function entries(string $uid): array { $this->fail(); $this->calls[] = ['entries', $uid]; return $this->meetingEntries; }
         public function update(string $uid, \DateTimeImmutable $start, \DateTimeImmutable $end, string $title, string $actor): array { $this->fail(); $this->calls[] = ['update', $uid, $title, $actor]; return [21, 22]; }
@@ -70,7 +77,7 @@ namespace {
         public function error(string|\Stringable $message, array $context = []): void { $this->entries[] = [(string)$message, $context]; }
     };
     $l10n = new class implements IL10N { public function t(string $text, array $parameters = []): string { return strtr($text, $parameters); } };
-    $controller = new MeetingController(new class implements IRequest {}, $access, $meetings, $logger, new LocalizedErrorResponseFactory($l10n));
+    $controller = new MeetingController(new class implements IRequest {}, $access, $meetings, new \OCA\FlzCalendar\Service\RoomBookingGateway(), $logger, new LocalizedErrorResponseFactory($l10n));
 
     if ($controller->gaps('2026-07-06', ['a', 'b'])->getStatus() !== 403
         || $controller->block('2026-07-06T10:00:00Z', '2026-07-06T11:00:00Z', ['a', 'b'], 'Planning')->getStatus() !== 403

@@ -2,8 +2,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
-const localizationUrl = new URL('../../js/modules/localization.js', import.meta.url);
+const localizationUrl = new URL('../../js/shared/l10n.js', import.meta.url);
 const source = readFileSync(localizationUrl, 'utf8');
+if (!source.includes("const appId = 'flzcalendar';") || !source.includes('window.FlzCalendar.l10n = l10n;')) {
+    throw new Error('Das gebündelte shared/l10n.js ersetzt App-ID und App-Global nicht app-spezifisch.');
+}
 
 function load(locale, translations = true) {
     const calls = [];
@@ -28,10 +31,11 @@ function load(locale, translations = true) {
         Date,
     };
     runInNewContext(source, context, { filename: fileURLToPath(localizationUrl) });
-    return { l10n: window.FlzCalendar.l10n, calls };
+    return { l10n: window.FlzCalendar.l10n, sharedL10n: window.OCA?.FlzCalendar?.Shared?.l10n, calls };
 }
 
 const german = load('de-DE');
+if (german.sharedL10n !== german.l10n) throw new Error('Das gebündelte shared/l10n.js exportiert window.OCA.FlzCalendar.Shared.l10n und window.FlzCalendar.l10n nicht als dasselbe Objekt.');
 if (german.l10n.locale !== 'de-DE') throw new Error('Aktive Nextcloud-Locale wird nicht übernommen.');
 if (german.l10n.date(new Date('2026-12-31T12:00:00Z'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }) !== '31.12.2026') {
     throw new Error('Deutsches Datumsformat folgt nicht der aktiven Locale.');

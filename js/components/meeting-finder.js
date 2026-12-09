@@ -18,6 +18,8 @@
             this.people = document.getElementById('flz-calendar-meeting-people');
             this.duration = document.getElementById('flz-calendar-meeting-duration');
             this.title = document.getElementById('flz-calendar-meeting-title');
+            this.roomRow = document.getElementById('flz-calendar-meeting-room-row');
+            this.room = document.getElementById('flz-calendar-meeting-room');
             this.results = document.getElementById('flz-calendar-meeting-results');
             this.week = document.getElementById('flz-calendar-meeting-week');
             this.employees = [];
@@ -40,6 +42,7 @@
             this.selected = new Set(selected);
             this.renderPeople();
             this.renderWeek();
+            this.loadRooms();
             this.dialog.showModal();
             this.search.focus();
         }
@@ -53,6 +56,28 @@
 
         renderWeek() {
             this.week.textContent = l10n.t('Kalenderwoche ab {date}', { date: l10n.date(new Date(`${this.start}T12:00:00`)) });
+        }
+
+        async loadRooms() {
+            try {
+                const response = await this.repository.meetingRooms();
+                const rooms = Array.isArray(response.rooms) ? response.rooms : [];
+                if (!response.available || !rooms.length) {
+                    this.roomRow.hidden = true;
+                    return;
+                }
+                const none = document.createElement('option');
+                none.value = '0'; none.textContent = l10n.t('Kein Raum');
+                this.room.replaceChildren(none, ...rooms.map(room => {
+                    const option = document.createElement('option');
+                    option.value = String(room.id); option.textContent = room.name;
+                    return option;
+                }));
+                this.room.value = '0';
+                this.roomRow.hidden = false;
+            } catch (error) {
+                this.roomRow.hidden = true;
+            }
         }
 
         renderPeople() {
@@ -163,7 +188,7 @@
             this.title.setCustomValidity('');
             button.disabled = true;
             try {
-                await this.repository.blockMeeting(start.toISOString(), end.toISOString(), [...this.selected], title);
+                await this.repository.blockMeeting(start.toISOString(), end.toISOString(), [...this.selected], title, Number(this.room.value) || 0);
                 this.results.textContent = l10n.t('Der Termin wurde für alle ausgewählten Personen blockiert.');
                 await this.onBlocked();
             } catch (error) {

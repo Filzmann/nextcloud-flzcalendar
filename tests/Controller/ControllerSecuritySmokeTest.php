@@ -47,10 +47,14 @@ foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntr
 if (str_contains($source, 'Response::STATUS_') || !str_contains($source, 'Http::STATUS_BAD_REQUEST')) {
     throw new RuntimeException('Controller verwendet nicht den Nextcloud-HTTP-Statusvertrag.');
 }
-foreach (['show', 'save'] as $method) {
-    if (!preg_match('/#\[NoCSRFRequired\]\s+public function ' . $method . '\b/s', $onboardingSource)) {
-        throw new RuntimeException("Onboarding-Endpunkt {$method} traegt kein NoCSRFRequired (Requesttoken-Header des Shared-Clients).");
-    }
+if (!preg_match('/#\[NoCSRFRequired\]\s+public function show\b/s', $onboardingSource)) {
+    throw new RuntimeException('Onboarding-Leseendpunkt show traegt kein NoCSRFRequired (GET, read-only).');
+}
+if (preg_match('/#\[NoCSRFRequired\]\s+public function save\b/s', $onboardingSource)) {
+    throw new RuntimeException('Der schreibende Onboarding-Endpunkt save darf CSRF-Schutz nicht deaktivieren.');
+}
+if (!preg_match('/public function save\b/s', $onboardingSource)) {
+    throw new RuntimeException('Onboarding-Endpunkt save fehlt.');
 }
 if (str_contains($onboardingSource, 'NoAdminRequired') || str_contains($onboardingSource, 'PublicPage')) {
     throw new RuntimeException('Onboarding-Admin-Endpunkt darf die Adminpruefung nicht per Attribut oeffnen.');

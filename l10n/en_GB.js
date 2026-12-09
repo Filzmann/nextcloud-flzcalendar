@@ -1,6 +1,7 @@
 OC.L10N.register(
     "flzcalendar",
     {
+    "Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Shift and appointment planning – GDPR-compliant, self-hosted on your own Nextcloud server.",
     "Montag" : "Monday",
     "Dienstag" : "Tuesday",
     "Mittwoch" : "Wednesday",
@@ -16,6 +17,7 @@ OC.L10N.register(
     "Einstellungen" : "Settings",
     "Filter und Personenvergleich" : "Filter and compare people",
     "Alle Personen" : "All people",
+    "Raum (optional)" : "Room (optional)",
     "Rollen" : "Roles",
     "Bereiche" : "Areas",
     "Person suchen" : "Search for a person",
@@ -247,7 +249,11 @@ OC.L10N.register(
     "{count} ausgewählt:::{count} ausgewählt" : ["{count} selected", "{count} selected"],
     "{count} gefiltert:::{count} gefiltert" : ["{count} filtered", "{count} filtered"],
     "Noch kein Hintergrundlauf erfasst" : "No background run recorded",
+    "Kein Raum" : "No room",
     "Keine Berechtigung." : "You are not allowed to perform this action.",
+    "Der Raumbuchungsdienst ist nicht verfügbar." : "The room booking service is not available.",
+    "Der Raum ist zu diesem Zeitpunkt bereits belegt." : "The room is already booked at this time.",
+    "Der Raum konnte nicht gebucht werden." : "The room could not be booked.",
     "Die Kalendervorgaben sind ungültig." : "The calendar defaults are invalid.",
     "Die Kalendervorgaben konnten nicht gespeichert werden." : "The calendar defaults could not be saved.",
     "Der Wochenplan konnte nicht geladen werden." : "The weekly schedule could not be loaded.",

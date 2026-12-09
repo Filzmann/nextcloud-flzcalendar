@@ -254,6 +254,34 @@ Leseantwort als `unavailable` ausgewiesen und verhindern neue Dienste, statt
 Konfliktfreiheit zu behaupten. Umgekehrt publiziert Filzmann Kalender seine Dienste
 datensparsam als `Dienst/Büro`; private Termintitel verlassen die App nicht.
 
+## Frontend-Unterbau und clientseitige Lokalisierung
+
+Der Frontend-Unterbau nutzt die app-lokal gebündelten Kategorie-A-Module aus
+`flz_shared` unter `window.OCA.FlzCalendar.Shared` (`js/shared/`, Lock in
+`js/shared/flz-shared.lock.json`). Das clientseitige l10n-Modul `l10n` daraus
+(`js/shared/l10n.js`) stellt `window.OCA.FlzCalendar.Shared.l10n` und das
+bewahrte App-Global `window.FlzCalendar.l10n` bereit; App-Code konsumiert
+weiterhin ausschließlich `window.FlzCalendar.l10n`. Eine app-lokale
+l10n-Adapter-Kopie existiert nicht mehr.
+
+## Navigation und Suite-Menü
+
+`StandaloneNavigationListener` (LoadAdditionalEntriesEvent, Order 80) ist eine
+dünne Subklasse des Kategorie-A-Moduls `SuiteNavigation` aus dem app-lokalen
+Vendor-Bundle `flz_shared` 0.5.0
+(`OCA\FlzCalendar\Vendor\Filzmann\Shared\SuiteNavigation`) und registriert den
+Menüeintrag „Kalender“ (id `flzcalendar`, Route `flzcalendar.page.index`), wenn
+OrgSuite nicht aktiv ist oder der öffentliche `SuiteMenuCapability`-Vertrag
+(orgsuite, verbindliche Fallback-Regel Simon 2026-12-01) `menu_enabled === false`
+oder `menu_apps.flz` ohne die eigene App-ID meldet; keine statische
+`<navigations>`-Deklaration in `info.xml`. Gelesen wird die Capability
+ausschließlich über den Vendor-`SuiteMenuReader` von der öffentlichen
+OCP-Capabilities-API (`OCP\Capabilities\ICapabilitiesManager`); private
+Nextcloud-APIs (z. B. der private CapabilitiesManager) werden nicht verwendet.
+Fehlende oder fehlerhafte Capability (alte OrgSuite) ist ein gültiger
+Standalone-Zustand und lässt den eigenen Eintrag weg. Navigation erteilt keine
+Rechte.
+
 ## Native Adminausnahme und historische Freigaben
 
 Filzmann Kalender ist die eng begrenzte, ausdrücklich entschiedene Ausnahme

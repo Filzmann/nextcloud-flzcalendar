@@ -43,10 +43,16 @@ namespace {
     $byPermission = [];
     foreach ($rules as $rule) $byPermission[$rule->permission][] = $rule;
 
+    // Lesen/Lückensuche werden nicht pro Organigrammrolle einzeln projiziert, sondern einmal
+    // mit allen Rollen alternativ (any) plus der nativen Adminausnahme.
     $readConditions = array_map(static fn($rule) => $rule->condition, $byPermission['calendar.read'] ?? []);
-    if (!in_array('nextcloud-admin', array_map(static fn($condition) => $condition->operator, $readConditions), true)
-        || !in_array('group', array_map(static fn($condition) => $condition->operator, $readConditions), true)) {
-        throw new RuntimeException('Lesen muss auf Organigrammrollen und die ausdrückliche native Adminausnahme begrenzt sein.');
+    $readOperators = array_map(static fn($condition) => $condition->operator, $readConditions);
+    if (!in_array('nextcloud-admin', $readOperators, true) || !in_array('any', $readOperators, true)) {
+        throw new RuntimeException('Lesen muss auf alle Organigrammrollen (any) und die ausdrückliche native Adminausnahme begrenzt sein.');
+    }
+    $readAny = $byPermission['calendar.read'][array_search('any', $readOperators, true)]->condition ?? null;
+    if (array_filter($readAny?->children ?? [], static fn($child) => $child->operator !== 'group') !== []) {
+        throw new RuntimeException('Die any-Bedingung für Lesen darf nur Gruppenbedingungen enthalten.');
     }
     $ownCondition = $byPermission['calendar.entry.manage-own'][0]->condition ?? null;
     if (($ownCondition->operator ?? null) !== 'all'
@@ -61,16 +67,21 @@ namespace {
     if (($byPermission['calendar.connector.manage-own'][0]->condition->operator ?? null) !== 'self') {
         throw new RuntimeException('Persönliche Kalenderkonnektoren müssen als reiner Selbstbezug ausgewiesen werden.');
     }
-    $peerGroups = array_map(static fn($rule) => $rule->condition->groupId, $byPermission['calendar.entry.manage-peer'] ?? []);
-    if ($peerGroups !== ['EB']) throw new RuntimeException('Nur tatsächlich konfigurierte Peer-Gruppen dürfen projiziert werden.');
+    // Peer-Rechte werden einmal konsolidiert (any über die konfigurierten Peer-Gruppen).
+    $peerRules = $byPermission['calendar.entry.manage-peer'] ?? [];
+    if (count($peerRules) !== 1 || ($peerRules[0]->condition->operator ?? null) !== 'any'
+        || array_map(static fn($child) => $child->groupId, $peerRules[0]->condition->children ?? []) !== ['EB']
+        || $peerRules[0]->objectName !== 'Peer-Gruppe' || $peerRules[0]->scope !== 'peer:configured') {
+        throw new RuntimeException('Nur tatsächlich konfigurierte Peer-Gruppen dürfen projiziert werden, einmalig konsolidiert.');
+    }
     $subordinateScopes = array_column($byPermission['calendar.entry.manage-subordinate'] ?? [], 'scope');
     if (!in_array('target-role:pdl', $subordinateScopes, true) || in_array('target-role:pfk', array_slice($subordinateScopes, 0, 1), true)) {
         throw new RuntimeException('Die Rechteprojektion muss direkte statt transitive Hierarchiekanten ausweisen.');
     }
-    if (!in_array('group', array_map(
+    if (!in_array('any', array_map(
         static fn($rule): string => $rule->condition->operator,
         $byPermission['calendar.meeting.search'] ?? [],
-    ), true)) throw new RuntimeException('Die Lückensuche muss als Organigrammrecht projiziert werden.');
+    ), true)) throw new RuntimeException('Die Lückensuche muss einmalig als Organigrammrecht (any über alle Rollen) projiziert werden.');
 
     $event = new RegisterPermissionProvidersEvent();
     $listener = new CalendarPermissionProviderListener($provider);

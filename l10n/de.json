@@ -1,5 +1,6 @@
 {
   "translations": {
+  "Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Dienst- und Terminplanung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
     "Montag": "Montag",
     "Dienstag": "Dienstag",
     "Mittwoch": "Mittwoch",
@@ -15,6 +16,7 @@
     "Einstellungen": "Einstellungen",
     "Filter und Personenvergleich": "Filter und Personenvergleich",
     "Alle Personen": "Alle Personen",
+    "Raum (optional)": "Raum (optional)",
     "Rollen": "Rollen",
     "Bereiche": "Bereiche",
     "Person suchen": "Person suchen",
@@ -246,7 +248,11 @@
     "{count} ausgewählt:::{count} ausgewählt": "{count} ausgewählt:::{count} ausgewählt",
     "{count} gefiltert:::{count} gefiltert": "{count} gefiltert:::{count} gefiltert",
     "Noch kein Hintergrundlauf erfasst": "Noch kein Hintergrundlauf erfasst",
+    "Kein Raum": "Kein Raum",
     "Keine Berechtigung.": "Keine Berechtigung.",
+    "Der Raumbuchungsdienst ist nicht verfügbar.": "Der Raumbuchungsdienst ist nicht verfügbar.",
+    "Der Raum ist zu diesem Zeitpunkt bereits belegt.": "Der Raum ist zu diesem Zeitpunkt bereits belegt.",
+    "Der Raum konnte nicht gebucht werden.": "Der Raum konnte nicht gebucht werden.",
     "Die Kalendervorgaben sind ungültig.": "Die Kalendervorgaben sind ungültig.",
     "Die Kalendervorgaben konnten nicht gespeichert werden.": "Die Kalendervorgaben konnten nicht gespeichert werden.",
     "Der Wochenplan konnte nicht geladen werden.": "Der Wochenplan konnte nicht geladen werden.",

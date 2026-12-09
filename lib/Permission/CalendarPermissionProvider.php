@@ -41,9 +41,12 @@ final class CalendarPermissionProvider implements PermissionProvider {
         );
         $rules[] = $this->rule('Kalendereintrag', 'Eigene Einträge', 'Selbstbezug innerhalb des Organigramms', 'calendar.entry.manage-own', 'Eigene Einträge verwalten', 'own-entry', PermissionCondition::all([PermissionCondition::self(), PermissionCondition::any($organizationConditions)]));
 
-        foreach ($organizationConditions as $condition) {
-            $rules[] = $this->rule('Kalender', 'Alle Kalenderdaten', 'Mitgliedschaft in einer Organigrammrolle', 'calendar.read', 'Lesen', 'all-calendars', $condition);
-            $rules[] = $this->rule('Besprechungslücken', 'Gemeinsame freie Zeiten', 'Suche aus bereits sichtbaren Kalenderdaten', 'calendar.meeting.search', 'Besprechungslücken suchen', 'visible-calendars', $condition);
+        // Lesen und Lückensuche werden nicht pro Organigrammrolle einzeln projiziert,
+        // sondern einmal mit allen Rollen alternativ (any).
+        if ($organizationConditions !== []) {
+            $anyRoles = PermissionCondition::any($organizationConditions);
+            $rules[] = $this->rule('Kalender', 'Alle Kalenderdaten', 'Mitgliedschaft in einer beliebigen Organigrammrolle', 'calendar.read', 'Lesen', 'all-calendars', $anyRoles);
+            $rules[] = $this->rule('Besprechungslücken', 'Gemeinsame freie Zeiten', 'Suche aus bereits sichtbaren Kalenderdaten', 'calendar.meeting.search', 'Besprechungslücken suchen', 'visible-calendars', $anyRoles);
         }
 
         foreach ($definition->hierarchy() as $actorKey => $directTargets) {
@@ -62,8 +65,10 @@ final class CalendarPermissionProvider implements PermissionProvider {
                 );
             }
         }
-        foreach ($this->source->peerGroups() as $groupId) {
-            $rules[] = $this->rule('Kalendereintrag', 'Peer-Gruppe ' . $groupId, 'Nur nicht übergeordnete Peers; BO/EB zusätzlich im gemeinsamen Bürobereich', 'calendar.entry.manage-peer', 'Peer-Einträge verwalten', 'peer-group:' . $groupId, PermissionCondition::group((string)$groupId));
+        // Peer-Rechte werden einmal konsolidiert (any über alle konfigurierten Peer-Gruppen).
+        $peerGroups = array_values(array_filter(array_map('strval', $this->source->peerGroups())));
+        if ($peerGroups !== []) {
+            $rules[] = $this->rule('Kalendereintrag', 'Peer-Gruppe', 'Nur nicht übergeordnete Peers der konfigurierten Peer-Gruppen; BO/EB zusätzlich im gemeinsamen Bürobereich', 'calendar.entry.manage-peer', 'Peer-Einträge verwalten', 'peer:configured', PermissionCondition::any(array_map(static fn(string $groupId): PermissionCondition => PermissionCondition::group($groupId), $peerGroups)));
         }
 
         return new PermissionProviderResult($rules);
