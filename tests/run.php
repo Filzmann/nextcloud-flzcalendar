@@ -9,7 +9,7 @@ use OCA\LocalBase\Tests\Support\PhpTestRunner;
 PhpTestRunner::run(
     root: dirname(__DIR__),
     lintDirectories: ['appinfo', 'lib', 'templates', 'tests'],
-    testDirectories: ['tests/Model', 'tests/Repository', 'tests/Controller', 'tests/Service', 'tests/Command', 'tests/Ui', 'tests/Migration'],
+    testDirectories: ['tests/AppInfo', 'tests/Model', 'tests/Repository', 'tests/Controller', 'tests/Service', 'tests/Command', 'tests/Ui', 'tests/Migration'],
     testSuffixes: ['Test.php'],
     successMessage: 'Filzmann Kalender PHP tests passed',
     prependBootstrap: true,
