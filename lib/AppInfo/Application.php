@@ -39,6 +39,7 @@ class Application extends App implements IBootstrap {
         parent::__construct(self::APP_ID, $urlParams);
     }
     public function register(IRegistrationContext $context): void {
+        $context->registerCapability(\OCA\FlzCalendar\Capability\ProductFamilyCapability::class);
         $context->registerServiceAlias(ShiftCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
         $context->registerServiceAlias(PersonalCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
 

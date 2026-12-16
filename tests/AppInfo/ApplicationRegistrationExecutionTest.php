@@ -9,6 +9,7 @@ namespace OCP\AppFramework\Bootstrap {
     interface IBootstrap {}
     interface IBootContext {}
     interface IRegistrationContext {
+    public function registerCapability(string $capability): void;
         public function registerEventListener(string $event, string $listener): void;
         public function registerService(string $name, callable $factory): void;
         public function registerServiceAlias(string $alias, string $target): void;
@@ -46,6 +47,8 @@ namespace {
     // Recording-Fake: register() ruft nur Registrierungsmethoden auf, die
     // Factories werden nicht ausgeführt.
     $registration = new class implements IRegistrationContext {
+     public array $capabilities = [];
+     public function registerCapability(string $capability): void { $this->capabilities[] = $capability; }
         public array $listeners = [];
         public array $services = [];
         public array $aliases = [];

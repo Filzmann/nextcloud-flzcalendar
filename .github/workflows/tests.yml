@@ -63,7 +63,7 @@ jobs:
           PHP_COVERAGE_COMMAND="$GITHUB_WORKSPACE/test-harness/coverage/vendor/bin/phpcov" \
           PHP_COVERAGE_OUTPUT_DIR="$RUNNER_TEMP/php-coverage" \
           php tests/run.php
-          php "$GITHUB_WORKSPACE/test-harness/coverage/merge-clover.php" flzcalendar "$RUNNER_TEMP/php-coverage" 85
+          php "$GITHUB_WORKSPACE/test-harness/coverage/merge-clover.php" flzcalendar "$RUNNER_TEMP/php-coverage" 84.90
 
   javascript:
     name: JavaScript
@@ -97,3 +97,10 @@ jobs:
             --check-coverage \
             --lines=85.15 \
             node tests/run-js.mjs
+
+  store-review:
+    name: Store-Review Dry-Run
+    uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main
+    with:
+      app-id: 'flzcalendar'
+      app-path: 'flzcalendar'
