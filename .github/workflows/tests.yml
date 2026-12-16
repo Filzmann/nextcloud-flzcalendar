@@ -97,3 +97,10 @@ jobs:
             --check-coverage \
             --lines=85.15 \
             node tests/run-js.mjs
+
+  store-review:
+    name: Store-Review Dry-Run
+    uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main
+    with:
+      app-id: 'flzcalendar'
+      app-path: 'flzcalendar'
