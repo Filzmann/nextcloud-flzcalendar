@@ -1,0 +1,8 @@
+id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
+hauptansicht	hauptansicht	nutzer	screenshots/hauptansicht.png	Wochenplan mit Mitarbeiter*innen als Zeilen und Kalendertagen als Spalten (KW 49) mit synthetischen Demo-Daten	ja
+monatsplan	hauptansicht	nutzer	screenshots/monatsplan.png	Monatsplan Oktober 2026 als durchgehende Planungsmatrix mit synthetischen Demo-Daten	ja
+filter	bedienung	nutzer	screenshots/bedienung.png	Aufgeklappter Filter- und Personenvergleich mit Rollen, Bereichen und Personensuche mit synthetischen Demo-Daten	ja
+meetingluecke-suche	bedienung	nutzer	screenshots/meetingluecke-suche.png	Dialog Meetinglücke finden mit Teilnehmersuche "fin" (gefilterte Liste Finn Lohmann und Leonie Frank) mit synthetischen Demo-Daten	ja
+meetingluecke	bedienung	nutzer	screenshots/meetingluecke.png	Dialog Meetinglücke finden mit zwei ausgewählten Personen (Suche "fin"), Dauer 60 Minuten und Suchergebnis mit synthetischen Demo-Daten	ja
+einstellungen	einstellungen	nutzer	screenshots/einstellungen.png	Einstellungs-Tab mit Kalendersynchronisation, externen Kalendern und Standard-Dienstzeiten mit synthetischen Demo-Daten	ja
+admin	admin	admin	screenshots/admin.png	Admin-Bereich von Filzmann Kalender mit Dienstkalender-Abgleich, Kopano/CalDAV-Vorgaben und Demo-Pack mit synthetischen Demo-Daten	ja

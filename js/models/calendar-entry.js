@@ -1,11 +1,11 @@
 (function() {
     'use strict';
 
-    const BaseModel = window.LocalBase.models.Model;
+    const BaseModel = window.OCA.FlzCalendar.Shared.models.Model;
 
     /**
      * Zweck: Hydriert den serverseitigen CalendarEntry-Vertrag für Komponenten und Workflows.
-     * Spiegelung: PHP: OCA\AdCalendar\Model\CalendarEntry::toArray().
+     * Spiegelung: PHP: OCA\FlzCalendar\Model\CalendarEntry::toArray().
      */
     class CalendarEntry extends BaseModel {
         constructor(data = {}) {
@@ -18,6 +18,8 @@
             this.title = String(data.title || '');
             this.parentEntryId = data.parentEntryId == null ? null : Number(data.parentEntryId);
             this.meetingUid = data.meetingUid == null ? null : String(data.meetingUid);
+            this.seriesUid = data.seriesUid == null ? null : String(data.seriesUid);
+            this.seriesTimezone = data.seriesTimezone == null ? null : String(data.seriesTimezone);
             this.canManageMeeting = data.canManageMeeting !== false;
             this.isBlocked = Boolean(data.isBlocked);
             this.defaultDate = data.defaultDate == null ? null : String(data.defaultDate);
@@ -35,6 +37,8 @@
                 title: this.title,
                 parentEntryId: this.parentEntryId,
                 meetingUid: this.meetingUid,
+                seriesUid: this.seriesUid,
+                seriesTimezone: this.seriesTimezone,
                 isBlocked: this.isBlocked,
                 defaultDate: this.defaultDate,
                 defaultModified: this.defaultModified,
@@ -43,7 +47,7 @@
         }
     }
 
-    window.AdCalendar = window.AdCalendar || {};
-    window.AdCalendar.models = window.AdCalendar.models || {};
-    window.AdCalendar.models.CalendarEntry = CalendarEntry;
+    window.FlzCalendar = window.FlzCalendar || {};
+    window.FlzCalendar.models = window.FlzCalendar.models || {};
+    window.FlzCalendar.models.CalendarEntry = CalendarEntry;
 })();

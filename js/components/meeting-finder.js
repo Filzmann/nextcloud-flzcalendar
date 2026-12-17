@@ -1,6 +1,7 @@
 (function() {
     'use strict';
-    const CalendarDate = window.AdCalendar.modules.CalendarDate;
+    const CalendarDate = window.FlzCalendar.modules.CalendarDate;
+    const l10n = window.FlzCalendar.l10n;
 
     /**
      * Zweck: Kapselt Personenauswahl, wochenweise Lückensuche und gemeinsame Terminblockierung.
@@ -11,25 +12,29 @@
             this.repository = options.repository;
             this.onError = options.onError;
             this.onBlocked = options.onBlocked || (() => {});
-            this.dialog = document.getElementById('adc-meeting-dialog');
-            this.form = document.getElementById('adc-meeting-form');
-            this.search = document.getElementById('adc-meeting-search');
-            this.people = document.getElementById('adc-meeting-people');
-            this.duration = document.getElementById('adc-meeting-duration');
-            this.title = document.getElementById('adc-meeting-title');
-            this.results = document.getElementById('adc-meeting-results');
-            this.week = document.getElementById('adc-meeting-week');
+            this.dialog = document.getElementById('flz-calendar-meeting-dialog');
+            this.form = document.getElementById('flz-calendar-meeting-form');
+            this.search = document.getElementById('flz-calendar-meeting-search');
+            this.people = document.getElementById('flz-calendar-meeting-people');
+            this.duration = document.getElementById('flz-calendar-meeting-duration');
+            this.title = document.getElementById('flz-calendar-meeting-title');
+            this.roomRow = document.getElementById('flz-calendar-meeting-room-row');
+            this.room = document.getElementById('flz-calendar-meeting-room');
+            this.results = document.getElementById('flz-calendar-meeting-results');
+            this.week = document.getElementById('flz-calendar-meeting-week');
             this.employees = [];
             this.selected = new Set();
             this.start = '';
-            document.getElementById('adc-meeting-close').addEventListener('click', () => this.close());
-            document.getElementById('adc-meeting-cancel').addEventListener('click', () => this.close());
+            this.returnFocus = null;
+            document.getElementById('flz-calendar-meeting-close').addEventListener('click', () => this.close());
+            document.getElementById('flz-calendar-meeting-cancel').addEventListener('click', () => this.close());
             this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.close(); });
             this.search.addEventListener('input', () => this.renderPeople());
             this.form.addEventListener('submit', event => this.submit(event));
         }
 
         open(start, employees, selected = []) {
+            this.returnFocus = document.activeElement;
             this.start = start;
             this.employees = employees;
             this.search.value = '';
@@ -37,19 +42,47 @@
             this.selected = new Set(selected);
             this.renderPeople();
             this.renderWeek();
+            this.loadRooms();
             this.dialog.showModal();
             this.search.focus();
         }
 
-        close() { this.dialog.close(); }
+        close() {
+            this.dialog.close();
+            const returnFocus = this.returnFocus;
+            this.returnFocus = null;
+            if (returnFocus?.isConnected !== false && typeof returnFocus?.focus === 'function') returnFocus.focus();
+        }
 
         renderWeek() {
-            this.week.textContent = `Kalenderwoche ab ${new Date(`${this.start}T12:00:00`).toLocaleDateString('de-DE')}`;
+            this.week.textContent = l10n.t('Kalenderwoche ab {date}', { date: l10n.date(new Date(`${this.start}T12:00:00`)) });
+        }
+
+        async loadRooms() {
+            try {
+                const response = await this.repository.meetingRooms();
+                const rooms = Array.isArray(response.rooms) ? response.rooms : [];
+                if (!response.available || !rooms.length) {
+                    this.roomRow.hidden = true;
+                    return;
+                }
+                const none = document.createElement('option');
+                none.value = '0'; none.textContent = l10n.t('Kein Raum');
+                this.room.replaceChildren(none, ...rooms.map(room => {
+                    const option = document.createElement('option');
+                    option.value = String(room.id); option.textContent = room.name;
+                    return option;
+                }));
+                this.room.value = '0';
+                this.roomRow.hidden = false;
+            } catch (error) {
+                this.roomRow.hidden = true;
+            }
         }
 
         renderPeople() {
-            const query = this.search.value.trim().toLocaleLowerCase('de-DE');
-            this.people.replaceChildren(...this.employees.filter(employee => !query || employee.displayName.toLocaleLowerCase('de-DE').includes(query)).map(employee => {
+            const query = l10n.lower(this.search.value.trim());
+            this.people.replaceChildren(...this.employees.filter(employee => !query || l10n.lower(employee.displayName).includes(query)).map(employee => {
                 const label = document.createElement('label');
                 const input = document.createElement('input');
                 input.type = 'checkbox'; input.value = employee.uid; input.checked = this.selected.has(employee.uid);
@@ -71,11 +104,11 @@
             const employeeUids = [...this.selected];
             const durationMinutes = Number(this.duration.value);
             if (employeeUids.length < 2) {
-                this.results.textContent = 'Bitte mindestens zwei Personen auswählen.';
+                this.results.textContent = l10n.t('Bitte mindestens zwei Personen auswählen.');
                 return;
             }
             if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480) {
-                this.results.textContent = 'Bitte eine Dauer zwischen 15 und 480 Minuten auswählen.';
+                this.results.textContent = l10n.t('Bitte eine Dauer zwischen 15 und 480 Minuten auswählen.');
                 return;
             }
             try {
@@ -91,19 +124,19 @@
                 this.renderNoResults();
                 return;
             }
-            const heading = document.createElement('h3'); heading.textContent = 'Passende Lücken';
+            const heading = document.createElement('h3'); heading.textContent = l10n.n('{count} passende Lücke', '{count} passende Lücken', gaps.length, { count: gaps.length });
             const list = document.createElement('ul');
-            list.className = 'adc-meeting-gap-list';
+            list.className = 'flz-calendar-meeting-gap-list';
             for (const gap of gaps) {
                 const start = new Date(gap.start);
                 const end = new Date(start.getTime() + Number(this.duration.value) * 60000);
                 const item = document.createElement('li');
                 const label = document.createElement('span');
-                label.textContent = `${start.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}, ${this.time(start)}–${this.time(end)}`;
+                label.textContent = `${l10n.date(start, { weekday: 'short', day: '2-digit', month: '2-digit' })}, ${this.time(start)}–${this.time(end)}`;
                 item.append(label);
                 if (canBlockAll) {
                     const block = document.createElement('button');
-                    block.type = 'button'; block.textContent = 'Für alle blocken';
+                    block.type = 'button'; block.textContent = l10n.t('Für alle blocken');
                     block.addEventListener('click', () => this.block(start, end, block));
                     item.append(block);
                 }
@@ -112,7 +145,7 @@
             const nodes = [heading, list];
             if (!canBlockAll) {
                 const note = document.createElement('p');
-                note.textContent = 'Direktes Blockieren ist nur möglich, wenn du alle ausgewählten Kalender bearbeiten darfst.';
+                note.textContent = l10n.t('Direktes Blockieren ist nur möglich, wenn du alle ausgewählten Kalender bearbeiten darfst.');
                 nodes.push(note);
             }
             this.results.replaceChildren(...nodes);
@@ -120,11 +153,11 @@
 
         renderNoResults() {
             const message = document.createElement('p');
-            message.textContent = 'In dieser Kalenderwoche wurde keine passende gemeinsame Lücke gefunden.';
+            message.textContent = l10n.t('In dieser Kalenderwoche wurde keine passende gemeinsame Lücke gefunden.');
             const actions = document.createElement('div');
-            actions.className = 'adc-meeting-result-actions';
+            actions.className = 'flz-calendar-meeting-result-actions';
             const nextWeek = document.createElement('button');
-            nextWeek.type = 'button'; nextWeek.textContent = 'In der nächsten Woche suchen';
+            nextWeek.type = 'button'; nextWeek.textContent = l10n.t('In der nächsten Woche suchen');
             nextWeek.addEventListener('click', async () => {
                 const date = new Date(`${this.start}T12:00:00`); date.setDate(date.getDate() + 7);
                 this.start = CalendarDate.isoDay(date); this.renderWeek(); await this.searchWeek();
@@ -134,11 +167,11 @@
                 const employee = this.employees.find(item => item.uid === uid);
                 if (!employee) continue;
                 const remove = document.createElement('button');
-                remove.type = 'button'; remove.textContent = `${employee.displayName} abwählen`;
+                remove.type = 'button'; remove.textContent = l10n.t('{employee} abwählen', { employee: employee.displayName });
                 remove.addEventListener('click', async () => {
                     this.selected.delete(uid); this.renderPeople();
                     if (this.selected.size >= 2) await this.searchWeek();
-                    else this.results.textContent = 'Bitte mindestens zwei Personen auswählen.';
+                    else this.results.textContent = l10n.t('Bitte mindestens zwei Personen auswählen.');
                 });
                 actions.append(remove);
             }
@@ -148,15 +181,15 @@
         async block(start, end, button) {
             const title = this.title.value.trim();
             if (!title) {
-                this.title.setCustomValidity('Bitte einen Titel für die Blockierung eingeben.');
+                this.title.setCustomValidity(l10n.t('Bitte einen Titel für die Blockierung eingeben.'));
                 this.title.reportValidity();
                 return;
             }
             this.title.setCustomValidity('');
             button.disabled = true;
             try {
-                await this.repository.blockMeeting(start.toISOString(), end.toISOString(), [...this.selected], title);
-                this.results.textContent = 'Der Termin wurde für alle ausgewählten Personen blockiert.';
+                await this.repository.blockMeeting(start.toISOString(), end.toISOString(), [...this.selected], title, Number(this.room.value) || 0);
+                this.results.textContent = l10n.t('Der Termin wurde für alle ausgewählten Personen blockiert.');
                 await this.onBlocked();
             } catch (error) {
                 button.disabled = false;
@@ -164,10 +197,10 @@
             }
         }
 
-        time(date) { return date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+        time(date) { return l10n.time(date); }
     }
 
-    window.AdCalendar = window.AdCalendar || {};
-    window.AdCalendar.components = window.AdCalendar.components || {};
-    window.AdCalendar.components.MeetingFinder = MeetingFinder;
+    window.FlzCalendar = window.FlzCalendar || {};
+    window.FlzCalendar.components = window.FlzCalendar.components || {};
+    window.FlzCalendar.components.MeetingFinder = MeetingFinder;
 })();

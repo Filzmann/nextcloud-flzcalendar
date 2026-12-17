@@ -2,28 +2,49 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdCalendar\Service;
-
-use OCA\LocalBase\Organization\AdOrganizationDefinition;
-use OCA\LocalBase\Organization\AdOrganizationSettingsService;
-use OCA\LocalBase\Organization\AdSuiteAdminSettingsService;
+namespace OCA\FlzCalendar\Service;
 
 /** Zweck: Stellt dem Kalender den gemeinsamen Organisations- und Rechtevertrag read-only bereit. */
-final class CalendarSettingsService {
-    public function __construct(
-        private AdSuiteAdminSettingsService $adminSettings,
-        private ?AdOrganizationSettingsService $organization = null,
-    ) {}
+final class CalendarSettingsService
+{
+    public function __construct(private OrganizationRuntime $organization)
+    {
+    }
 
     /** @return array<string,bool> */
-    public function peerEditing(): array {
-        return $this->adminSettings->calendarPeerEditing();
+    public function peerEditing(): array
+    {
+        $definition = $this->organization->organization();
+        if ($definition === null)
+        {
+            return [];
+        }
+        $enabled = array_fill_keys($this->organization->peerGroups(), true);
+        $result = [];
+        foreach ($definition->roles() as $role)
+        {
+            if (($role['peerEnabled'] ?? false) === true)
+            {
+                $result[(string)$role['groupId']] = isset($enabled[$role['groupId']]);
+            }
+        }
+        return $result;
     }
 
     /** @return list<string> */
-    public function enabledPeerGroups(): array { return $this->adminSettings->enabledCalendarPeerGroups(); }
+    public function enabledPeerGroups(): array
+    {
+        return $this->organization->peerGroups();
+    }
 
-    public function organization(): array { return $this->definition()->toArray(); }
+    public function organization(): array
+    {
+        return $this->organization->organization()?->toArray() ?? [];
+    }
 
-    private function definition(): AdOrganizationDefinition { return $this->organization?->definition() ?? AdOrganizationDefinition::defaults(); }
+    /** True, sobald eine gültige Organisationsdefinition bereitsteht (kein Onboarding nötig). */
+    public function organizationConfigured(): bool
+    {
+        return $this->organization->organization() !== null;
+    }
 }

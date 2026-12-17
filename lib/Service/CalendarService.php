@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdCalendar\Service;
+namespace OCA\FlzCalendar\Service;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\AdCalendar\Model\CalendarEntry;
-use OCA\AdCalendar\Repository\CalendarEntryRepository;
+use OCA\FlzCalendar\Model\CalendarEntry;
+use OCA\FlzCalendar\Repository\CalendarEntryRepository;
 
 /**
  * Zweck: Orchestriert Wochenansicht, Persistenz und Dienst-Termin-Zuordnung einzelner Kalendereinträge.
@@ -18,27 +18,55 @@ final class CalendarService {
         private CalendarEntryRepository $entries,
         private DefaultShiftMaterializer $defaultShifts,
         private AbsenceService $absences,
+        private ContainingShiftAssignment $shiftAssignment,
+        private ShiftCalendarSyncService $shiftSync,
+        private PlanningConflictService $planningConflicts,
     ) {}
 
     public function week(DateTimeImmutable $start, array $employees): array {
         $end = $start->modify('+7 days');
-        $absences = $this->absences->query($start, $end, array_column($employees, 'uid'));
-        $this->defaultShifts->syncWeek($start, array_column($employees, 'uid'), $absences);
-        $entries = $this->entries->findRange($start, $end, array_column($employees, 'uid'));
+        return $this->range($start, $end, $employees);
+    }
+
+    /**
+     * Liefert vollständige Kalenderwochen für Wochen- und Monatsansichten in einem gemeinsamen Lesevorgang.
+     * Der Bereich ist auf sechs Wochen begrenzt, damit UI-Parameter keine unbeschränkte Materialisierung auslösen.
+     */
+    public function range(DateTimeImmutable $start, DateTimeImmutable $end, array $employees): array {
+        $days = (int)$start->diff($end)->format('%r%a');
+        if ($start->format('N') !== '1' || $end->format('N') !== '1' || $days < 7 || $days > 42 || $days % 7 !== 0) {
+            throw new InvalidArgumentException('Der Kalenderbereich muss eine bis sechs vollständige Wochen (maximal 42 Tage) umfassen.');
+        }
+        $employeeUids = array_column($employees, 'uid');
+        $absences = $this->absences->query($start, $end, $employeeUids);
+        $planning = $this->planningConflicts->queryRange($start, $end, $employeeUids);
+        for ($week = $start; $week < $end; $week = $week->modify('+7 days')) {
+            $this->defaultShifts->syncWeek($week, $employeeUids, $absences, $planning['conflicts'], $planning['status']);
+        }
+        $entries = $this->entries->findRange($start, $end, $employeeUids);
         return [
             'start' => $start->format('Y-m-d'),
             'end' => $end->format('Y-m-d'),
             'employees' => $employees,
             'entries' => array_map([$this, 'serializeEntry'], $entries),
             'absences' => array_map(static fn($absence): array => $absence->toArray(), $absences),
+            'planningConflictStatus' => $planning['status'],
+            'planningConflicts' => $planning['conflicts'],
         ];
     }
 
     public function save(array $payload, ?int $id, string $actorUid): int {
+        $previous = null;
         if ($id !== null) {
-            $existing = $this->existing($id);
+            $existing = $previous = $this->existing($id);
             if ($existing->meetingUid() !== null) {
                 throw new InvalidArgumentException('Gemeinsame Meetings werden zusammen bearbeitet.');
+            }
+            if ($existing->seriesUid() !== null) {
+                $payload = array_replace($payload, [
+                    'seriesUid' => $existing->seriesUid(),
+                    'seriesTimezone' => $existing->seriesTimezone(),
+                ]);
             }
             if ($existing->defaultDate() !== null) {
                 if ($existing->employeeUid() !== (string)($payload['employeeUid'] ?? '')) {
@@ -49,12 +77,20 @@ final class CalendarService {
             $payload['id'] = $id;
         }
         $entry = CalendarEntry::get($payload);
-        $this->absences->assertWritable($entry->employeeUid(), $entry->start(), $entry->end());
+        if ($entry->type() === CalendarEntry::TYPE_SHIFT) {
+            $this->absences->assertShiftWritable($entry->employeeUid(), $entry->start(), $entry->end());
+            $this->planningConflicts->assertShiftWritable($entry->employeeUid(), $entry->start(), $entry->end());
+        }
         $this->assertTypeUnchanged($entry, $id);
         $this->assertShiftDoesNotOverlap($entry);
         $entry = $this->assignContainingShift($entry);
         $savedId = $this->entries->save($entry, $actorUid);
         $this->detachChildrenOutsideShift($entry, $savedId);
+        $saved = CalendarEntry::get(array_replace($entry->toArray(), ['id' => $savedId]));
+        if ($previous !== null && $previous->employeeUid() !== $saved->employeeUid()) {
+            $this->shiftSync->remove($previous);
+        }
+        $this->shiftSync->publish($saved);
         return $savedId;
     }
 
@@ -76,6 +112,7 @@ final class CalendarService {
         $children = $entry->type() === CalendarEntry::TYPE_SHIFT ? $this->entries->children($id) : [];
         if ($entry->type() !== CalendarEntry::TYPE_SHIFT) {
             $this->entries->delete($id);
+            $this->shiftSync->remove($entry);
             return;
         }
         if ($children !== [] && !in_array($childMode, ['delete', 'detach'], true)) {
@@ -84,9 +121,13 @@ final class CalendarService {
         $childMode = $children === [] ? 'detach' : $childMode;
         if ($entry->defaultDate() !== null) {
             $this->entries->deleteDefaultShift($id, $childMode);
+            $this->shiftSync->remove($entry);
+            if ($childMode === 'delete') foreach ($children as $child) $this->shiftSync->remove($child);
             return;
         }
         $this->entries->deleteShift($id, $childMode);
+        $this->shiftSync->remove($entry);
+        if ($childMode === 'delete') foreach ($children as $child) $this->shiftSync->remove($child);
     }
 
     private function serializeEntry(CalendarEntry $entry): array {
@@ -111,10 +152,7 @@ final class CalendarService {
     private function assignContainingShift(CalendarEntry $entry): CalendarEntry {
         if ($entry->type() !== CalendarEntry::TYPE_APPOINTMENT) return $entry;
         $parents = $this->entries->containingShifts($entry->employeeUid(), $entry->start(), $entry->end(), $entry->id());
-        if (count($parents) > 1) {
-            throw new InvalidArgumentException('Der Termin liegt in mehreren Diensten. Bitte Dienste zuerst korrigieren.');
-        }
-        return CalendarEntry::get(array_replace($entry->toArray(), ['parentEntryId' => $parents[0]->id() ?? null]));
+        return $this->shiftAssignment->assign($entry, $parents);
     }
 
     private function detachChildrenOutsideShift(CalendarEntry $entry, int $savedId): void {

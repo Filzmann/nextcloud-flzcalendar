@@ -2,24 +2,39 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../../localbase/lib/Organization/AdOrganizationDefinition.php';
-require_once __DIR__ . '/../../../localbase/lib/Organization/AdOrganizationHierarchy.php';
-require_once __DIR__ . '/../../lib/Service/CalendarAccessService.php';
-require_once __DIR__ . '/../../lib/Service/CalendarHierarchyPolicy.php';
-require_once __DIR__ . '/../../lib/Service/CalendarGroupProfile.php';
 
-use OCA\AdCalendar\Service\CalendarGroupProfile;
+use OCA\FlzCalendar\Service\CalendarGroupProfile;
+use OCA\FlzCalendar\Service\CalendarOrganization;
+use OCA\FlzCalendar\Service\OrganizationRuntime;
+use OCA\FlzOrganization\Organization\OrganizationDefinition;
 
-$profiles = new CalendarGroupProfile();
-$pfk = $profiles->get(['ad-PFK', 'ad-Bereich-Sued']);
-if ($pfk['areas'] !== [] || $pfk['clusters'] !== ['ad-PFK']) throw new RuntimeException('PFK darf keinem Buerobereich zugeordnet werden.');
-$staff = $profiles->get(['ad-Stab-HR', 'ad-Bereich-West']);
-if ($staff['areas'] !== [] || $staff['clusters'] !== ['ad-Stab-HR']) throw new RuntimeException('Stabsstellen duerfen keinem Buerobereich zugeordnet werden.');
-$office = $profiles->get(['ad-Buero', 'ad-Bereich-Nordost']);
-if ($office['areas'] !== ['ad-Bereich-Nordost'] || $office['clusters'] !== ['ad-Buero#ad-Bereich-Nordost']) throw new RuntimeException('BO-Bereich wurde nicht dynamisch kombiniert.');
-$eb = $profiles->get(['ad-EB', 'ad-Bereich-West']);
-if ($eb['areas'] !== ['ad-Bereich-West']) throw new RuntimeException('EB-Bereich wurde nicht uebernommen.');
-$blNow = $profiles->get(['ad-BL', 'ad-Bereich-Nordost', 'ad-Bereich-West']);
-if ($blNow['roles'] !== ['ad-BL'] || $blNow['clusters'] !== ['ad-BL#ad-Bereich-Nordost', 'ad-BL#ad-Bereich-West']) throw new RuntimeException('BL NOW muss dynamisch in BL-NO und BL-W gefunden werden.');
+$definition = new CalendarOrganization(OrganizationDefinition::defaults()->toArray());
+$organization = new class($definition) extends OrganizationRuntime {
+    public function __construct(private CalendarOrganization $value) {}
+    public function organization(): ?CalendarOrganization { return $this->value; }
+};
+$profiles = new CalendarGroupProfile($organization);
+$pfk = $profiles->get(['PFK', 'Bereich-Sued']);
+if ($pfk['areas'] !== [] || $pfk['clusters'] !== ['PFK']) throw new RuntimeException('PFK darf keinem Buerobereich zugeordnet werden.');
+$care = $profiles->get(['PFK', 'Bueroorganisation-Pflege', 'StvPDL']);
+if ($care['roles'] !== ['StvPDL', 'Bueroorganisation-Pflege', 'PFK'] || $care['areas'] !== []) throw new RuntimeException('Stv. PDL steht im globalen Pflegeblock nicht an erster Stelle.');
+$staff = $profiles->get(['Stab-HR', 'Bereich-West']);
+if ($staff['areas'] !== [] || $staff['clusters'] !== ['Stab-HR']) throw new RuntimeException('Stabsstellen duerfen keinem Buerobereich zugeordnet werden.');
+$office = $profiles->get(['Buero', 'Bereich-Nordost']);
+if ($office['areas'] !== ['Bereich-Nordost'] || $office['clusters'] !== ['Buero#Bereich-Nordost']) throw new RuntimeException('BO-Bereich wurde nicht dynamisch kombiniert.');
+$eb = $profiles->get(['EB', 'Bereich-West']);
+if ($eb['areas'] !== ['Bereich-West']) throw new RuntimeException('EB-Bereich wurde nicht uebernommen.');
+$blNow = $profiles->get(['BL', 'Bereich-Nordost', 'Bereich-West']);
+if ($blNow['roles'] !== ['BL'] || $blNow['clusters'] !== ['BL#Bereich-Nordost', 'BL#Bereich-West']) throw new RuntimeException('BL NOW muss dynamisch in BL-NO und BL-W gefunden werden.');
+$blSouth = $profiles->get(['BL', 'Bereich-Sued']);
+if ($blSouth['clusters'] !== ['BL#Bereich-Sued']) throw new RuntimeException('BL Sued muss ihrem eigenen Buerobereich zugeordnet bleiben.');
+$deputyNortheast = $profiles->get(['StvBL', 'EB', 'Bereich-Nordost']);
+if ($deputyNortheast['roles'] !== ['StvBL', 'EB'] || $deputyNortheast['clusters'] !== ['StvBL#Bereich-Nordost', 'EB#Bereich-Nordost']) {
+    throw new RuntimeException('Stellvertretende BL muss mit beiden Rollen dem passenden Buerobereich zugeordnet werden.');
+}
+$officeEb = $profiles->get(['Buero', 'EB', 'Bereich-West']);
+if ($officeEb['roles'] !== ['EB', 'Buero'] || $officeEb['clusters'] !== ['EB#Bereich-West', 'Buero#Bereich-West']) {
+    throw new RuntimeException('Kalenderprofile muessen der administrativen Organisationsreihenfolge folgen.');
+}
 
 echo "CalendarGroupProfileTest: OK\n";

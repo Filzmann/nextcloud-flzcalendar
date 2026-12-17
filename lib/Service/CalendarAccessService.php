@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdCalendar\Service;
+namespace OCA\FlzCalendar\Service;
 
-use OCA\LocalBase\Organization\AdOrganizationDefinition;
-use OCA\LocalBase\Organization\AdOrganizationSettingsService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -14,26 +12,37 @@ use OCP\IUserSession;
 /**
  * Zweck: Erzwingt den gemeinsamen Rollen-/Bereichsvertrag serverseitig.
  * Zusammenspiel: Controller -> CalendarAccessService -> zentrale Organisationspolicy und dynamische Gruppenprofile.
- * Vertrag: Alle angemeldeten Nutzer*innen lesen; eigene Einträge und fachlich delegierte Ziele werden bearbeitet.
+ * Vertrag: Organigrammmitglieder lesen und bearbeiten eigene Einträge; direkte Vorgesetzte,
+ * freigeschaltete Peers und native Nextcloud-Admins bearbeiten fremde Einträge.
  */
 final class CalendarAccessService {
     public function __construct(
         private IGroupManager $groups,
         private IUserSession $session,
         private IUserManager $users,
-        private CalendarPermissionPolicy $policy,
-        private CalendarSettingsService $settings,
         private CalendarGroupProfile $profiles,
-        private ?AdOrganizationSettingsService $organization = null,
-    ) {}
+        private OrganizationRuntime $organization,
+        private CalendarOnboardingService $onboarding,
+    )
+    {
+    }
 
     public function currentUser(): ?IUser {
         return $this->session->getUser();
     }
 
+    public function isAdminUser(): bool {
+        $user = $this->currentUser();
+        return $user !== null && $this->groups->isAdmin($user->getUID());
+    }
+
     public function canView(): bool {
         $user = $this->currentUser();
-        return $user !== null;
+        if ($user === null) return false;
+        // Standalone ohne Organisationsdefinition (beauftragt Simon, 04.12.2026): alle
+        // eingeloggten Konten sehen alle Kalender; Einschränkung über Nextcloud-App-Gruppen.
+        if ($this->definition() === null) return true;
+        return $this->groups->isAdmin($user->getUID()) || $this->isOrganizationMember($this->groupIds($user));
     }
 
     public function canManage(string $employeeUid): bool {
@@ -43,15 +52,17 @@ final class CalendarAccessService {
         if ($target === null) return false;
 
         $actorGroups = $this->groupIds($user);
+        $isAdmin = $this->groups->isAdmin($user->getUID());
+        // Standalone ohne Organisationsdefinition: eigene Kalender verwaltbar, fremde nicht.
+        if ($this->definition() === null) return $isAdmin || $employeeUid === $user->getUID();
+        if (!$isAdmin && !$this->isOrganizationMember($actorGroups)) return false;
         $targetGroups = $this->groupIds($target);
 
-        return $this->policy->canManage(
+        return $isAdmin || $this->organization->canManage(
             $user->getUID(),
-            $this->groups->isAdmin($user->getUID()),
             $actorGroups,
             $employeeUid,
             $targetGroups,
-            $this->settings->enabledPeerGroups(),
         );
     }
 
@@ -68,12 +79,24 @@ final class CalendarAccessService {
         if (!$this->canView()) return [];
 
         $byUid = [];
-        foreach ($this->definition()->roleGroupIds(static fn(array $role): bool => $role['calendarVisible']) as $role) {
-            $group = $this->groups->get($role);
-            if ($group === null) continue;
-
-            foreach ($group->getUsers() as $user) {
+        $definition = $this->definition();
+        if ($definition === null)
+        {
+            // Standalone ohne Organisationsdefinition (beauftragt Simon, 04.12.2026): alle
+            // Konten sind sichtbar; die Einschränkung erfolgt über Nextcloud-App-Gruppen.
+            foreach ($this->users->search('') as $user) {
                 $byUid[$user->getUID()] = $user;
+            }
+        }
+        else
+        {
+            foreach ($definition->roleGroupIds(static fn(array $role): bool => ($role['calendarVisible'] ?? false) === true) as $role) {
+                $group = $this->groups->get($role);
+                if ($group === null) continue;
+
+                foreach ($group->getUsers() as $user) {
+                    $byUid[$user->getUID()] = $user;
+                }
             }
         }
 
@@ -100,7 +123,18 @@ final class CalendarAccessService {
         return array_map('strval', $this->groups->getUserGroupIds($user));
     }
 
-    private function definition(): AdOrganizationDefinition {
-        return $this->organization?->definition() ?? AdOrganizationDefinition::defaults();
+    private function isOrganizationMember(array $groupIds): bool {
+        $definition = $this->definition();
+        if ($definition !== null) {
+            return array_intersect($groupIds, $definition->roleGroupIds()) !== [];
+        }
+        // Standalone-Fallback: ohne Organisationsdefinition gelten die per
+        // Onboarding zugeordneten Gruppen (Default: admin).
+        return array_intersect($groupIds, $this->onboarding->assignedGroups()) !== [];
+    }
+
+    private function definition(): ?CalendarOrganization
+    {
+        return $this->organization->organization();
     }
 }

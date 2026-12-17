@@ -2,13 +2,10 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../lib/Model/CalendarEntry.php';
-require_once __DIR__ . '/../../lib/Service/MeetingAvailabilityService.php';
-require_once __DIR__ . '/../../../localbase/lib/Calendar/AbsenceInterval.php';
 
-use OCA\AdCalendar\Model\CalendarEntry;
-use OCA\AdCalendar\Service\MeetingAvailabilityService;
-use OCA\LocalBase\Calendar\AbsenceInterval;
+use OCA\FlzCalendar\Model\CalendarEntry;
+use OCA\FlzCalendar\Service\MeetingAvailabilityService;
+use OCA\FlzOrganization\PublicApi\V1\AbsenceInterval;
 
 $entry = static fn(string $uid, string $start, string $end, string $type, string $title = ''): CalendarEntry => CalendarEntry::get(compact('uid', 'start', 'end', 'type', 'title') + ['employeeUid' => $uid]);
 $shift = CalendarEntry::TYPE_SHIFT;

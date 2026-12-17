@@ -1,11 +1,11 @@
 (function() {
     'use strict';
 
-    const BaseModel = window.LocalBase.models.Model;
+    const BaseModel = window.OCA.FlzCalendar.Shared.models.Model;
 
     /**
-     * Zweck: Stellt den serverseitig konfigurierten AD-Organisationsvertrag für Filter, Gruppierung und Einstellungen bereit.
-     * Spiegelung: PHP: OCA\LocalBase\Organization\AdOrganizationDefinition.
+     * Zweck: Stellt den serverseitig konfigurierten FLZ-Organisationsvertrag für Filter, Gruppierung und Einstellungen bereit.
+     * Spiegelung: öffentlicher Organisationssnapshot aus flz_organization V1.
      */
     class Organization extends BaseModel {
         constructor(data = {}) {
@@ -29,13 +29,40 @@
             return Object.values(this.areas).find(area => area.groupId === groupId)?.label || groupId;
         }
 
+        roleShortLabel(groupId) {
+            const role = Object.values(this.roles).find(item => item.groupId === groupId);
+            return role?.shortLabel || role?.label || groupId;
+        }
+
+        areaShortLabel(groupId) {
+            const area = Object.values(this.areas).find(item => item.groupId === groupId);
+            return area?.shortLabel || area?.label || groupId;
+        }
+
         staffRoleGroups() {
             return Object.values(this.roles).filter(role => role.staffBlock).sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder)).map(role => role.groupId);
+        }
+
+        leadershipStaffRoleGroups() {
+            const separateRoleKeys = new Set(['finance_lead', 'finance', 'payroll', 'it', 'secretariat']);
+            return Object.entries(this.roles)
+                .filter(([key, role]) => role.staffBlock && !separateRoleKeys.has(key))
+                .sort(([, left], [, right]) => Number(left.sortOrder) - Number(right.sortOrder))
+                .map(([, role]) => role.groupId);
+        }
+
+        roleIsAreaScoped(groupId) {
+            return Boolean(Object.values(this.roles).find(role => role.groupId === groupId)?.areaScoped);
         }
 
         roleOrder(groupId) {
             const role = Object.values(this.roles).find(item => item.groupId === groupId);
             return role ? Number(role.sortOrder) : Number.MAX_SAFE_INTEGER;
+        }
+
+        areaOrder(groupId) {
+            const area = Object.values(this.areas).find(item => item.groupId === groupId);
+            return area ? Number(area.sortOrder) : Number.MAX_SAFE_INTEGER;
         }
 
         toArray() {
@@ -53,7 +80,7 @@
         }
     }
 
-    window.AdCalendar = window.AdCalendar || {};
-    window.AdCalendar.models = window.AdCalendar.models || {};
-    window.AdCalendar.models.Organization = Organization;
+    window.FlzCalendar = window.FlzCalendar || {};
+    window.FlzCalendar.models = window.FlzCalendar.models || {};
+    window.FlzCalendar.models.Organization = Organization;
 })();

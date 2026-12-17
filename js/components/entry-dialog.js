@@ -1,5 +1,6 @@
 (function() {
     'use strict';
+    const l10n = window.FlzCalendar.l10n;
 
     /**
      * Zweck: Kapselt den typabhängigen Eintragsdialog und verhindert erkennbare Dienstüberschneidungen bereits vor dem API-Aufruf.
@@ -7,39 +8,42 @@
      */
     class EntryDialog {
         constructor(options) {
-            this.dialog = document.getElementById('adc-entry-dialog');
-            this.form = document.getElementById('adc-entry-form');
+            this.dialog = document.getElementById('flz-calendar-entry-dialog');
+            this.form = document.getElementById('flz-calendar-entry-form');
             this.entries = options.entries;
             this.shiftDefaults = options.shiftDefaults;
             this.onSubmit = options.onSubmit;
-            this.fields = Object.fromEntries(['entry-id', 'employee', 'type', 'start', 'end', 'title', 'title-field', 'title-label', 'title-help', 'time-help', 'entry-dialog-title'].map(id => [id, document.getElementById(`adc-${id}`)]));
-            document.getElementById('adc-cancel-edit').addEventListener('click', () => this.close());
-            document.getElementById('adc-dialog-cancel').addEventListener('click', () => this.close());
+            this.returnFocus = null;
+            this.fields = Object.fromEntries(['entry-id', 'employee', 'employee-name', 'type', 'start', 'end', 'title', 'title-field', 'title-label', 'title-help', 'time-help', 'entry-dialog-title', 'recurrence-fields', 'recurrence-frequency', 'recurrence-options', 'recurrence-interval', 'recurrence-until', 'recurrence-weekdays'].map(id => [id, document.getElementById(`flz-calendar-${id}`)]));
+            this.employeeNames = new Map();
+            this.weekdays = Array.from(document.querySelectorAll('input[name="flz-calendar-recurrence-weekday"]'));
+            document.getElementById('flz-calendar-cancel-edit').addEventListener('click', () => this.close());
+            document.getElementById('flz-calendar-dialog-cancel').addEventListener('click', () => this.close());
             this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.close(); });
             this.fields.type.addEventListener('change', () => { this.updateType(); this.validate(); });
-            this.fields.employee.addEventListener('change', () => this.validate());
+            this.fields['recurrence-frequency'].addEventListener('change', () => this.updateRecurrence());
+            this.fields.start.addEventListener('change', () => this.updateRecurrenceDate());
             this.fields.start.addEventListener('input', () => this.validate());
             this.fields.end.addEventListener('input', () => this.validate());
             this.form.addEventListener('submit', event => this.submit(event));
         }
 
         setEmployees(employees) {
-            this.fields.employee.replaceChildren(...employees.map(employee => {
-                const option = document.createElement('option');
-                option.value = employee.uid;
-                option.textContent = employee.displayName;
-                return option;
-            }));
+            this.employeeNames = new Map(employees.map(employee => [employee.uid, employee.displayName]));
+        }
+
+        showEmployee(employeeUid) {
+            this.fields.employee.value = employeeUid;
+            this.fields['employee-name'].textContent = this.employeeNames.get(employeeUid) || employeeUid;
         }
 
         open({ employee, day, type, entry = null }) {
+            this.returnFocus = document.activeElement;
             this.form.reset();
-            this.fields.employee.disabled = false;
             this.fields['entry-id'].value = entry?.id || '';
-            this.fields.employee.value = entry?.employeeUid || employee.uid;
+            this.showEmployee(entry?.employeeUid || employee.uid);
             this.fields.type.value = entry?.type || type;
             this.fields.type.disabled = Boolean(entry);
-            this.fields.employee.disabled = Boolean(entry?.meetingUid);
             if (entry) {
                 this.fields.start.value = this.localDateTime(entry.start);
                 this.fields.end.value = this.localDateTime(entry.end);
@@ -60,18 +64,53 @@
             this.form.reset();
             this.fields['entry-id'].value = '';
             this.fields.type.disabled = false;
-            this.fields.employee.disabled = false;
+            this.fields['recurrence-fields'].hidden = true;
+            const returnFocus = this.returnFocus;
+            this.returnFocus = null;
+            if (returnFocus?.isConnected !== false && typeof returnFocus?.focus === 'function') returnFocus.focus();
         }
 
         updateType() {
             const appointment = this.fields.type.value === 'appointment';
             const editing = this.fields['entry-id'].value !== '';
-            this.fields['entry-dialog-title'].textContent = `${editing ? 'Bearbeiten' : 'Anlegen'}: ${appointment ? 'Termin / Sperrtermin' : 'Dienst'}`;
-            this.fields['title-label'].textContent = appointment ? 'Titel (erforderlich)' : 'Titel (optional)';
+            this.fields['entry-dialog-title'].textContent = l10n.t('{action}: {type}', {
+                action: editing ? l10n.t('Bearbeiten') : l10n.t('Anlegen'),
+                type: appointment ? l10n.t('Termin / Sperrtermin') : l10n.t('Dienst'),
+            });
+            this.fields['title-label'].textContent = appointment ? l10n.t('Titel (erforderlich)') : l10n.t('Titel (optional)');
             this.fields['title-help'].textContent = appointment
-                ? 'Außerhalb eines Dienstes wird der Termin als Sperrtermin angezeigt.'
-                : 'Ein Dienst kann ohne Titel gespeichert werden.';
+                ? l10n.t('Außerhalb eines Dienstes wird der Termin als Sperrtermin angezeigt.')
+                : l10n.t('Ein Dienst kann ohne Titel gespeichert werden.');
             this.fields.title.required = appointment;
+            const recurrenceAvailable = appointment && !editing;
+            this.fields['recurrence-fields'].hidden = !recurrenceAvailable;
+            if (!recurrenceAvailable) this.fields['recurrence-frequency'].value = '';
+            this.updateRecurrence();
+        }
+
+        updateRecurrence() {
+            const frequency = this.fields['recurrence-frequency'].value;
+            const active = !this.fields['recurrence-fields'].hidden && frequency !== '';
+            this.fields['recurrence-options'].hidden = !active;
+            this.fields['recurrence-weekdays'].hidden = !active || frequency !== 'weekly';
+            this.fields['recurrence-interval'].required = active;
+            this.fields['recurrence-until'].required = active;
+            this.fields['recurrence-frequency'].setCustomValidity('');
+            if (active && frequency === 'weekly' && !this.weekdays.some(input => input.checked)) {
+                const weekday = new Date(this.fields.start.value || Date.now()).getDay() || 7;
+                const input = this.weekdays.find(item => Number(item.value) === weekday);
+                if (input) input.checked = true;
+            }
+            this.updateRecurrenceDate();
+        }
+
+        updateRecurrenceDate() {
+            if (!this.fields.start.value) return;
+            const date = this.fields.start.value.slice(0, 10);
+            this.fields['recurrence-until'].min = date;
+            if (this.fields['recurrence-until'].value && this.fields['recurrence-until'].value < date) {
+                this.fields['recurrence-until'].value = date;
+            }
         }
 
         validate() {
@@ -89,7 +128,7 @@
                 && start < new Date(entry.end)
                 && end > new Date(entry.start));
             if (!conflict) return true;
-            const message = `Überschneidung mit Dienst ${this.time(conflict.start)}–${this.time(conflict.end)}.`;
+            const message = l10n.t('Überschneidung mit Dienst {start}–{end}.', { start: this.time(conflict.start), end: this.time(conflict.end) });
             this.fields.start.setCustomValidity(message);
             this.fields.end.setCustomValidity(message);
             this.fields['time-help'].textContent = message;
@@ -98,6 +137,12 @@
 
         async submit(event) {
             event.preventDefault();
+            const frequency = this.fields['recurrence-frequency'].value;
+            if (frequency === 'weekly' && !this.weekdays.some(input => input.checked)) {
+                this.fields['recurrence-frequency'].setCustomValidity(l10n.t('Bitte mindestens einen Wochentag auswählen.'));
+            } else {
+                this.fields['recurrence-frequency'].setCustomValidity('');
+            }
             if (!this.validate() || !this.form.reportValidity()) return;
             await this.onSubmit({
                 id: this.fields['entry-id'].value || null,
@@ -106,7 +151,18 @@
                 start: new Date(this.fields.start.value).toISOString(),
                 end: new Date(this.fields.end.value).toISOString(),
                 title: this.fields.title.value,
+                recurrenceFrequency: frequency,
+                recurrenceInterval: Number(this.fields['recurrence-interval'].value || 1),
+                recurrenceUntil: this.fields['recurrence-until'].value,
+                recurrenceWeekdays: this.weekdays.filter(input => input.checked).map(input => Number(input.value)),
+                recurrenceTimezone: this.timezone(),
             });
+        }
+
+        timezone() {
+            const configured = window.OC?.getTimeZone?.();
+            if (typeof configured === 'string' && configured.trim() !== '') return configured;
+            return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
         }
 
         nextFreeShift(employeeUid, day) {
@@ -145,11 +201,11 @@
         }
 
         time(value) {
-            return new Date(value).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            return l10n.time(new Date(value));
         }
     }
 
-    window.AdCalendar = window.AdCalendar || {};
-    window.AdCalendar.components = window.AdCalendar.components || {};
-    window.AdCalendar.components.EntryDialog = EntryDialog;
+    window.FlzCalendar = window.FlzCalendar || {};
+    window.FlzCalendar.components = window.FlzCalendar.components || {};
+    window.FlzCalendar.components.EntryDialog = EntryDialog;
 })();

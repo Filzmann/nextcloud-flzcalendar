@@ -2,21 +2,71 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdCalendar\AppInfo;
+namespace OCA\FlzCalendar\AppInfo;
 
-use OCA\AdCalendar\Listener\ScheduleConflictQueryListener;
-use OCA\LocalBase\Calendar\ScheduleConflictQueryEvent;
+use OCA\FlzCalendar\CalendarSync\NextcloudDavShiftCalendarPublisher;
+use OCA\FlzCalendar\CalendarSync\PersonalCalendarPublisher;
+use OCA\FlzCalendar\CalendarSync\ShiftCalendarPublisher;
+use OCA\FlzCalendar\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
+use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
+use OCA\FlzCalendar\Permission\CalendarPermissionProviderListener;
+use OCA\FlzCalendar\Permission\CalendarPermissionSourceInterface;
+use OCA\FlzCalendar\Permission\NextcloudCalendarPermissionSource;
+use OCA\FlzCalendar\Privacy\CalendarPrivacyProviderListener;
+use OCA\FlzCalendar\Privacy\CalendarProcessingMetadataProviderListener;
+use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
+use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
+use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
+// Class constants sind nicht verwendbar, wenn die Klasse nicht existiert
+// Verwende String-Literale für class_exists-Prüfungen
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
+/** Zweck: Registriert Kalender-, Capability- und Standalone-Navigationsverträge im Nextcloud-Bootstrap. */
 class Application extends App implements IBootstrap {
-    public const APP_ID = 'adcalendar';
+    public const APP_ID = AppId::VALUE;
 
     public function __construct(array $urlParams = []) {
+        require_once dirname(__DIR__, 2) . '/vendor/flz-shared/php/vendor/autoload.php';
         parent::__construct(self::APP_ID, $urlParams);
     }
-    public function register(IRegistrationContext $context): void { $context->registerEventListener(ScheduleConflictQueryEvent::class, ScheduleConflictQueryListener::class); }
+    public function register(IRegistrationContext $context): void {
+        $context->registerCapability(\OCA\FlzCalendar\Capability\ProductFamilyCapability::class);
+        $context->registerServiceAlias(ShiftCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
+        $context->registerServiceAlias(PersonalCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
+
+        // Registriere Event-Listener nur, wenn die Event-Klassen existieren
+        // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent',
+                ScheduleConflictQueryListener::class
+            );
+        }
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent',
+                IntegrationCapabilityQueryListener::class
+            );
+        }
+
+        $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, CalendarPrivacyProviderListener::class);
+        $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, CalendarProcessingMetadataProviderListener::class);
+        $context->registerEventListener(RegisterPermissionProvidersEvent::class, CalendarPermissionProviderListener::class);
+        $context->registerServiceAlias(CalendarPermissionSourceInterface::class, NextcloudCalendarPermissionSource::class);
+        // Historische Adminfreigaben (ADR 0004) werden read-only ueber das Kategorie-A-Bundle gelesen;
+        // die Tabelle bleibt app-lokal konfiguriert.
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_calendar_admin_access', $c->get(ILockingProvider::class)));
+        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
+        $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
+    }
     public function boot(IBootContext $context): void {}
 }

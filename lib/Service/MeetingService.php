@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdCalendar\Service;
+namespace OCA\FlzCalendar\Service;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\AdCalendar\Exception\MeetingSlotUnavailableException;
-use OCA\AdCalendar\Model\CalendarEntry;
-use OCA\AdCalendar\Repository\CalendarEntryRepository;
+use OCA\FlzCalendar\Exception\MeetingSlotUnavailableException;
+use OCA\FlzCalendar\Model\CalendarEntry;
+use OCA\FlzCalendar\Repository\CalendarEntryRepository;
 
 /**
  * Zweck: Findet gemeinsame Dienstlücken und verwaltet einen verknüpften Termin atomar für alle Beteiligten.
@@ -29,6 +29,16 @@ final class MeetingService {
     }
 
     /** Vertrag: Gemeinsame Termine werden vollständig oder gar nicht angelegt. */
+    /** Verfügbarkeits-Vorprüfung ohne Schreibzugriff (z. B. vor einer optionalen Raumbuchung). */
+    public function isAvailable(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids): bool {
+        try {
+            $this->assertAvailable($start, $end, $employeeUids);
+            return true;
+        } catch (InvalidArgumentException | MeetingSlotUnavailableException) {
+            return false;
+        }
+    }
+
     public function block(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids, string $title, string $actorUid): array {
         $title = $this->validTitle($title);
         $this->assertActor($actorUid);
@@ -38,7 +48,6 @@ final class MeetingService {
         $entries = [];
         foreach ($employeeUids as $employeeUid) {
             $entry = CalendarEntry::get(['employeeUid' => $employeeUid, 'start' => $start, 'end' => $end, 'type' => CalendarEntry::TYPE_APPOINTMENT, 'title' => $title, 'meetingUid' => $meetingUid]);
-            $this->absences->assertWritable($entry->employeeUid(), $entry->start(), $entry->end());
             $entries[] = $this->assignContainingShift($entry);
         }
         return $this->entries->saveMany($entries, $actorUid);
@@ -70,7 +79,6 @@ final class MeetingService {
                 'title' => $title,
                 'meetingUid' => $meetingUid,
             ]);
-            $this->absences->assertWritable($next->employeeUid(), $next->start(), $next->end());
             $updated[] = $this->assignContainingShift($next);
         }
         return $this->entries->saveMany($updated, $actorUid);

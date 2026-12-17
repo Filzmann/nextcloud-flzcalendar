@@ -1,5 +1,6 @@
 (function() {
     'use strict';
+    const l10n = window.FlzCalendar.l10n;
 
     /**
      * Zweck: Rendert Rollen-, Bereichs- und Personenfilter und bindet deren Interaktionen.
@@ -12,14 +13,26 @@
             this.organization = options.organization;
             this.leadershipStaffRoles = options.leadershipStaffRoles;
             this.onChange = options.onChange;
-            this.roles = document.getElementById('adc-role-filters');
-            this.areas = document.getElementById('adc-area-filters');
-            this.search = document.getElementById('adc-person-search');
-            this.searchResults = document.getElementById('adc-search-results');
-            this.selectedPeople = document.getElementById('adc-selected-people');
-            this.reset = document.getElementById('adc-reset-selection');
+            this.roles = document.getElementById('flz-calendar-role-filters');
+            this.areas = document.getElementById('flz-calendar-area-filters');
+            this.search = document.getElementById('flz-calendar-person-search');
+            this.searchResults = document.getElementById('flz-calendar-search-results');
+            this.selectedPeople = document.getElementById('flz-calendar-selected-people');
+            this.reset = document.getElementById('flz-calendar-reset-selection');
+            this.container = document.getElementById('flz-calendar-filters');
+            this.summary = document.getElementById('flz-calendar-filter-heading');
+            this.close = document.getElementById('flz-calendar-close-filters');
             this.search.addEventListener('input', event => this.renderSearch(event.target.value));
             this.reset.addEventListener('click', () => this.resetSelection());
+            this.close.addEventListener('click', () => this.closePanel());
+            this.container.addEventListener('toggle', () => {
+                if (this.container.open) this.search.focus();
+            });
+            this.container.addEventListener('keydown', event => {
+                if (event.key !== 'Escape' || !this.container.open) return;
+                event.preventDefault();
+                this.closePanel();
+            });
         }
 
         render() {
@@ -27,9 +40,11 @@
             const organization = this.organization();
             const roles = [...new Set(employees.flatMap(employee => employee.roles))]
                 .filter(role => !this.leadershipStaffRoles.has(role))
-                .sort((a, b) => organization.roleOrder(a) - organization.roleOrder(b));
+                .sort((a, b) => organization.roleOrder(a) - organization.roleOrder(b)
+                    || organization.roleLabel(a).localeCompare(organization.roleLabel(b), l10n.locale));
             const areas = [...new Set(employees.flatMap(employee => employee.areas))]
-                .sort((a, b) => organization.areaLabel(a).localeCompare(organization.areaLabel(b), 'de'));
+                .sort((a, b) => organization.areaOrder(a) - organization.areaOrder(b)
+                    || organization.areaLabel(a).localeCompare(organization.areaLabel(b), l10n.locale));
             this.renderCheckboxes(this.roles, roles, this.state.roles, value => organization.roleLabel(value));
             this.renderLeadershipStaffCheckbox();
             this.renderCheckboxes(this.areas, areas, this.state.areas, value => organization.areaLabel(value));
@@ -39,14 +54,16 @@
         renderLeadershipStaffCheckbox() {
             const label = document.createElement('label');
             const input = document.createElement('input');
+            const unfiltered = this.state.isUnfiltered();
             input.type = 'checkbox';
-            input.checked = this.state.showLeadershipStaff;
+            input.checked = unfiltered || this.state.showLeadershipStaff;
             input.addEventListener('change', () => {
                 this.state.showLeadershipStaff = input.checked;
+                if (!input.checked) this.state.leadershipStaffOnly = false;
                 if (!input.checked) for (const role of this.leadershipStaffRoles) this.state.roles.delete(role);
-                this.changed();
+                this.changed(true);
             });
-            label.append(input, document.createTextNode(` ${this.organization().staffBlockLabel} anzeigen`));
+            label.append(input, document.createTextNode(` ${l10n.t('{label} anzeigen', { label: this.organization().staffBlockLabel })}`));
             this.roles.append(label);
         }
 
@@ -57,9 +74,9 @@
                 input.type = 'checkbox';
                 input.checked = selected.has(value);
                 input.addEventListener('change', () => {
-                    this.state.emptyOwnProfile = false;
+                    this.state.leadershipStaffOnly = false;
                     input.checked ? selected.add(value) : selected.delete(value);
-                    this.changed();
+                    this.changed(true);
                 });
                 label.append(input, document.createTextNode(` ${labelFor(value)}`));
                 return label;
@@ -70,15 +87,14 @@
             const people = (this.state.data?.employees || []).filter(employee => this.state.selected.has(employee.uid));
             this.reset.hidden = people.length === 0;
             if (!people.length) {
-                this.selectedPeople.replaceChildren(this.node('li', 'Keine explizite Auswahl – Gruppenfilter gelten.'));
+                this.selectedPeople.replaceChildren(this.node('li', l10n.t('Keine explizite Auswahl – Gruppenfilter gelten.')));
                 return;
             }
             this.selectedPeople.replaceChildren(...people.map(employee => {
                 const item = this.node('li');
-                const button = this.node('button', `${employee.displayName} entfernen`);
+                const button = this.node('button', l10n.t('{employee} entfernen', { employee: employee.displayName }));
                 button.type = 'button';
                 button.addEventListener('click', () => {
-                    this.state.emptyOwnProfile = false;
                     this.state.selected.delete(employee.uid);
                     this.changed(true);
                 });
@@ -88,16 +104,16 @@
         }
 
         renderSearch(value) {
-            const query = value.trim().toLocaleLowerCase('de-DE');
+            const query = l10n.lower(value.trim());
             const matches = query ? (this.state.data?.employees || [])
-                .filter(employee => employee.displayName.toLocaleLowerCase('de-DE').includes(query) && !this.state.selected.has(employee.uid))
+                .filter(employee => l10n.lower(employee.displayName).includes(query) && !this.state.selected.has(employee.uid))
                 .slice(0, 12) : [];
             this.searchResults.replaceChildren(...matches.map(employee => {
                 const item = this.node('li');
-                const button = this.node('button', `${employee.displayName} auswählen`);
+                const button = this.node('button', l10n.t('{employee} auswählen', { employee: employee.displayName }));
                 button.type = 'button';
                 button.addEventListener('click', () => {
-                    this.state.emptyOwnProfile = false;
+                    this.state.leadershipStaffOnly = false;
                     this.state.selected.add(employee.uid);
                     this.clearSearch();
                     this.changed(true);
@@ -108,7 +124,6 @@
         }
 
         resetSelection() {
-            this.state.emptyOwnProfile = false;
             this.state.selected.clear();
             this.clearSearch();
             this.changed(true);
@@ -116,13 +131,18 @@
 
         changed(renderSelection = false) {
             this.state.persist();
-            if (renderSelection) this.renderSelected();
+            if (renderSelection) this.render();
             this.onChange();
         }
 
         clearSearch() {
             this.search.value = '';
             this.searchResults.replaceChildren();
+        }
+
+        closePanel() {
+            this.container.open = false;
+            this.summary.focus();
         }
 
         node(tag, value) {
@@ -132,7 +152,7 @@
         }
     }
 
-    window.AdCalendar = window.AdCalendar || {};
-    window.AdCalendar.components = window.AdCalendar.components || {};
-    window.AdCalendar.components.CalendarFilters = CalendarFilters;
+    window.FlzCalendar = window.FlzCalendar || {};
+    window.FlzCalendar.components = window.FlzCalendar.components || {};
+    window.FlzCalendar.components.CalendarFilters = CalendarFilters;
 })();
