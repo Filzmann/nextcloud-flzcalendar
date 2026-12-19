@@ -1,6 +1,7 @@
 <?php
 translation('flzcalendar');
 \OCP\Util::addScript('flzcalendar', 'shared/app-shell');
+\OCP\Util::addScript('flzcalendar', 'shared/components');
 \OCP\Util::addScript('flzcalendar', 'shared/api-client');
 \OCP\Util::addScript('flzcalendar', 'shared/model');
 \OCP\Util::addScript('flzcalendar', 'shared/repository');

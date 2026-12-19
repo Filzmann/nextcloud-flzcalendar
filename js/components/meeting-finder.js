@@ -155,7 +155,7 @@
             const message = document.createElement('p');
             message.textContent = l10n.t('In dieser Kalenderwoche wurde keine passende gemeinsame Lücke gefunden.');
             const actions = document.createElement('div');
-            actions.className = 'flz-calendar-meeting-result-actions';
+            actions.className = 'flz-calendar-meeting-result-actions flz-buttonset';
             const nextWeek = document.createElement('button');
             nextWeek.type = 'button'; nextWeek.textContent = l10n.t('In der nächsten Woche suchen');
             nextWeek.addEventListener('click', async () => {

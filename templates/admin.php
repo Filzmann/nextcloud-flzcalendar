@@ -10,7 +10,7 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
 ?>
 <section id="flzcalendar-admin" class="section flz-calendar-admin" aria-labelledby="flz-calendar-admin-heading">
     <h2 id="flz-calendar-admin-heading"><?php p($l->t('Filzmann Kalender')); ?></h2>
-    <section class="flz-calendar-admin-panel" aria-labelledby="flz-calendar-calendar-sync-heading">
+    <section class="flz-calendar-admin-panel flz-box" aria-labelledby="flz-calendar-calendar-sync-heading">
         <h3 id="flz-calendar-calendar-sync-heading"><?php p($l->t('Dienstkalender-Abgleich')); ?></h3>
         <p><?php p($l->t('Der Hintergrundlauf gleicht freigegebene Dienstplaneinträge einseitig aus Filzmann Kalender in die persönlichen DAV-Kalender ab. Die technische Struktur hält eine spätere bidirektionale Erweiterung offen.')); ?></p>
         <?php if ($calendarSyncStatus['hasRun']): ?>
@@ -25,7 +25,7 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
         <?php endif; ?>
         <p class="flz-calendar-sync-privacy"><?php p($l->t('Keine Konten- oder Kalenderkennungen werden in diesem Status gespeichert oder angezeigt.')); ?></p>
     </section>
-    <section class="flz-calendar-admin-panel" aria-labelledby="flz-calendar-kopano-caldav-heading">
+    <section class="flz-calendar-admin-panel flz-box" aria-labelledby="flz-calendar-kopano-caldav-heading">
         <h3 id="flz-calendar-kopano-caldav-heading"><?php p($l->t('Kopano und CalDAV')); ?></h3>
         <p><strong><?php p($l->t('Voraussetzung:')); ?></strong> <?php p($l->t('Der Kopano-Betreiber muss CalDAV per HTTPS bereitstellen und Methoden wie PROPFIND an den Kopano-CalDAV-Dienst weiterleiten. Filzmann Kalender kann diesen Zugang nicht selbst auf dem fremden Server freischalten.')); ?></p>
         <p><?php p($l->t('HTTP 405 bedeutet: Der Betreiber erlaubt an dieser Adresse keine CalDAV-Verbindung. Ohne Zugangsdaten ist HTTP 401 eine erwartbare Anmeldeaufforderung; ein erfolgreicher authentifizierter PROPFIND antwortet üblicherweise mit HTTP 207.')); ?></p>
@@ -51,10 +51,10 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
         </form>
         <p id="flz-calendar-kopano-test-status" class="flz-calendar-kopano-test-status" role="status" aria-live="polite"><?php p($l->t('Noch nicht getestet.')); ?></p>
     </section>
-    <section class="flz-calendar-admin-panel" aria-labelledby="flz-calendar-google-oauth-heading">
+    <section class="flz-calendar-admin-panel flz-box" aria-labelledby="flz-calendar-google-oauth-heading">
         <h3 id="flz-calendar-google-oauth-heading"><?php p($l->t('Google Calendar OAuth')); ?></h3>
         <p><?php p($l->t('Diese systemweite Webclient-Konfiguration ermöglicht allen Nutzer*innen, ihr eigenes Google-Konto im persönlichen Einstellungs-Tab zu verbinden.')); ?></p>
-        <details class="flz-calendar-google-registration-guide">
+        <details class="flz-calendar-google-registration-guide flz-details">
             <summary><?php p($l->t('Google-App registrieren – Schritt für Schritt')); ?></summary>
             <div class="flz-calendar-google-registration-guide__content">
                 <p><?php p($l->t('Für die Registrierung wird ein Google-Cloud-Projekt benötigt. Die folgenden Schritte werden einmalig von einer Administration ausgeführt:')); ?></p>
@@ -91,14 +91,14 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
             <input id="flz-calendar-google-client-secret" type="password" value="" maxlength="4096" autocomplete="new-password" <?php if (!$googleOAuth['secretConfigured']): ?>required<?php endif; ?>>
             <small><?php p($googleOAuth['secretConfigured'] ? $l->t('Ein Secret ist sicher gespeichert. Leer lassen, um es unverändert zu behalten.') : $l->t('Das Secret wird sensitiv und lazy in der Nextcloud-AppConfig gespeichert und nie wieder angezeigt.')); ?></small>
 
-            <div class="flz-calendar-google-oauth-actions">
+            <div class="flz-calendar-google-oauth-actions flz-buttonset">
                 <button type="submit" class="primary"><?php p($l->t('Google-Konfiguration speichern')); ?></button>
                 <button id="flz-calendar-google-oauth-remove" type="button" <?php if (!$googleOAuth['configured']): ?>disabled<?php endif; ?>><?php p($l->t('Konfiguration entfernen')); ?></button>
             </div>
         </form>
         <p class="flz-calendar-sync-privacy"><?php p($l->t('Beim Entfernen werden Client-ID und Client-Secret aus Nextcloud gelöscht. Bereits bei Google erteilte Nutzerfreigaben werden dadurch nicht automatisch widerrufen.')); ?></p>
     </section>
-    <section class="flz-calendar-admin-panel" aria-labelledby="flz-calendar-demo-heading">
+    <section class="flz-calendar-admin-panel flz-box" aria-labelledby="flz-calendar-demo-heading">
         <h3 id="flz-calendar-demo-heading"><?php p($l->t('Demo-Pack')); ?></h3>
         <p><?php p($l->t('Das Demo-Pack legt ausschließlich synthetische lokale Konten, bei Bedarf lokale Gruppen sowie neutrale Dienste und Termine an. Es wird nicht automatisch installiert und importiert keine WordPress-Bestandsdaten.')); ?></p>
         <p><?php p($l->t('Bereits vorhandene fremde Konten und schreibgeschützte LDAP-Gruppen führen vor der ersten Änderung zum Abbruch.')); ?></p>

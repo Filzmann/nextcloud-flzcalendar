@@ -2,7 +2,7 @@
         <div class="flz-calendar-overview-header">
             <h2 id="flz-calendar-overview-heading"><?php p($l->t('Wochenplan')); ?></h2>
             <nav aria-label="<?php p($l->t('Kalendernavigation')); ?>" class="flz-calendar-navigation">
-                <div class="flz-calendar-period-toggle" role="group" aria-label="<?php p($l->t('Ansichtszeitraum')); ?>">
+                <div class="flz-calendar-period-toggle flz-buttonset" role="group" aria-label="<?php p($l->t('Ansichtszeitraum')); ?>">
                     <button type="button" id="flz-calendar-period-week" aria-pressed="true"><?php p($l->t('Woche')); ?></button>
                     <button type="button" id="flz-calendar-period-month" aria-pressed="false"><?php p($l->t('Monat')); ?></button>
                 </div>

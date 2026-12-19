@@ -15,24 +15,24 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
         <h2 id="flz-calendar-external-calendars-heading"><?php p($l->t('Externe Kalender')); ?></h2>
         <p><?php p($l->t('Verbinde weitere persönliche Kalender. Filzmann Kalender legt beim Anbieter einen sichtbaren Kalender „%s“ an und überträgt ausschließlich deine Dienste. Anbieter-Kalender werden nicht in Filzmann Kalender eingeblendet; Änderungen beim Anbieter werden nicht zurückübertragen.', [$calendarDefaults['calendarName']])); ?></p>
         <div class="flz-calendar-provider-grid">
-            <article class="flz-calendar-provider-card">
+            <article class="flz-calendar-provider-card flz-box">
                 <h3>Kopano</h3>
                 <small><?php p($l->t('Vorgabe: %s (änderbar)', [$calendarDefaults['kopanoUrl']])); ?></small>
                 <p class="flz-calendar-provider-requirement"><strong><?php p($l->t('Voraussetzung:')); ?></strong> <?php p($l->t('Der Kopano-Betreiber muss CalDAV per HTTPS erlauben. HTTP 405 bedeutet, dass der Betreiber den CalDAV-Zugriff an dieser Adresse nicht freigegeben hat.')); ?></p>
                 <p id="flz-calendar-external-kopano-status" role="status"><?php p($l->t('Status wird geladen.')); ?></p>
                 <div><button type="button" data-external-connect="kopano"><?php p($l->t('Kopano verbinden')); ?></button><button type="button" data-external-disconnect="kopano" hidden><?php p($l->t('Verbindung trennen')); ?></button></div>
             </article>
-            <article class="flz-calendar-provider-card">
+            <article class="flz-calendar-provider-card flz-box">
                 <h3>Google</h3>
                 <p id="flz-calendar-external-google-status" role="status"><?php p($l->t('Status wird geladen.')); ?></p>
                 <div><button type="button" data-external-connect="google"><?php p($l->t('Mit Google verbinden')); ?></button><button type="button" data-external-disconnect="google" hidden><?php p($l->t('Verbindung trennen')); ?></button></div>
             </article>
-            <article class="flz-calendar-provider-card">
+            <article class="flz-calendar-provider-card flz-box">
                 <h3>Apple</h3>
                 <p id="flz-calendar-external-apple-status" role="status"><?php p($l->t('Status wird geladen.')); ?></p>
                 <div><button type="button" data-external-connect="apple"><?php p($l->t('Apple verbinden')); ?></button><button type="button" data-external-disconnect="apple" hidden><?php p($l->t('Verbindung trennen')); ?></button></div>
             </article>
-            <article class="flz-calendar-provider-card">
+            <article class="flz-calendar-provider-card flz-box">
                 <h3><?php p($l->t('Manuelles CalDAV')); ?></h3>
                 <p id="flz-calendar-external-manual-status" role="status"><?php p($l->t('Status wird geladen.')); ?></p>
                 <div><button type="button" data-external-connect="manual"><?php p($l->t('Manuell verbinden')); ?></button><button type="button" data-external-disconnect="manual" hidden><?php p($l->t('Verbindung trennen')); ?></button></div>
@@ -56,6 +56,6 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
             <label><span id="flz-calendar-external-password-label"><?php p($l->t('Passwort')); ?></span><input id="flz-calendar-external-password" type="password" autocomplete="current-password" required></label>
         </div>
         <p class="flz-calendar-dialog__hint"><?php p($l->t('Zugangsdaten werden verschlüsselt als persönliche Nextcloud-Einstellung gespeichert.')); ?></p>
-        <div class="flz-calendar-dialog__actions"><button id="flz-calendar-external-dialog-cancel" type="button"><?php p($l->t('Abbrechen')); ?></button><button type="submit" class="primary"><?php p($l->t('Verbindung prüfen und speichern')); ?></button></div>
+        <div class="flz-calendar-dialog__actions flz-buttonset"><button id="flz-calendar-external-dialog-cancel" type="button"><?php p($l->t('Abbrechen')); ?></button><button type="submit" class="primary"><?php p($l->t('Verbindung prüfen und speichern')); ?></button></div>
     </form>
 </dialog>

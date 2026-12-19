@@ -45,7 +45,7 @@
         </fieldset>
         <small id="flz-calendar-title-help"><?php p($l->t('Titel ist bei Diensten optional.')); ?></small>
         <p id="flz-calendar-time-help" class="flz-calendar-dialog__hint" aria-live="polite"></p>
-        <footer class="flz-calendar-dialog__actions">
+        <footer class="flz-calendar-dialog__actions flz-buttonset">
             <button type="button" id="flz-calendar-dialog-cancel"><?php p($l->t('Abbrechen')); ?></button>
             <button type="submit" class="primary"><?php p($l->t('Speichern')); ?></button>
         </footer>

@@ -24,7 +24,7 @@
 .flz-calendar-mobile-calendar { display: none; }
 .flz-calendar-back-to-top { display: none; }
 .flz-calendar-filters { position: relative; z-index: 40; margin: 8px 0 10px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); }
-.flz-calendar-filters > summary { min-height: 34px; box-sizing: border-box; padding: 6px 10px; cursor: pointer; font-weight: 700; }
+.flz-calendar-filters > summary { min-height: 34px; box-sizing: border-box; padding: 6px 10px; font-weight: 700; }
 .flz-calendar-filter-status { margin-inline-start: 8px; color: var(--color-text-maxcontrast); font-size: var(--font-size-small); font-weight: 400; }
 .flz-calendar-filter-grid { position: absolute; z-index: 40; inset-block-start: calc(100% + 4px); inset-inline: 0; display: grid; grid-template-columns: minmax(260px, 1.4fr) minmax(220px, 1fr); gap: 6px 10px; max-height: min(32rem, calc(100dvh - var(--header-height, 50px) - 8rem)); overflow: auto; box-sizing: border-box; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); box-shadow: 0 8px 24px rgba(0, 0, 0, .24); }
 .flz-calendar-filters fieldset { min-width: 0; margin: 0; padding: 3px 8px 5px; border: 1px solid var(--color-border); border-radius: var(--border-radius); }
@@ -52,7 +52,7 @@
 .flz-calendar-calendar-sync-form { display: grid; justify-items: start; gap: 8px; }
 .flz-calendar-calendar-sync-form p { margin: 0; color: var(--color-text-maxcontrast); }
 .flz-calendar-provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.flz-calendar-provider-card { min-width: 0; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-background-hover); }
+.flz-box.flz-calendar-provider-card { min-width: 0; padding: 10px; border-radius: var(--border-radius); background: var(--color-background-hover); }
 .flz-calendar-provider-card h3 { margin: 0 0 6px; }
 .flz-calendar-provider-card p { min-height: 2.5em; margin: 0 0 8px; color: var(--color-text-maxcontrast); }
 .flz-calendar-provider-card .flz-calendar-provider-requirement { min-height: 0; padding-inline-start: 8px; border-inline-start: 3px solid var(--color-warning); font-size: var(--font-size-small); }
@@ -67,10 +67,10 @@
 .flz-calendar-shift-default-row label { display: flex; align-items: center; gap: 5px; }
 .flz-calendar-shift-default-day { font-weight: 600; }
 #flz-calendar-shift-defaults-form > button { margin-top: 10px; }
-.flz-calendar-calendar { width: max-content; min-width: 0; max-width: none; height: auto !important; table-layout: auto; border-collapse: collapse; }
+.flz-table.flz-calendar-calendar { width: max-content; min-width: 0; max-width: none; height: auto !important; table-layout: auto; }
 .flz-calendar-calendar caption { height: 1px; overflow: hidden; clip-path: inset(50%); position: absolute; white-space: nowrap; }
 .flz-calendar-calendar tr { height: auto !important; }
-.flz-calendar-calendar th, .flz-calendar-calendar td { height: auto !important; border: 1px solid var(--color-border); padding: 3px 5px; vertical-align: top; }
+.flz-table.flz-calendar-calendar th, .flz-table.flz-calendar-calendar td { height: auto !important; padding: 3px 5px; }
 .flz-calendar-calendar thead th { position: sticky; top: 0; z-index: 20; background: var(--color-main-background); white-space: nowrap; }
 .flz-calendar-calendar th:first-child { width: auto; min-width: 11.5rem; }
 .flz-calendar-calendar thead th:first-child, .flz-calendar-calendar tbody th[scope="row"] { position: sticky; inset-inline-start: 0; background: var(--color-main-background); box-shadow: 2px 0 0 var(--color-border); }
@@ -189,7 +189,7 @@
     .flz-calendar-table-wrap { display: none; }
     .flz-calendar-mobile-calendar { display: grid; width: 100%; gap: 8px; overflow: visible; }
     .flz-calendar-mobile-day { border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); }
-    .flz-calendar-mobile-day > summary { min-height: 44px; box-sizing: border-box; padding: 10px 12px; cursor: pointer; font-weight: 700; }
+    .flz-calendar-mobile-day > summary { min-height: 44px; box-sizing: border-box; padding: 10px 12px; font-weight: 700; }
     .flz-calendar-mobile-holiday { display: block; margin-top: 2px; font-size: var(--font-size-small); font-weight: 400; }
     .flz-calendar-mobile-day.flz-calendar-weekend > summary { background: var(--color-background-dark); }
     .flz-calendar-mobile-day.flz-calendar-holiday > summary { box-shadow: inset 4px 0 0 var(--color-warning); }
