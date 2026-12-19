@@ -2,7 +2,7 @@
     <form id="flz-calendar-meeting-form">
         <header class="flz-calendar-dialog__header">
             <h2 id="flz-calendar-meeting-dialog-title"><?php p($l->t('Meetinglücke finden')); ?></h2>
-            <button type="button" id="flz-calendar-meeting-close" class="flz-calendar-icon-button icon-close" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>"></button>
+            <button type="button" id="flz-calendar-meeting-close" class="flz-icon-btn flz-calendar-icon-button icon icon-close" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>"></button>
         </header>
         <p id="flz-calendar-meeting-week"></p>
         <label for="flz-calendar-meeting-search"><?php p($l->t('Teilnehmende suchen')); ?></label>

@@ -2,7 +2,7 @@
     <form id="flz-calendar-entry-form" method="dialog">
         <header class="flz-calendar-dialog__header">
             <h2 id="flz-calendar-entry-dialog-title"><?php p($l->t('Eintrag')); ?></h2>
-            <button type="button" id="flz-calendar-cancel-edit" class="flz-calendar-icon-button" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>">×</button>
+            <button type="button" id="flz-calendar-cancel-edit" class="flz-icon-btn flz-calendar-icon-button icon icon-close" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>"></button>
         </header>
         <input id="flz-calendar-entry-id" type="hidden">
         <div class="flz-calendar-dialog__fields">

@@ -96,7 +96,9 @@
 .flz-calendar-entry__header { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
 .flz-calendar-entry__header > span:first-child { min-width: 0; white-space: nowrap; }
 .flz-calendar-entry__actions { display: inline-flex; flex: 0 0 auto; gap: 1px; }
-.flz-calendar-icon-button { width: 24px; min-width: 24px !important; height: 24px; min-height: 24px !important; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; line-height: 1; }
+/* Basis (display/align/justify/padding/cursor, focus-visible) kommt aus flz_shared
+   browser 0.7.0 (.flz-icon-btn); hier nur app-spezifische Groesse/Form. */
+.flz-icon-btn.flz-calendar-icon-button { width: 24px; min-width: 24px !important; height: 24px; min-height: 24px !important; margin: 0 !important; border-radius: 50% !important; line-height: 1; }
 .flz-calendar-entry__title { display: block; overflow: visible; white-space: normal; overflow-wrap: anywhere; color: var(--color-text-maxcontrast); }
 .flz-calendar-entry__children { display: grid; gap: 2px; margin-top: 3px; padding: 3px 0 0 5px; border-top: 1px solid var(--color-border); }
 .flz-calendar-entry__children .flz-calendar-entry { background: var(--color-main-background); }
