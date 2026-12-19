@@ -2,12 +2,31 @@
 
 declare(strict_types=1);
 
+namespace OCP {
+    if (!interface_exists(IAppConfig::class)) {
+        interface IAppConfig {
+            public function getValueString(string $app, string $key, string $default = ''): string;
+            public function setValueString(string $app, string $key, string $value): void;
+            public function deleteKey(string $app, string $key): void;
+            public function getValueBool(string $app, string $key, bool $default = false): bool;
+            public function setValueBool(string $app, string $key, bool $value): void;
+        }
+    }
+}
+
+namespace OCA\FlzCalendar\AppInfo {
+    final class Application { public const APP_ID = 'flzcalendar'; }
+}
+
 namespace OCA\FlzCalendar\Vendor\Filzmann\Shared\Service {
     final class DemoAccountProvisioningService {
         public array $calls = [];
         public function provision(string $pack, array $fixtures): array {
             $this->calls[] = [$pack, $fixtures];
             return ['createdUsers' => 1, 'reusedUsers' => 1, 'createdGroups' => 2];
+        }
+        public function cleanup(string $ownerAppId): array {
+            return ['deletedUsers' => 0, 'deletedGroups' => 0, 'keptGroups' => []];
         }
     }
 }
@@ -24,6 +43,10 @@ namespace OCA\FlzCalendar\Repository {
         public function save(CalendarEntry $entry, string $actor): int {
             $this->saved[] = [$entry, $actor];
             return 100 + count($this->saved);
+        }
+        public function deleteCreatedBy(string $actorUid): int {
+            if ($actorUid !== 'demo-seed') throw new \RuntimeException('Nur der Demo-Seed-Actor darf bereinigt werden.');
+            return 3;
         }
     }
 }
@@ -45,10 +68,34 @@ namespace {
     use OCA\FlzCalendar\Service\CalendarDemoPackService;
     use OCA\FlzCalendar\Service\DemoFixtureCatalog;
     use OCA\FlzCalendar\Vendor\Filzmann\Shared\Service\DemoAccountProvisioningService;
+    use OCP\IAppConfig;
+
+    final class FakeAppConfig implements IAppConfig {
+        /** @var array<string, array<string, mixed>> */
+        public array $values = [];
+        public function getValueString(string $app, string $key, string $default = ''): string {
+            return (string)($this->values[$app][$key] ?? $default);
+        }
+        public function setValueString(string $app, string $key, string $value): void {
+            $this->values[$app][$key] = $value;
+        }
+        public function deleteKey(string $app, string $key): void {
+            unset($this->values[$app][$key]);
+        }
+        public function getValueBool(string $app, string $key, bool $default = false): bool {
+            return (bool)($this->values[$app][$key] ?? $default);
+        }
+        public function setValueBool(string $app, string $key, bool $value): void {
+            $this->values[$app][$key] = $value;
+        }
+    }
 
     $accounts = new DemoAccountProvisioningService();
     $entries = new CalendarEntryRepository();
-    $result = (new CalendarDemoPackService($accounts, $entries, new DemoFixtureCatalog()))->install();
+    $config = new FakeAppConfig();
+    $pack = new CalendarDemoPackService($accounts, $entries, new DemoFixtureCatalog(), $config);
+    if ($pack->isActive()) throw new RuntimeException('Ohne Installation darf der Demo-Content nicht aktiv gemeldet werden.');
+    $result = $pack->install();
 
     if ($accounts->calls !== [[
         'flzcalendar-demo',
@@ -75,6 +122,13 @@ namespace {
         || $shift->end()->getTimestamp() - $shift->start()->getTimestamp() !== 8 * 3600
         || $inside->title() !== 'Neutraler Teamtermin' || $blocked->title() !== 'Neutraler Sperrtermin') {
         throw new RuntimeException('Synthetische Demo-Kalendereinträge verletzen Typ-, Zuordnungs- oder Zeitvertrag.');
+    }
+    if (!$pack->isActive()) {
+        throw new RuntimeException('Nach install() muss der Demo-Content aktiv gemeldet werden.');
+    }
+    $cleaned = $pack->cleanup();
+    if (($cleaned['deletedEntries'] ?? -1) !== 3 || $pack->isActive()) {
+        throw new RuntimeException('cleanup() muss die Demo-Einträge entfernen und den Status deaktivieren.');
     }
 
     echo "CalendarDemoPackServiceExecutionTest: OK\n";

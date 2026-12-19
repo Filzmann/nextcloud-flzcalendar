@@ -207,6 +207,10 @@
     margin: 16px 0 10px;
 }
 
+.flz-calendar-demo-status {
+    font-weight: bold;
+}
+
 .flz-calendar-admin-notice {
     padding: 10px 12px;
     border: 2px solid var(--color-primary-element);

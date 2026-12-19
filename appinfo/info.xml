@@ -59,6 +59,7 @@ All data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud
     </background-jobs>
     <commands>
         <command>OCA\FlzCalendar\Command\SeedDemoCommand</command>
+        <command>OCA\FlzCalendar\Command\CleanupDemoCommand</command>
     </commands>
     <settings>
         <admin>OCA\FlzCalendar\Settings\Admin</admin>

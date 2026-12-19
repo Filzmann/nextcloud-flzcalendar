@@ -325,6 +325,17 @@ final class CalendarEntryRepository {
         return $qb->executeQuery()->fetchOne() !== false;
     }
 
+    /**
+     * Löscht ausschließlich die von genau diesem Actor erzeugten Einträge (z. B. Demo-Seed 'demo-seed').
+     * Fremdeinträge anderer Actors bleiben unberührt; gibt die Anzahl der entfernten Einträge zurück.
+     */
+    public function deleteCreatedBy(string $actorUid): int {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->delete('flz_calendar_entries')
+            ->where($qb->expr()->eq('created_by_uid', $qb->createNamedParameter($actorUid)))
+            ->executeStatement();
+    }
+
     public function existsCreatedByForEmployee(string $actorUid, string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end): bool {
         $qb = $this->db->getQueryBuilder();
         $qb->select('id')->from('flz_calendar_entries')

@@ -7,6 +7,7 @@ translation('flzcalendar');
 $calendarSyncStatus = $_['calendarSyncStatus'] ?? ['hasRun' => false, 'lastRunAt' => 0, 'lastRunLabel' => $l->t('Noch kein Hintergrundlauf erfasst'), 'attempted' => 0, 'succeeded' => 0, 'failed' => 0, 'state' => 'pending'];
 $googleOAuth = $_['googleOAuth'] ?? ['configured' => false, 'clientId' => '', 'secretConfigured' => false, 'redirectUri' => ''];
 $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName' => 'Filzmann Dienste'];
+$demoActive = $_['demoActive'] ?? false;
 ?>
 <section id="flzcalendar-admin" class="section flz-calendar-admin" aria-labelledby="flz-calendar-admin-heading">
     <h2 id="flz-calendar-admin-heading"><?php p($l->t('Filzmann Kalender')); ?></h2>
@@ -102,8 +103,11 @@ $calendarDefaults = $_['calendarDefaults'] ?? ['kopanoUrl' => '', 'calendarName'
         <h3 id="flz-calendar-demo-heading"><?php p($l->t('Demo-Pack')); ?></h3>
         <p><?php p($l->t('Das Demo-Pack legt ausschließlich synthetische lokale Konten, bei Bedarf lokale Gruppen sowie neutrale Dienste und Termine an. Es wird nicht automatisch installiert und importiert keine WordPress-Bestandsdaten.')); ?></p>
         <p><?php p($l->t('Bereits vorhandene fremde Konten und schreibgeschützte LDAP-Gruppen führen vor der ersten Änderung zum Abbruch.')); ?></p>
+        <p id="flz-calendar-demo-status" class="flz-calendar-demo-status" role="status" aria-live="polite"><?php p($demoActive ? $l->t('Demo-Pack ist aktiv.') : $l->t('Demo-Pack ist nicht aktiv.')); ?></p>
         <p id="flz-calendar-demo-notice" class="flz-calendar-admin-notice" role="status" aria-live="polite" hidden></p>
         <label class="flz-calendar-demo-confirm"><input id="flz-calendar-demo-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Installation synthetischer Demodaten.')); ?></label>
         <button id="flz-calendar-demo-install" type="button" class="primary" disabled><?php p($l->t('Kalender-Demo-Pack installieren')); ?></button>
+        <label class="flz-calendar-demo-confirm"><input id="flz-calendar-demo-cleanup-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Entfernung der synthetischen Demodaten.')); ?></label>
+        <button id="flz-calendar-demo-cleanup" type="button" disabled><?php p($l->t('Kalender-Demo-Pack entfernen')); ?></button>
     </section>
 </section>

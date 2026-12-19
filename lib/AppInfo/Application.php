@@ -7,6 +7,7 @@ namespace OCA\FlzCalendar\AppInfo;
 use OCA\FlzCalendar\CalendarSync\NextcloudDavShiftCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\PersonalCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\ShiftCalendarPublisher;
+use OCA\FlzCalendar\Listener\DemoContentStateChangedListener;
 use OCA\FlzCalendar\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
 use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
@@ -17,6 +18,7 @@ use OCA\FlzCalendar\Privacy\CalendarPrivacyProviderListener;
 use OCA\FlzCalendar\Privacy\CalendarProcessingMetadataProviderListener;
 use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
 use OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzCalendar\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
@@ -61,6 +63,8 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, CalendarPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, CalendarProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, CalendarPermissionProviderListener::class);
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerServiceAlias(CalendarPermissionSourceInterface::class, NextcloudCalendarPermissionSource::class);
         // Historische Adminfreigaben (ADR 0004) werden read-only ueber das Kategorie-A-Bundle gelesen;
         // die Tabelle bleibt app-lokal konfiguriert.
