@@ -98,7 +98,7 @@
             this.password.value = '';
             this.usernameLabel.textContent = settings.usernameLabel;
             this.passwordLabel.textContent = settings.passwordLabel;
-            this.dialog.showModal();
+            if (!this.dialog.open) this.dialog.showModal();
             this.serverUrl.focus();
         }
 

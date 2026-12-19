@@ -43,7 +43,7 @@
             this.renderPeople();
             this.renderWeek();
             this.loadRooms();
-            this.dialog.showModal();
+            if (!this.dialog.open) this.dialog.showModal();
             this.search.focus();
         }
 

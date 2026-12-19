@@ -144,7 +144,7 @@
                     });
                 dialog.addEventListener('cancel', event => { event.preventDefault(); finish(null); });
                 document.body.append(dialog);
-                dialog.showModal();
+                if (!dialog.open) dialog.showModal();
             });
         }
 
@@ -175,7 +175,7 @@
                     });
                 dialog.addEventListener('cancel', event => { event.preventDefault(); finish(null); });
                 document.body.append(dialog);
-                dialog.showModal();
+                if (!dialog.open) dialog.showModal();
             });
         }
 
