@@ -1,5 +1,6 @@
 <?php
 translation('flzcalendar');
+\OCP\Util::addScript('flzcalendar', 'shared/app-shell');
 \OCP\Util::addScript('flzcalendar', 'shared/api-client');
 \OCP\Util::addScript('flzcalendar', 'shared/model');
 \OCP\Util::addScript('flzcalendar', 'shared/repository');
@@ -28,7 +29,7 @@ translation('flzcalendar');
 \OCP\Util::addScript('flzcalendar', 'main');
 \OCP\Util::addStyle('flzcalendar', 'style');
 ?>
-<div id="flzcalendar-app" class="flz-calendar-app">
+<div id="flzcalendar-app" class="flz-calendar-app flz-app-shell">
     <div class="orgsuite-host" data-orgsuite data-suite="flz" data-current-app="flzcalendar"></div>
 <?php require __DIR__ . '/partials/frontend/header.php'; ?>
 <?php require __DIR__ . '/partials/frontend/notice.php'; ?>

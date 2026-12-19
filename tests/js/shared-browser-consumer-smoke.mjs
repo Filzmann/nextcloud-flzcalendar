@@ -38,6 +38,7 @@ const context = vm.createContext({
 });
 
 for (const relative of [
+    'js/shared/app-shell.js',
     'js/shared/api-client.js',
     'js/shared/model.js',
     'js/shared/overlay.js',
@@ -53,6 +54,9 @@ for (const relative of [
 }
 
 const shared = window.OCA?.FlzCalendar?.Shared;
+if (!shared?.appShell?.css?.includes('.flz-app-shell{') || !shared?.appShell?.css?.includes('.flz-tabs{')) {
+    throw new Error('Das gebündelte app-shell-Modul (Paket 0.5.0) stellt die App-Shell-/Tab-Basis-CSS nicht bereit.');
+}
 if (!shared?.api?.ApiClient || !shared?.models?.Model || !shared?.repositories?.Repository || !shared?.ui?.Notice || !shared?.ui?.Overlay || !shared?.ui?.AdminAccessOverlay) {
     throw new Error('Das app-lokale Kategorie-A-Bundle ist nicht vollständig unter OCA.FlzCalendar.Shared verfügbar.');
 }

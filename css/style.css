@@ -1,5 +1,5 @@
-.flz-calendar-app { display: flex; flex-direction: column; width: 100%; height: 100%; max-height: calc(100dvh - var(--header-height, 50px)); min-height: 0; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 24px; background: var(--color-main-background); color: var(--color-main-text); }
-.flz-calendar-app [hidden] { display: none !important; }
+/* Shell-Basis (Breite, Hoehe, Hintergrund, Scrolling, [hidden], Fokus) kommt aus .flz-app-shell (js/shared/app-shell.js). */
+.flz-calendar-app { display: flex; flex-direction: column; max-height: calc(100dvh - var(--header-height, 50px)); padding: 10px 14px 24px; }
 #flz-calendar-calendar-view { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; }
 .flz-calendar-header h1 { margin: 0; font-size: 1.35rem; }
 .flz-calendar-title-row { display: flex; align-items: center; gap: 8px; }
@@ -13,9 +13,10 @@
 .flz-calendar-period-toggle { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--border-radius); }
 .flz-calendar-period-toggle button { margin: 0; }
 .flz-calendar-period-toggle button[aria-pressed="true"] { background: var(--color-primary-element); color: var(--color-primary-element-text); font-weight: 700; }
-.flz-calendar-tabs { display: flex; gap: 4px; margin-top: 8px; border-bottom: 1px solid var(--color-border); }
-.flz-calendar-tabs button { margin: 0 0 -1px; border-radius: var(--border-radius) var(--border-radius) 0 0; }
-.flz-calendar-tabs button[aria-selected="true"] { border-bottom-color: var(--color-main-background); background: var(--color-main-background); font-weight: 700; }
+/* Tablist-Basis (flex, border-bottom, Tab-Reset, Fokus) kommt aus .flz-tabs; nur app-spezifische Abweichungen bleiben. */
+.flz-calendar-app .flz-calendar-tabs { gap: 4px; margin-top: 8px; }
+.flz-calendar-app .flz-calendar-tabs button { margin: 0 0 -1px; border-radius: var(--border-radius) var(--border-radius) 0 0; }
+.flz-calendar-app .flz-calendar-tabs button[aria-selected="true"] { border-bottom-color: var(--color-main-background); background: var(--color-main-background); font-weight: 700; }
 .flz-calendar-table-wrap { flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; height: auto; max-height: none; overflow: auto; scrollbar-gutter: stable both-edges; }
 .flz-calendar-calendar-tables, .flz-calendar-period-matrix { flex: 1 1 auto; min-height: 0; }
 .flz-calendar-calendar-tables { display: flex; overflow: hidden; }
@@ -114,11 +115,6 @@
 .flz-calendar-absence { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; padding: 1px 4px; margin: 0 3px 2px 0; border: 1px solid currentColor; border-radius: var(--border-radius); font-size: var(--font-size-small); font-weight: 700; line-height: 1.2; }
 .flz-calendar-absence--planned { color: var(--color-warning-text); background: var(--color-warning-light); }
 .flz-calendar-absence--approved { color: var(--color-success-text); background: var(--color-success-light); }
-.flz-calendar-app button:focus-visible,
-.flz-calendar-app input:focus-visible,
-.flz-calendar-app select:focus-visible,
-.flz-calendar-app summary:focus-visible,
-.flz-calendar-app a:focus-visible { outline: 3px solid var(--color-primary-element); outline-offset: 2px; }
 .flz-calendar-dialog { width: min(34rem, calc(100vw - 24px)); max-width: 34rem; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; padding: 14px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); color: var(--color-main-text); box-shadow: 0 8px 32px rgba(0, 0, 0, .28); }
 .flz-calendar-dialog:not([open]) { display: none !important; }
 .flz-calendar-dialog[open] { position: fixed; inset: 50% auto auto 50%; margin: 0; transform: translate(-50%, -50%); }
