@@ -65,6 +65,16 @@ Gesetzliche Feiertage werden über den öffentlichen read-only V1-Vertrag von
 `flz_organization` geliefert und verändern weder Einträge, Verfügbarkeit noch
 Rechte.
 
+FR-02-Versionshandshake (Teil 2): Der `OrganizationRuntime` prüft vor jeder
+Nutzung des flz_organization-V1-Vertrags (inkl. `CalendarContextProvider` /
+`CalendarContextSnapshot`) die App-Aktivierung, `class_exists(Contract::class)`
+und `Contract::supports('1.0')`; Snapshot-Versionen müssen `contractVersion()
+=== '1.0'` liefern. Fehlschlag ist fail-closed (`null` / `false` / leer — keine
+Rechte, keine Fallback-Daten). Contract-Test gegen die echten Provider-Klassen:
+`tests/Contract/OrganizationV1CalendarContextContractTest.php`; die eigene
+öffentliche V1-Grenze der App (z. B. `ProductFamilyCapability`) trägt den
+Handshake über `lib/PublicApi/V1/Contract.php` (`APP_ID`/`VERSION`/`supports`).
+
 Filter nach Personen, Rollen und Bereichen verwenden den konfigurierten
 Organisationsvertrag. Rollen und Bereiche werden jeweils als ODER-Auswahl und
 bei einer bereichsgebundenen vorrangigen Rolle miteinander als Schnittmenge
