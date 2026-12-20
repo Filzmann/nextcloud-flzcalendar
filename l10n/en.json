@@ -406,7 +406,18 @@
   "{count} Mitglied:::{count} Mitglieder": [
    "{count} member",
    "{count} members"
-  ]
+  ],
+  "Entfernt die synthetischen Kalender-Demodaten und Demokonten vollständig wieder.": "Removes all synthetic calendar demo data and demo accounts.",
+  "%s Demokonten entfernt; %s Demo-Kalendereinträge gelöscht.": "%s demo accounts removed; %s demo calendar entries deleted.",
+  "Die Bereinigung muss ausdrücklich bestätigt werden.": "The cleanup must be explicitly confirmed.",
+  "Das Kalender-Demo-Pack konnte nicht entfernt werden.": "The calendar demo pack could not be removed.",
+  "Demo-Pack ist aktiv.": "Demo pack is active.",
+  "Demo-Pack ist nicht aktiv.": "Demo pack is not active.",
+  "Ich bestätige die Entfernung der synthetischen Demodaten.": "I confirm the removal of the synthetic demo data.",
+  "Kalender-Demo-Pack entfernen": "Remove calendar demo pack",
+  "Das Demo-Pack wird entfernt …": "Demo pack is being removed …",
+  "{entries} Demo-Kalendereinträge und {users} Demokonten entfernt.": "{entries} demo calendar entries and {users} demo accounts removed.",
+  "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed."
  },
  "pluralForm": "nplurals=2; plural=(n != 1);"
 }

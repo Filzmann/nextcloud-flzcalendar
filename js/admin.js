@@ -139,30 +139,62 @@
         const button = document.getElementById('flz-calendar-demo-install');
         const notice = document.getElementById('flz-calendar-demo-notice');
         if (!confirmation || !button || !notice) return;
+        const cleanupConfirmation = document.getElementById('flz-calendar-demo-cleanup-confirm');
+        const cleanupButton = document.getElementById('flz-calendar-demo-cleanup');
+        const status = document.getElementById('flz-calendar-demo-status');
 
-        confirmation.addEventListener('change', () => { button.disabled = !confirmation.checked; });
-        button.addEventListener('click', async () => {
-            if (!confirmation.checked) return;
-            button.disabled = true;
-            notice.hidden = false;
-            notice.className = 'flz-calendar-admin-notice';
-            notice.textContent = l10n.t('Das Demo-Pack wird geprüft und installiert …');
-            try {
-                const response = await client.request('/api/admin/demo-pack/install', { method: 'POST', body: '{}' });
-                const result = response.result;
-                notice.classList.add('is-success');
-                notice.textContent = l10n.t('{users} Konten und {groups} Gruppen angelegt; Kalenderdaten für {people} Personen erzeugt.', {
-                    users: result.accounts.createdUsers,
-                    groups: result.accounts.createdGroups,
-                    people: result.createdCalendars,
-                });
-                confirmation.checked = false;
-            } catch (error) {
-                notice.classList.add('is-error');
-                notice.textContent = error.message || l10n.t('Das Demo-Pack konnte nicht installiert werden.');
-                button.disabled = false;
-            }
-        });
+        function setStatus(text) {
+            if (status) status.textContent = text;
+        }
+
+        function wireAction(confirmBox, actionButton, path, pendingText, successText, failureText, onSuccess) {
+            if (!confirmBox || !actionButton) return;
+            confirmBox.addEventListener('change', () => { actionButton.disabled = !confirmBox.checked; });
+            actionButton.addEventListener('click', async () => {
+                if (!confirmBox.checked || actionButton.disabled) return;
+                actionButton.disabled = true;
+                notice.hidden = false;
+                notice.className = 'flz-calendar-admin-notice';
+                notice.textContent = pendingText;
+                try {
+                    const response = await client.request(path, { method: 'POST', body: path.endsWith('/cleanup') ? '{"confirmed":true}' : '{}' });
+                    notice.classList.add('is-success');
+                    notice.textContent = successText(response);
+                    confirmBox.checked = false;
+                    if (onSuccess) onSuccess(response);
+                } catch (error) {
+                    notice.classList.add('is-error');
+                    notice.textContent = error.message || failureText;
+                    actionButton.disabled = false;
+                }
+            });
+        }
+
+        wireAction(
+            confirmation,
+            button,
+            '/api/admin/demo-pack/install',
+            l10n.t('Das Demo-Pack wird geprüft und installiert …'),
+            (response) => l10n.t('{users} Konten und {groups} Gruppen angelegt; Kalenderdaten für {people} Personen erzeugt.', {
+                users: response.result.accounts.createdUsers,
+                groups: response.result.accounts.createdGroups,
+                people: response.result.createdCalendars,
+            }),
+            l10n.t('Das Demo-Pack konnte nicht installiert werden.'),
+            () => setStatus(l10n.t('Demo-Pack ist aktiv.'))
+        );
+        wireAction(
+            cleanupConfirmation,
+            cleanupButton,
+            '/api/admin/demo-pack/cleanup',
+            l10n.t('Das Demo-Pack wird entfernt …'),
+            (response) => l10n.t('{entries} Demo-Kalendereinträge und {users} Demokonten entfernt.', {
+                entries: response.result.deletedEntries,
+                users: response.result.deletedUsers,
+            }),
+            l10n.t('Das Demo-Pack konnte nicht entfernt werden.'),
+            () => setStatus(l10n.t('Demo-Pack ist nicht aktiv.'))
+        );
     }
 
     initCalendarDefaults();

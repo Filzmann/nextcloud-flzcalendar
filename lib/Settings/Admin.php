@@ -6,6 +6,7 @@ namespace OCA\FlzCalendar\Settings;
 
 use OCA\FlzCalendar\AppInfo\Application;
 use OCA\FlzCalendar\CalendarSync\GoogleOAuthService;
+use OCA\FlzCalendar\Service\CalendarDemoPackService;
 use OCA\FlzCalendar\Service\ShiftCalendarReconciliationStatusService;
 use OCA\FlzCalendar\Service\CalendarTargetConfig;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -20,6 +21,7 @@ final class Admin implements ISettings {
         private IDateTimeFormatter $dateTimeFormatter,
         private GoogleOAuthService $googleOAuth,
         private CalendarTargetConfig $calendarTargets,
+        private CalendarDemoPackService $demoPack,
         private IL10N $l10n,
     ) {}
 
@@ -30,6 +32,7 @@ final class Admin implements ISettings {
             'calendarSyncStatus' => $status,
             'googleOAuth' => $this->googleOAuth->adminStatus(),
             'calendarDefaults' => $this->calendarTargets->adminStatus(),
+            'demoActive' => $this->demoPack->isActive(),
         ]);
     }
     public function getSection(): string { return Application::APP_ID; }

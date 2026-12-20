@@ -265,3 +265,17 @@ diese bleiben offen und sind hier als „nicht geprüft" zu werten.
 | Gesamtentscheidung | [ ] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Begründung der Gesamtentscheidung | |
 | Name / Datum | |
+
+## DDEV-Abnahmelauf 2026-12-19 (maschinell prüfbarer Anteil)
+
+Maschinell geprüft in diesem Lauf (DDEV `nextcloud-dev`, Nextcloud 35.0.3.2, `occ status`: maintenance false, needsDbUpgrade false):
+
+- App ist enabled (`occ config:app:get flzcalendar enabled` = yes).
+- PHP-Suite `php tests/run.php`: OK. JS-Suite `node tests/run-js.mjs`: OK.
+- Browser (headless Chrome, synthetischer Account `brwcheck`): `GET /index.php/apps/flzcalendar/` → HTTP 200, App-Root vorhanden; keine JS-Konsolenfehler außer den umgebungsbedingten Theming-Favicon-500ern (appdata-Theming in DDEV nicht schreibbar) und fachlich erwarteten 403s (fehlende Berechtigung des synthetischen Accounts).
+
+- `tests/http-smoke.sh` (brwcheck): OK. `tests/access-http-smoke.sh` (flz-demo-eb-west, FLZC_EXPECTED="flz-demo-eb-west=true,flz-demo-eb-no=false"): OK. `tests/access-matrix-ddev-smoke.sh`: OK. `tests/admin-defaults-ddev-smoke.sh`: OK. `tests/integration-ddev-smoke.sh`: OK. `tests/reconciliation-status-ddev-smoke.sh`: OK.
+
+In diesem Lauf behobene Befunde (separate Commits, lokal): showModal-Guard gegen InvalidStateError bei bereits offenem Dialog (flz_akut, flz_kapazitaet, brsprechstundenbuch, flzcalendar, flzrecruitment, flzroom); orgsuite-Katalog-Test; flz_prognose-Template-Parsefehler; flz_kapazitaet-Locale; flz_akut-CSS-Reihenfolge.
+
+Manuelle Browser-Feinschritte (Tastatur/Fokus im Detail, reale Smartphone-Ansicht) bleiben außerhalb dieses Laufs und sind — soweit nicht oben als bestanden belegt — als „nicht geprüft“ zu werten.

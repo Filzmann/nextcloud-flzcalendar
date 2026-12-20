@@ -41,6 +41,21 @@ final class DemoAdminController extends Controller {
         }
     }
 
+    /**
+     * Räumt das Demo-Pack ausschließlich nach ausdrücklicher Bestätigung durch einen Nextcloud-Admin auf.
+     * Vertrag: Nur das JSON-Boolean true bestätigt; serverseitiger Admin-Check und CSRF-Schutz bleiben aktiv.
+     */
+    public function cleanup(mixed $confirmed = false): JSONResponse {
+        if (!$this->isAdmin()) return $this->errors->create('forbidden', 'Keine Berechtigung.', Http::STATUS_FORBIDDEN);
+        if ($confirmed !== true) return $this->errors->create('demo_cleanup_unconfirmed', 'Die Bereinigung muss ausdrücklich bestätigt werden.', Http::STATUS_BAD_REQUEST);
+        try {
+            return new JSONResponse(['result' => $this->demoPack->cleanup()]);
+        } catch (\Throwable $error) {
+            $this->logger->error('Kalender-Demo-Pack konnte nicht bereinigt werden.', ['exception' => $error]);
+            return $this->errors->create('demo_pack_cleanup_failed', 'Das Kalender-Demo-Pack konnte nicht entfernt werden.', Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+    }
+
     private function isAdmin(): bool {
         $user = $this->session->getUser();
         return $user !== null && $this->groups->isAdmin($user->getUID());

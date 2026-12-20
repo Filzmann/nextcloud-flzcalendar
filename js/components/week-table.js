@@ -35,9 +35,9 @@
             const block = document.createElement('section');
             block.className = 'flz-calendar-period-matrix';
             const wrap = document.createElement('div');
-            wrap.className = 'flz-calendar-table-wrap';
+            wrap.className = 'flz-calendar-table-wrap flz-table-wrap';
             const table = document.createElement('table');
-            table.className = 'flz-calendar-calendar';
+            table.className = 'flz-calendar-calendar flz-table';
             const caption = this.node('caption', l10n.t('Geplante Dienste und Termine je Mitarbeiter*in'));
             const head = document.createElement('thead');
             const body = document.createElement('tbody');
@@ -63,7 +63,7 @@
             }
             for (const day of days) {
                 const section = document.createElement('details');
-                section.className = this.classes('flz-calendar-mobile-day', this.dayClasses(day, activeMonth));
+                section.className = this.classes('flz-calendar-mobile-day', 'flz-details', this.dayClasses(day, activeMonth));
                 section.open = state.period === 'week'
                     || (activeMonth !== null && day.getDate() === 1 && !this.outsideMonth(day, activeMonth));
                 const summary = this.node('summary', this.dayLabel(day, { weekday: 'long', day: '2-digit', month: 'long' }));

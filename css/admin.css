@@ -6,11 +6,9 @@
     margin-top: 18px;
 }
 
-.flz-calendar-admin-panel {
+.flz-box.flz-calendar-admin-panel {
     padding: 18px;
-    border: 1px solid var(--color-border);
     border-radius: var(--border-radius-large);
-    background: var(--color-main-background);
 }
 
 .flz-calendar-sync-state {
@@ -207,6 +205,10 @@
 .flz-calendar-demo-confirm {
     display: block;
     margin: 16px 0 10px;
+}
+
+.flz-calendar-demo-status {
+    font-weight: bold;
 }
 
 .flz-calendar-admin-notice {

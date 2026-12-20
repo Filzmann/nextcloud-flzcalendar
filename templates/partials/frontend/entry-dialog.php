@@ -2,7 +2,7 @@
     <form id="flz-calendar-entry-form" method="dialog">
         <header class="flz-calendar-dialog__header">
             <h2 id="flz-calendar-entry-dialog-title"><?php p($l->t('Eintrag')); ?></h2>
-            <button type="button" id="flz-calendar-cancel-edit" class="flz-calendar-icon-button" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>">×</button>
+            <button type="button" id="flz-calendar-cancel-edit" class="flz-icon-btn flz-calendar-icon-button icon icon-close" aria-label="<?php p($l->t('Dialog schließen')); ?>" title="<?php p($l->t('Schließen')); ?>"></button>
         </header>
         <input id="flz-calendar-entry-id" type="hidden">
         <div class="flz-calendar-dialog__fields">
@@ -45,7 +45,7 @@
         </fieldset>
         <small id="flz-calendar-title-help"><?php p($l->t('Titel ist bei Diensten optional.')); ?></small>
         <p id="flz-calendar-time-help" class="flz-calendar-dialog__hint" aria-live="polite"></p>
-        <footer class="flz-calendar-dialog__actions">
+        <footer class="flz-calendar-dialog__actions flz-buttonset">
             <button type="button" id="flz-calendar-dialog-cancel"><?php p($l->t('Abbrechen')); ?></button>
             <button type="submit" class="primary"><?php p($l->t('Speichern')); ?></button>
         </footer>

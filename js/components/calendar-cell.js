@@ -49,8 +49,8 @@
             const addShift = l10n.t('Dienst anlegen');
             const addAppointment = l10n.t('Termin anlegen');
             const buttons = canManage ? `
-                ${canCreateShift ? `<button type="button" class="flz-calendar-quick-add flz-calendar-icon-button icon-add" data-action="add-entry" data-entry-type="shift" data-tooltip="${esc(addShift)}" aria-label="${esc(addShift)}" title="${esc(addShift)}"></button>` : ''}
-                <button type="button" class="flz-calendar-quick-add flz-calendar-icon-button icon-calendar-dark" data-action="add-entry" data-entry-type="appointment" data-tooltip="${esc(addAppointment)}" aria-label="${esc(addAppointment)}" title="${esc(addAppointment)}"></button>` : '';
+                ${canCreateShift ? `<button type="button" class="flz-calendar-quick-add flz-icon-btn flz-calendar-icon-button icon icon-add" data-action="add-entry" data-entry-type="shift" data-tooltip="${esc(addShift)}" aria-label="${esc(addShift)}" title="${esc(addShift)}"></button>` : ''}
+                <button type="button" class="flz-calendar-quick-add flz-icon-btn flz-calendar-icon-button icon icon-calendar-dark" data-action="add-entry" data-entry-type="appointment" data-tooltip="${esc(addAppointment)}" aria-label="${esc(addAppointment)}" title="${esc(addAppointment)}"></button>` : '';
 
             return `<div class="flz-calendar-cell-actions" aria-label="${esc(l10n.t('Eintrag anlegen'))}">${buttons}</div>`;
         }
@@ -114,8 +114,8 @@
             const deleteLabel = l10n.t('{type} löschen', { type: label });
             const controls = canManage
                 ? `<span class="flz-calendar-entry__actions">
-                    <button type="button" class="flz-calendar-icon-button icon-rename" data-action="edit-entry" data-entry-id="${esc(entry.id)}" aria-label="${esc(editLabel)}" title="${esc(l10n.t('Bearbeiten'))}"></button>
-                    <button type="button" class="flz-calendar-icon-button icon-delete" data-action="delete-entry" data-entry-id="${esc(entry.id)}" aria-label="${esc(deleteLabel)}" title="${esc(l10n.t('Löschen'))}"></button>
+                    <button type="button" class="flz-icon-btn flz-calendar-icon-button icon icon-rename" data-action="edit-entry" data-entry-id="${esc(entry.id)}" aria-label="${esc(editLabel)}" title="${esc(l10n.t('Bearbeiten'))}"></button>
+                    <button type="button" class="flz-icon-btn flz-calendar-icon-button icon icon-delete" data-action="delete-entry" data-entry-id="${esc(entry.id)}" aria-label="${esc(deleteLabel)}" title="${esc(l10n.t('Löschen'))}"></button>
                 </span>`
                 : '';
 

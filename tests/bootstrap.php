@@ -6,6 +6,7 @@ $flzCalendarRoot = dirname(__DIR__);
 
 require_once $flzCalendarRoot . '/vendor/flz-shared/php/vendor/autoload.php';
 require_once __DIR__ . '/../../test-harness/bootstrap.php';
+require_once __DIR__ . '/Support/template_source.php';
 
 spl_autoload_register(static function (string $class) use ($flzCalendarRoot): void {
     foreach ([

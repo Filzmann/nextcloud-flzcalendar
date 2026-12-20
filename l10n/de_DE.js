@@ -386,6 +386,13 @@ OC.L10N.register(
     "Zuordnung speichern" : "Zuordnung speichern",
     "Keine Gruppen vorhanden." : "Keine Gruppen vorhanden.",
     "Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen." : "Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.",
-    "{count} Mitglied:::{count} Mitglieder" : "{count} Mitglied:::{count} Mitglieder"
+    "{count} Mitglied:::{count} Mitglieder" : "{count} Mitglied:::{count} Mitglieder",
+    "Demo-Pack ist aktiv." : "Demo-Pack ist aktiv.",
+    "Demo-Pack ist nicht aktiv." : "Demo-Pack ist nicht aktiv.",
+    "Ich bestätige die Entfernung der synthetischen Demodaten." : "Ich bestätige die Entfernung der synthetischen Demodaten.",
+    "Kalender-Demo-Pack entfernen" : "Kalender-Demo-Pack entfernen",
+    "Das Demo-Pack wird entfernt …" : "Das Demo-Pack wird entfernt …",
+    "{entries} Demo-Kalendereinträge und {users} Demokonten entfernt." : "{entries} Demo-Kalendereinträge und {users} Demokonten entfernt.",
+    "Das Demo-Pack konnte nicht entfernt werden." : "Das Demo-Pack konnte nicht entfernt werden."
 },
 "nplurals=2; plural=(n != 1);");

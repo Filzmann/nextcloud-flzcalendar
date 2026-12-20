@@ -55,7 +55,7 @@
             }
             this.updateType();
             this.validate();
-            this.dialog.showModal();
+            if (!this.dialog.open) this.dialog.showModal();
             this.fields.start.focus();
         }
 
