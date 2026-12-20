@@ -1,73 +1,88 @@
 # Filzmann Kalender
 
-Dienst- und Terminplanung für Mitarbeiter*innen im Büro.
-
-**Positionierung (ab 2026-12-08):** DSGVO-konforme, selbstgehostete On-Prem-Alternative
-zu Microsoft 365 Shifts/Places — alle Daten bleiben in der eigenen Nextcloud-Instanz,
-kein AVV mit US-Cloud abgeschlossen, bewusst ohne KI-Funktionen.
+Der Filzmann Kalender planen Dienste, Termine und Sperrtermine im Wochen- oder
+Monatsüberblick — mit Personensuche, Gruppenfiltern, Meetinglückensuche,
+Urlaubsmarkierungen und persönlichem Export.
 
 ## Für Anwenderinnen und Anwender
 
-Sie öffnen die App über das App-Menü oben in Nextcloud. Der Kalender zeigt
-Dienste, Termine und Sperrtermine in einer Wochen- oder Monatsansicht.
+### Wochenplan (Hauptansicht)
+
+Der Wochenplan zeigt die Dienste und Termine der ausgewählten Personen und Gruppen.
+Über die Navigation wechseln Sie Woche oder Monat; die Ansicht lässt sich zwischen
+„Tage als Zeilen“ und „Personen als Zeilen“ umschalten. Gesetzliche Feiertage der
+organisationsweiten Kalenderregion sind namentlich gekennzeichnet; Urlaub wird als
+read-only Markierung angezeigt.
 
 ![Wochenplan mit synthetischen Demo-Daten](screenshots/hauptansicht.png)
 
-In der Wochenansicht stehen die Mitarbeiter*innen in den Zeilen und die
-Kalendertage in den Spalten. Über `Woche` und `Monat` wechseln Sie die
-Ansicht, über `Tage als Zeilen` drehen Sie die Matrix um.
+### Monatsplan
+
+Der Monatsplan zeigt den ganzen Monat in einer durchgehenden Planungsmatrix — mit
+denselben Umschaltmöglichkeiten wie die Woche. Randtage des Vormonats/ Folgemonats
+sind abgedunkelt, Wochenenden kompakt dargestellt.
 
 ![Monatsplan mit synthetischen Demo-Daten](screenshots/monatsplan.png)
 
-Im Monatsplan sehen Sie den gewählten Monat in einer durchgehenden
-Planungsmatrix. Über den Monatswähler springen Sie direkt zu einem anderen
-Monat.
+### Filter und Personenvergleich
 
-Über `Filter und Personenvergleich` blenden Sie die Ansicht auf bestimmte
-Rollen, Bereiche oder einzelne Personen ein.
+Über „Filter und Personenvergleich“ schalten Sie Gruppenfilter und den
+Leitungs-/Stabsblock; bereichsgebundene Rollen werden nur bei passender Bereichsauswahl
+gefiltert, globale Rollen bleiben sichtbar. Der geöffnete Filter liegt als eigenes
+Panel über der Übersicht und schließt per Escape.
 
-![Filter und Personenvergleich mit synthetischen Demo-Daten](screenshots/bedienung.png)
+![Filter mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
-Mit `Meetinglücke finden` suchen Sie eine gemeinsame freie Zeit von
-mindestens zwei Personen. Über das Suchfeld filtern Sie die Liste, zum
-Beispiel nach `fin` für das Finanzteam.
+### Meetinglückensuche
 
-![Meetinglückensuche mit Teilnehmersuche mit synthetischen Demo-Daten](screenshots/meetingluecke-suche.png)
+Die Meetinglückensuche findet gemeinsame freie Zeitfenster der gewünschten Personen —
+inklusive Suchformular und Ergebnisliste.
 
-Die Teilnehmenden haken Sie in der gefilterten Liste an, Dauer und Titel
-legen Sie im Dialog fest. Nach der Suche zeigt der Dialog gemeinsame freie
-Zeitfenster oder – wie hier – dass keine Lücke gefunden wurde.
+![Meetinglückensuche mit synthetischen Demo-Daten](screenshots/meetingluecke-suche.png)
 
-**Raum direkt mitbuchen:** Ist Filzmann Rooms (flzrooms) installiert und stellt
-die Capability `ROOM_BOOKING_WRITE` bereit, kann beim Blockieren eines
-Meetings direkt ein Raum im gleichen Zeitfenster gebucht werden. Der Dialog
-zeigt dann die Auswahl `Raum (optional)` mit dem buchbaren Raumkatalog
-(`GET /api/meeting-rooms`, Capability `ROOM_AVAILABILITY_READ`); die gewählte
-`roomId` wird mit `POST /api/meetings` gesendet. Der Raum wird vor dem Meeting
-gebucht; bei belegtem Raum oder belegtem Zeitfenster wird nichts angelegt
-(409). Ohne flzrooms bleibt die Raumauswahl ausgeblendet (fail-closed).
+![Meetinglücke mit synthetischen Demo-Daten](screenshots/meetingluecke.png)
 
-![Meetinglückensuche mit zwei ausgewählten Personen und Ergebnis mit synthetischen Demo-Daten](screenshots/meetingluecke.png)
+### Einstellungen
 
-Im Tab `Einstellungen` schalten Sie die Synchronisation Ihrer Dienste in
-einen privaten Nextcloud-Kalender, verbinden externe Kalender (Kopano,
-Google, Apple oder manuelles CalDAV) und speichern Ihre Standard-Dienstzeiten
-pro Wochentag.
+Zeitraum, Ausrichtung und Filter lassen sich als persönlicher Standard speichern;
+Standarddienstzeiten und externe dienst-only Kalender werden hier konfiguriert.
 
-**Portabilität:** Ihre Dienste lassen sich über die externen
-Kalenderverbindungen als CalDAV/ICS exportieren (export-only,
-SSRF-geschützt, kein Rückimport). Planungsdaten bleiben so auch beim Wechsel
-des Systems maschinenlesbar erhalten (Art. 20 DSGVO, EU Data Act ab 2027).
-
-![Einstellungs-Tab mit synthetischen Demo-Daten](screenshots/einstellungen.png)
+![Einstellungen mit synthetischen Demo-Daten](screenshots/einstellungen.png)
 
 ## Für Administratorinnen und Administratoren
 
-Die App wird in der App-Verwaltung von Nextcloud aktiviert. Im eigenen
-Admin-Bereich der App (Einstellungen > Administration > Filzmann Kalender)
-richten Sie den Dienstkalender-Abgleich, Kopano-/CalDAV-Vorgaben, den
-Google-OAuth-Client und das synthetische Demo-Pack ein.
+### Einrichtung
+
+Aktivieren Sie die App; Laufzeitbasis ist ein aktiviertes `flz_organization` mit
+öffentlichem V1-Vertrag (Kalenderkontext, Feiertage, Zeitzone). Ohne Provider arbeitet
+der Kalender fail-closed im Standalone-Zustand.
 
 ![Admin-Bereich mit synthetischen Demo-Daten](screenshots/admin.png)
+
+### Demo-Content
+
+`occ flzcalendar:demo:seed` / `occ flzcalendar:demo:cleanup`; zentral (de-)aktivierbar
+über `flz_organization`.
+
+### Querverträge zu anderen Apps
+
+- **flzurlaub** ist die empfohlene Ergänzung: genehmigte Urlaube erscheinen als
+  blockierende Markierung im Kalender, geplante als Hinweis. Deshalb ist es ratsam,
+  beim Kalender auch den Urlaubsplaner zu betreiben.
+- **flz_organization** liefert Feiertage, Kalenderkontext und Absenzen (V1);
+  **flzplaner** und **flz_kapazitaet** liefern Dienst- und Kapazitätsdaten über
+  öffentliche Events; **flzroom** bucht Räume kollisionsfrei über
+  `RoomBookingRequestEvent`.
+- **flz_data_protection** bündelt Auskunft/Retention, **flz_permission_matrix** die
+  Berechtigungen.
+
+## Anhang für Entwicklerinnen und Entwickler: offene Verträge (V1)
+
+- `ProductFamilyCapability` (Version 1.0), Produktfamilie `flz`; Consumer von
+  `IntegrationCapabilityQueryEvent` (flz_organization).
+- Öffentliche V1-Events: Urlaubs-/Absenz-Markierungen über die
+  flz_organization-Absence-Events; fail-closed ohne Provider.
+- Demo-Content-Vertrag DC-01: `flzcalendar:demo:seed` / `flzcalendar:demo:cleanup`.
+- Handshake und Fehlersemantik siehe `docs/contracts/public-v1-registry.md` (Parent).
 
 Alle Screenshots in diesem Handbuch zeigen ausschließlich synthetische Demo-Daten.
