@@ -12,6 +12,7 @@ use OCA\FlzCalendar\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
 use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
 use OCA\FlzCalendar\Permission\CalendarPermissionProviderListener;
+use OCA\FlzCalendar\Service\DpaCapacityCheckService;
 use OCA\FlzCalendar\Service\DpaDMarkService;
 use OCA\FlzCalendar\Service\DpaOfferLogger;
 use OCA\FlzCalendar\Permission\CalendarPermissionSourceInterface;
@@ -75,7 +76,8 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         // DPA-Angebots-Logging (Merkmal „D“): fail-closed Consumer des flz_dpa-V1-Vertrags dpa-d-marked.
         $context->registerService(DpaDMarkService::class, static fn($c): DpaDMarkService => new DpaDMarkService($c->get(\OCP\App\IAppManager::class), $c->get(\OCP\IServerContainer::class)));
-        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkService::class), $c->get(\OCA\FlzCalendar\Repository\CalendarEntryRepository::class)));
+        $context->registerService(DpaCapacityCheckService::class, static fn($c): DpaCapacityCheckService => new DpaCapacityCheckService($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class)));
+        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkService::class), $c->get(\OCA\FlzCalendar\Repository\CalendarEntryRepository::class), $c->get(DpaCapacityCheckService::class)));
     }
     public function boot(IBootContext $context): void {}
 }

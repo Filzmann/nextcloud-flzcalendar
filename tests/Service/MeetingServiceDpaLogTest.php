@@ -8,6 +8,11 @@ namespace OCP\App {
 
 namespace OCP {
     if (!interface_exists(IServerContainer::class)) { interface IServerContainer { public function get(string $class); } }
+    if (!interface_exists(IConfig::class)) { interface IConfig { public function getSystemValueString(string $key, string $default = ''); } }
+}
+
+namespace OCP\EventDispatcher {
+    if (!interface_exists(IEventDispatcher::class)) { interface IEventDispatcher { public function dispatchTyped(object $event): void; } }
 }
 
 namespace OCA\FlzCalendar\Repository {
@@ -46,11 +51,14 @@ namespace {
     use OCA\FlzCalendar\Repository\CalendarEntryRepository;
     use OCA\FlzCalendar\Service\AbsenceService;
     use OCA\FlzCalendar\Service\DefaultShiftMaterializer;
+    use OCA\FlzCalendar\Service\DpaCapacityCheckService;
     use OCA\FlzCalendar\Service\DpaDMarkService;
     use OCA\FlzCalendar\Service\DpaOfferLogger;
     use OCA\FlzCalendar\Service\MeetingAvailabilityService;
     use OCA\FlzCalendar\Service\MeetingService;
     use OCA\FlzDpa\PublicApi\V1\DpaDMarkProvider;
+    use OCA\FlzKapazitaet\PublicApi\V1\CapacityInterval;
+    use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
     use OCP\App\IAppManager;
     use OCP\IServerContainer;
 
@@ -70,17 +78,30 @@ namespace {
             public function isEnabledForUser($appId, $user = null) { return $this->enabled && $appId === 'flz_dpa'; }
         };
     };
-    $container = static function (array $uids): IServerContainer {
-        return new class($uids) implements IServerContainer {
-            public function __construct(private array $uids) {}
+    $container = static function (array $uids, array $capacities = []): IServerContainer {
+        return new class($uids, $capacities) implements IServerContainer {
+            public function __construct(private array $uids, private array $capacities) {}
             public function get(string $class) {
                 if ($class !== DpaDMarkProvider::class) throw new RuntimeException('Unbekannte Klasse: ' . $class);
-                return new DpaDMarkProvider(['contract' => 'dpa-d-marked', 'version' => '1.0', 'uids' => $this->uids]);
+                return new DpaDMarkProvider(['contract' => 'dpa-d-marked', 'version' => '1.0', 'uids' => $this->uids, 'capacities' => $this->capacities]);
             }
         };
     };
-    $logger = static fn (bool $enabled, array $uids, CalendarEntryRepository $repo): DpaOfferLogger =>
-        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids)), $repo);
+    $config = new class implements \OCP\IConfig {
+        public function getSystemValueString(string $key, string $default = ''): string { return $key === 'timezone' ? 'UTC' : $default; }
+    };
+    $dispatcher = static function (array $intervals): \OCP\EventDispatcher\IEventDispatcher {
+        return new class($intervals) implements \OCP\EventDispatcher\IEventDispatcher {
+            public function __construct(private array $intervals) {}
+            public function dispatchTyped(object $event): void {
+                if ($event instanceof CapacityQueryEvent) {
+                    foreach ($this->intervals as $interval) $event->add($interval);
+                }
+            }
+        };
+    };
+    $logger = static fn (bool $enabled, array $uids, CalendarEntryRepository $repo, array $intervals = [], array $capacities = []): DpaOfferLogger =>
+        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids, $capacities)), $repo, new DpaCapacityCheckService($dispatcher($intervals), $config));
 
     $shift = static fn(int $id, string $uid): CalendarEntry => CalendarEntry::get(['id' => $id, 'employeeUid' => $uid, 'start' => '2026-07-13T08:00:00+02:00', 'end' => '2026-07-13T16:00:00+02:00', 'type' => CalendarEntry::TYPE_SHIFT, 'title' => '']);
     $build = static function (CalendarEntryRepository $repo, ?DpaOfferLogger $logger): MeetingService {
@@ -89,10 +110,11 @@ namespace {
     $start = new DateTimeImmutable('2026-07-13T10:00:00+02:00');
     $end = new DateTimeImmutable('2026-07-13T11:00:00+02:00');
 
-    // Allow: Blockierung mit D-markierter AS wird pro Teilnehmer geloggt.
+    // Allow: Blockierung mit D-markierter AS wird pro Teilnehmer geloggt, inkl. Kapazitäts-Korrelation.
+    // 2026-07-13T10:00+02:00 = 08:00 UTC; Kapazität deckt den Kalendertag 2026-07-13 => within.
     $repo = new CalendarEntryRepository();
     $repo->range = [$shift(1, 'as-d'), $shift(2, 'as-other')];
-    $service = $build($repo, $logger(true, ['as-d'], $repo));
+    $service = $build($repo, $logger(true, ['as-d'], $repo, [new CapacityInterval('as-d', '2026-07-13')], ['as-d' => 4000]));
     $service->block($start, $end, ['as-d', 'as-other'], 'Teamsitzung', 'planer-eb');
     $assertSame(2, count($repo->saved), 'Beide Termine müssen gespeichert werden.');
     $meetingUid = $repo->saved[0]->meetingUid();
@@ -103,6 +125,18 @@ namespace {
     $assertSame('calendar', $log[0]['channel'], 'Der Kanal calendar muss im Log stehen.');
     $assertSame('planer-eb', $log[0]['actor_uid'], 'Die handelnde Person muss im Log stehen.');
     $assertSame($start->format(DATE_ATOM), $log[0]['blocked_start'], 'Der Blockierungsbeginn muss im Log stehen.');
+    $assertSame('within', $log[0]['capacity_check'], 'Die Schicht innerhalb der deklarierten Kapazität muss als within geloggt werden.');
+    $assertSame(4000, $log[0]['capacity_hundredths'], 'Die deklarierte Absicherung muss als capacity_hundredths geloggt werden.');
+
+    // Außerhalb der Kapazitäten: keine Meldung überlappt => outside, Absicherung null.
+    $repoOut = new CalendarEntryRepository();
+    $repoOut->range = [$shift(1, 'as-d')];
+    $serviceOut = $build($repoOut, $logger(true, ['as-d'], $repoOut, []));
+    $serviceOut->block($start, $end, ['as-d'], 'Teamsitzung', 'planer-eb');
+    $logOut = $repoOut->listDpaLogForMeeting($repoOut->saved[0]->meetingUid());
+    $assertSame(1, count($logOut), 'Die D-markierte AS muss geloggt werden.');
+    $assertSame('outside', $logOut[0]['capacity_check'], 'Ohne überlappende Kapazitätsmeldung muss outside geloggt werden.');
+    $assertSame(null, $logOut[0]['capacity_hundredths'], 'Ohne deklarierte Absicherung muss capacity_hundredths null sein.');
 
     // Fail-closed: flz_dpa deaktiviert => kein Logging, Blockierung funktioniert normal.
     $repoOff = new CalendarEntryRepository();

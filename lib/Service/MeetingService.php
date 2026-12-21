@@ -56,7 +56,7 @@ final class MeetingService {
         // DPA: Terminblockierung an D-markierte AS mitloggen (fail-closed im Logger).
         if ($this->dpaLogger !== null) {
             foreach ($employeeUids as $employeeUid) {
-                $this->dpaLogger->logBlock($meetingUid, (string)$employeeUid, $start, $actorUid);
+                $this->dpaLogger->logBlock($meetingUid, (string)$employeeUid, $start, $end, $actorUid);
             }
         }
 

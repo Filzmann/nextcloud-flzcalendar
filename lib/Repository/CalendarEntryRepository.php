@@ -22,7 +22,7 @@ final class CalendarEntryRepository {
     /**
      * DPA-Angebots-Log (Merkmal „D“): Eintrag in flz_calendar_dpa_log.
      *
-     * @param array{meeting_uid: string, employee_uid: string, kind: string, channel: ?string, outcome: ?string, blocked_start: string, actor_uid: string, occurred_at: string, created_at: string} $row
+     * @param array{meeting_uid: string, employee_uid: string, kind: string, channel: ?string, outcome: ?string, blocked_start: string, actor_uid: string, occurred_at: string, created_at: string, capacity_check?: ?string, capacity_hundredths?: ?int} $row
      */
     public function addDpaLog(array $row): void {
         $qb = $this->db->getQueryBuilder();
@@ -37,6 +37,8 @@ final class CalendarEntryRepository {
                 'actor_uid' => $qb->createNamedParameter((string)$row['actor_uid']),
                 'occurred_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['occurred_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
                 'created_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['created_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
+                'capacity_check' => $qb->createNamedParameter(isset($row['capacity_check']) ? (string)$row['capacity_check'] : null),
+                'capacity_hundredths' => $qb->createNamedParameter(isset($row['capacity_hundredths']) ? (int)$row['capacity_hundredths'] : null, IQueryBuilder::PARAM_INT),
             ]);
         $qb->executeStatement();
     }
@@ -44,7 +46,7 @@ final class CalendarEntryRepository {
     /** @return list<array<string, mixed>> */
     public function listDpaLogForMeeting(string $meetingUid): array {
         $qb = $this->db->getQueryBuilder();
-        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at')
+        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
             ->from('flz_calendar_dpa_log')
             ->where($qb->expr()->eq('meeting_uid', $qb->createNamedParameter($meetingUid)))
             ->orderBy('occurred_at', 'ASC')
@@ -55,7 +57,7 @@ final class CalendarEntryRepository {
     /** @return list<array<string, mixed>> */
     public function findDpaLogForEmployee(string $employeeUid, int $limit): array {
         $qb = $this->db->getQueryBuilder();
-        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at')
+        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
             ->from('flz_calendar_dpa_log')
             ->where($qb->expr()->orX(
                 $qb->expr()->eq('employee_uid', $qb->createNamedParameter($employeeUid)),

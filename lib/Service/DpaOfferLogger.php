@@ -17,17 +17,20 @@ final class DpaOfferLogger
     public function __construct(
         private readonly DpaDMarkService $dMark,
         private readonly CalendarEntryRepository $entries,
+        private readonly DpaCapacityCheckService $capacityCheck,
     )
     {
     }
 
     /** Terminblockierung (Schichtangebot) für eine D-markierte Assistenz. */
-    public function logBlock(string $meetingUid, string $employeeUid, DateTimeImmutable $start, string $actorUid): void
+    public function logBlock(string $meetingUid, string $employeeUid, DateTimeImmutable $start, DateTimeImmutable $end, string $actorUid): void
     {
         if (!$this->dMark->isDMarked($employeeUid))
         {
             return;
         }
+        // Korrelation mit den deklarierten Arbeitskapazitäten (flz_kapazitaet V1, fail-closed).
+        $capacityCheck = $this->capacityCheck->check($employeeUid, $start, $end);
         $now = new DateTimeImmutable();
         $this->entries->addDpaLog([
             'meeting_uid' => $meetingUid,
@@ -39,6 +42,8 @@ final class DpaOfferLogger
             'actor_uid' => $actorUid,
             'occurred_at' => $now->format(DATE_ATOM),
             'created_at' => $now->format(DATE_ATOM),
+            'capacity_check' => $capacityCheck,
+            'capacity_hundredths' => $this->dMark->capacityFor($employeeUid),
         ]);
     }
 }
