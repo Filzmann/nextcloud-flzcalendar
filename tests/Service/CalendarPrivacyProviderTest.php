@@ -47,6 +47,8 @@ namespace OCA\FlzCalendar\Repository {
                 $this->items,
             ))));
         }
+        /** @return list<array<string, mixed>> */
+        public function findDpaLogForEmployee(string $employeeUid, int $limit): array { return []; }
     }
     class TemporaryAdminAccessRepository implements \OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface {
         public array $items = [];

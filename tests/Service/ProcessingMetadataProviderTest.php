@@ -30,6 +30,7 @@ namespace {
         'external_calendar_connections',
         'derived_calendar_publication',
         'temporary_admin_full_access',
+        'calendar_dpa_offer_log',
     ]) {
         throw new RuntimeException('Der app-lokale Processing-Katalog ist unvollständig.');
     }
