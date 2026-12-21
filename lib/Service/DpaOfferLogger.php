@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\FlzCalendar\Service;
+
+use DateTimeImmutable;
+use OCA\FlzCalendar\Repository\CalendarEntryRepository;
+
+/**
+ * Mitloggen von Terminblockierungen (MeetingService::block) an DPA-AS mit
+ * Merkmal „D“ in flz_calendar_dpa_log. Fail-closed: ohne flz_dpa bzw. ohne
+ * erkanntes D-Merkmal wird nichts geschrieben (Standalone bleibt der Log leer).
+ */
+final class DpaOfferLogger
+{
+    public function __construct(
+        private readonly DpaDMarkService $dMark,
+        private readonly CalendarEntryRepository $entries,
+    )
+    {
+    }
+
+    /** Terminblockierung (Schichtangebot) für eine D-markierte Assistenz. */
+    public function logBlock(string $meetingUid, string $employeeUid, DateTimeImmutable $start, string $actorUid): void
+    {
+        if (!$this->dMark->isDMarked($employeeUid))
+        {
+            return;
+        }
+        $now = new DateTimeImmutable();
+        $this->entries->addDpaLog([
+            'meeting_uid' => $meetingUid,
+            'employee_uid' => $employeeUid,
+            'kind' => 'offer',
+            'channel' => 'calendar',
+            'outcome' => null,
+            'blocked_start' => $start->format(DATE_ATOM),
+            'actor_uid' => $actorUid,
+            'occurred_at' => $now->format(DATE_ATOM),
+            'created_at' => $now->format(DATE_ATOM),
+        ]);
+    }
+}

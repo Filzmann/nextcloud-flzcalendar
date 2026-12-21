@@ -12,6 +12,7 @@ spl_autoload_register(static function (string $class) use ($flzCalendarRoot): vo
     foreach ([
         'OCA\\FlzCalendar\\' => $flzCalendarRoot . '/lib/',
         'OCA\\FlzDataProtection\\' => $flzCalendarRoot . '/tests/stubs/FlzDataProtection/',
+        'OCA\\FlzDpa\\PublicApi\\V1\\' => $flzCalendarRoot . '/tests/stubs/FlzDpa/PublicApi/V1/',
         'OCA\\FlzOrganization\\' => $flzCalendarRoot . '/../flz_organization/lib/',
     ] as $prefix => $directory) {
         if (!str_starts_with($class, $prefix)) continue;
