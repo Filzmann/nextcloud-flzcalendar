@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzCalendar\AppInfo;
 
+use OCA\FlzCalendar\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzCalendar\CalendarSync\NextcloudDavShiftCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\PersonalCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\ShiftCalendarPublisher;
@@ -44,7 +47,9 @@ class Application extends App implements IBootstrap {
         require_once dirname(__DIR__, 2) . '/vendor/flz-shared/php/vendor/autoload.php';
         parent::__construct(self::APP_ID, $urlParams);
     }
-    public function register(IRegistrationContext $context): void {
+    public function register(IRegistrationContext $context): void
+    {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzCalendar\Capability\ProductFamilyCapability::class);
         $context->registerServiceAlias(ShiftCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
         $context->registerServiceAlias(PersonalCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
