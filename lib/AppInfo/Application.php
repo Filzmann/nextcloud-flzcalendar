@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace OCA\FlzCalendar\AppInfo;
 
+use OCA\FlzCalendar\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzCalendar\CalendarSync\NextcloudDavShiftCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\PersonalCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\ShiftCalendarPublisher;
 use OCA\FlzCalendar\Listener\DemoContentStateChangedListener;
 use OCA\FlzCalendar\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzCalendar\Listener\PlannedLoadQueryListener;
 use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
 use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
 use OCA\FlzCalendar\Permission\CalendarPermissionProviderListener;
+use OCA\FlzCalendar\Service\DpaCapacityCheckService;
+use OCA\FlzCalendar\Service\DpaDMarkService;
+use OCA\FlzCalendar\Service\DpaOfferLogger;
 use OCA\FlzCalendar\Permission\CalendarPermissionSourceInterface;
 use OCA\FlzCalendar\Permission\NextcloudCalendarPermissionSource;
 use OCA\FlzCalendar\Privacy\CalendarPrivacyProviderListener;
@@ -40,7 +47,9 @@ class Application extends App implements IBootstrap {
         require_once dirname(__DIR__, 2) . '/vendor/flz-shared/php/vendor/autoload.php';
         parent::__construct(self::APP_ID, $urlParams);
     }
-    public function register(IRegistrationContext $context): void {
+    public function register(IRegistrationContext $context): void
+    {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzCalendar\Capability\ProductFamilyCapability::class);
         $context->registerServiceAlias(ShiftCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
         $context->registerServiceAlias(PersonalCalendarPublisher::class, NextcloudDavShiftCalendarPublisher::class);
@@ -59,6 +68,12 @@ class Application extends App implements IBootstrap {
                 IntegrationCapabilityQueryListener::class
             );
         }
+        if (class_exists('OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent',
+                PlannedLoadQueryListener::class
+            );
+        }
 
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, CalendarPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, CalendarProcessingMetadataProviderListener::class);
@@ -71,6 +86,10 @@ class Application extends App implements IBootstrap {
         $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_calendar_admin_access', $c->get(ILockingProvider::class)));
         $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
+        // DPA-Angebots-Logging (Merkmal „D“): fail-closed Consumer des flz_dpa-V1-Vertrags dpa-d-marked.
+        $context->registerService(DpaDMarkService::class, static fn($c): DpaDMarkService => new DpaDMarkService($c->get(\OCP\App\IAppManager::class), $c->get(\OCP\IServerContainer::class)));
+        $context->registerService(DpaCapacityCheckService::class, static fn($c): DpaCapacityCheckService => new DpaCapacityCheckService($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class)));
+        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkService::class), $c->get(\OCA\FlzCalendar\Repository\CalendarEntryRepository::class), $c->get(DpaCapacityCheckService::class)));
     }
     public function boot(IBootContext $context): void {}
 }

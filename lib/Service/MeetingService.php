@@ -21,6 +21,7 @@ final class MeetingService {
         private MeetingAvailabilityService $availability,
         private DefaultShiftMaterializer $defaultShifts,
         private AbsenceService $absences,
+        private ?DpaOfferLogger $dpaLogger = null,
     ) {}
 
     public function gaps(DateTimeImmutable $start, array $employeeUids, int $durationMinutes): array {
@@ -50,7 +51,16 @@ final class MeetingService {
             $entry = CalendarEntry::get(['employeeUid' => $employeeUid, 'start' => $start, 'end' => $end, 'type' => CalendarEntry::TYPE_APPOINTMENT, 'title' => $title, 'meetingUid' => $meetingUid]);
             $entries[] = $this->assignContainingShift($entry);
         }
-        return $this->entries->saveMany($entries, $actorUid);
+        $saved = $this->entries->saveMany($entries, $actorUid);
+
+        // DPA: Terminblockierung an D-markierte AS mitloggen (fail-closed im Logger).
+        if ($this->dpaLogger !== null) {
+            foreach ($employeeUids as $employeeUid) {
+                $this->dpaLogger->logBlock($meetingUid, (string)$employeeUid, $start, $end, $actorUid);
+            }
+        }
+
+        return $saved;
     }
 
     /** @return list<CalendarEntry> */
