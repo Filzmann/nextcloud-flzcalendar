@@ -9,6 +9,7 @@ use OCA\FlzCalendar\CalendarSync\PersonalCalendarPublisher;
 use OCA\FlzCalendar\CalendarSync\ShiftCalendarPublisher;
 use OCA\FlzCalendar\Listener\DemoContentStateChangedListener;
 use OCA\FlzCalendar\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzCalendar\Listener\PlannedLoadQueryListener;
 use OCA\FlzCalendar\Listener\ScheduleConflictQueryListener;
 use OCA\FlzCalendar\Listener\StandaloneNavigationListener;
 use OCA\FlzCalendar\Permission\CalendarPermissionProviderListener;
@@ -60,6 +61,12 @@ class Application extends App implements IBootstrap {
             $context->registerEventListener(
                 'OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent',
                 IntegrationCapabilityQueryListener::class
+            );
+        }
+        if (class_exists('OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent',
+                PlannedLoadQueryListener::class
             );
         }
 
