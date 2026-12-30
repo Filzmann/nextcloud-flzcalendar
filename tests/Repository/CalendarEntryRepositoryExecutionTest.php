@@ -197,5 +197,27 @@ namespace {
         throw new RuntimeException('Demo-Existenzprüfungen unterscheiden Treffer und Fehlen nicht.');
     }
 
+    $dpaRow = [
+        'meeting_uid' => 'meeting-a', 'employee_uid' => 'as-d', 'kind' => 'offer', 'channel' => 'calendar',
+        'outcome' => null, 'blocked_start' => '2030-06-03T08:00:00+02:00', 'actor_uid' => 'planner',
+        'occurred_at' => '2030-06-03T07:00:00+02:00', 'created_at' => '2030-06-03T07:00:00+02:00',
+        'capacity_check' => 'within', 'capacity_hundredths' => 4000,
+    ];
+    $repository->addDpaLog($dpaRow);
+    $dpaInsert = $db->builders[array_key_last($db->builders)]->calls;
+    if (!in_array(['insert', ['flz_calendar_dpa_log']], $dpaInsert, true)) throw new RuntimeException('DPA-Log landet nicht in der eigenen Tabelle.');
+    $dpaValues = array_values(array_filter($dpaInsert, static fn(array $call): bool => $call[0] === 'values'))[0][1][0] ?? [];
+    foreach (['meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths'] as $field) {
+        if (!array_key_exists($field, $dpaValues)) throw new RuntimeException('DPA-Log-Feld fehlt: ' . $field);
+    }
+    $db->queue(new FakeResult(rows: [['id' => 1, 'meeting_uid' => 'meeting-a']]));
+    if ($repository->listDpaLogForMeeting('meeting-a') !== [['id' => 1, 'meeting_uid' => 'meeting-a']]) throw new RuntimeException('Meeting-DPA-Log wird nicht gelesen.');
+    $meetingListCalls = $db->builders[array_key_last($db->builders)]->calls;
+    if (!in_array(['orderBy', ['occurred_at', 'ASC']], $meetingListCalls, true)) throw new RuntimeException('DPA-Log ist nicht deterministisch sortiert.');
+    $db->queue(new FakeResult(rows: [['id' => 2, 'employee_uid' => 'as-d']]));
+    if ($repository->findDpaLogForEmployee('as-d', 50) !== [['id' => 2, 'employee_uid' => 'as-d']]) throw new RuntimeException('Personen-DPA-Log wird nicht gelesen.');
+    $employeeListCalls = $db->builders[array_key_last($db->builders)]->calls;
+    if (!in_array(['setMaxResults', [50]], $employeeListCalls, true)) throw new RuntimeException('Personen-DPA-Log respectiert kein Limit.');
+
     echo "CalendarEntryRepositoryExecutionTest: OK\n";
 }
