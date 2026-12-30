@@ -6,8 +6,6 @@ namespace OCA\FlzCalendar\Service;
 
 use DateTimeImmutable;
 use OCA\FlzCalendar\Repository\CalendarEntryRepository;
-use OCA\FlzCalendar\Vendor\Filzmann\Shared\Dpa\V1\DpaDMarkClient;
-use OCA\FlzCalendar\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
 
 /**
  * Mitloggen von Terminblockierungen (MeetingService::block) an DPA-AS mit
@@ -17,9 +15,9 @@ use OCA\FlzCalendar\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
 final class DpaOfferLogger
 {
     public function __construct(
-        private readonly DpaDMarkClient $dMark,
+        private readonly DpaDMarkService $dMark,
         private readonly CalendarEntryRepository $entries,
-        private readonly CapacityQueryClient $capacityCheck,
+        private readonly DpaCapacityCheckService $capacityCheck,
     )
     {
     }

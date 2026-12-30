@@ -51,8 +51,8 @@ namespace {
     use OCA\FlzCalendar\Repository\CalendarEntryRepository;
     use OCA\FlzCalendar\Service\AbsenceService;
     use OCA\FlzCalendar\Service\DefaultShiftMaterializer;
-    use OCA\FlzCalendar\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
-    use OCA\FlzCalendar\Vendor\Filzmann\Shared\Dpa\V1\DpaDMarkClient;
+    use OCA\FlzCalendar\Service\DpaCapacityCheckService;
+    use OCA\FlzCalendar\Service\DpaDMarkService;
     use OCA\FlzCalendar\Service\DpaOfferLogger;
     use OCA\FlzCalendar\Service\MeetingAvailabilityService;
     use OCA\FlzCalendar\Service\MeetingService;
@@ -101,7 +101,7 @@ namespace {
         };
     };
     $logger = static fn (bool $enabled, array $uids, CalendarEntryRepository $repo, array $intervals = [], array $capacities = []): DpaOfferLogger =>
-        new DpaOfferLogger(new DpaDMarkClient($appManager($enabled), $container($uids, $capacities)), $repo, new CapacityQueryClient($dispatcher($intervals), $config));
+        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids, $capacities)), $repo, new DpaCapacityCheckService($dispatcher($intervals), $config));
 
     $shift = static fn(int $id, string $uid): CalendarEntry => CalendarEntry::get(['id' => $id, 'employeeUid' => $uid, 'start' => '2026-07-13T08:00:00+02:00', 'end' => '2026-07-13T16:00:00+02:00', 'type' => CalendarEntry::TYPE_SHIFT, 'title' => '']);
     $build = static function (CalendarEntryRepository $repo, ?DpaOfferLogger $logger): MeetingService {
