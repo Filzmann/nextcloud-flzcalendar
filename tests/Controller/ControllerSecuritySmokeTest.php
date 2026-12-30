@@ -17,8 +17,8 @@ foreach (['create', 'update', 'delete'] as $method) {
 if (preg_match('/#\[NoCSRFRequired\]\s+#\[NoAdminRequired\]\s+public function (create|update|delete)\b/s', $source)) {
     throw new RuntimeException('Ein schreibender Endpunkt umgeht CSRF-Schutz.');
 }
-foreach (['canView()', 'canManage('] as $guard) {
-    if (!str_contains($source, $guard)) throw new RuntimeException("Berechtigungspruefung {$guard} fehlt.");
+foreach (['capabilities->canRead()', 'capabilities->canManageEntry(', 'CalendarCapabilityService'] as $guard) {
+    if (!str_contains($source, $guard)) throw new RuntimeException("Capability-Pruefung {$guard} fehlt.");
 }
 if (!preg_match('/#\[NoAdminRequired\]\s+#\[NoCSRFRequired\]\s+public function range\b/s', $source) || !str_contains($routes, "'api#range'")) {
     throw new RuntimeException('Lesender, geschützter Monatsbereichs-Endpunkt fehlt.');
@@ -33,7 +33,7 @@ if (preg_match('/#\[NoCSRFRequired\]\s+#\[NoAdminRequired\]\s+public function (s
     throw new RuntimeException('Neue schreibende API-Pfade umgehen den CSRF-Schutz.');
 }
 foreach (['gaps', 'block', 'update', 'delete'] as $method) if (!preg_match('/#\[NoAdminRequired\]\s+public function ' . $method . '\b/s', $meetingSource)) throw new RuntimeException("Meeting-API {$method} fehlt.");
-if (str_contains($meetingSource, 'NoCSRFRequired') || !str_contains($meetingSource, 'foreach ($uids as $uid) if (!$this->access->canManage($uid))') || substr_count($meetingSource, 'foreach ($entries as $entry) if (!$this->access->canManage($entry->employeeUid()))') < 2) throw new RuntimeException('Meeting-API umgeht CSRF oder prüft nicht jeden Zielkalender.');
+if (str_contains($meetingSource, 'NoCSRFRequired') || !str_contains($meetingSource, 'foreach ($uids as $uid) if (!$this->capabilities->canManageEntry($uid))') || substr_count($meetingSource, 'foreach ($entries as $entry) if (!$this->capabilities->canManageEntry($entry->employeeUid()))') < 2) throw new RuntimeException('Meeting-API umgeht CSRF oder prüft nicht jeden Zielkalender.');
 foreach (["'meeting#gaps'", "'meeting#block'", "'meeting#update'", "'meeting#delete'"] as $route) if (!str_contains($routes, $route)) throw new RuntimeException("Meetingroute fehlt: {$route}");
 if (!str_contains($routes, "'api#saveCalendarSync'")) throw new RuntimeException('Persönliche Kalender-Synchronisationsroute fehlt.');
 foreach (['currentUser()', 'shiftSync->configure'] as $contract) if (!str_contains($source, $contract)) throw new RuntimeException("Persönlicher Synchronisationsschutz fehlt: {$contract}");
@@ -41,7 +41,7 @@ foreach (['meetingGaps', 'blockMeeting'] as $removed) if (str_contains($source, 
 foreach (['meeting_managed_together', 'meeting_deleted_together'] as $code) {
     if (!str_contains($source, $code)) throw new RuntimeException("Einzel-API blockiert verknüpfte Meetings nicht mit stabilem Code: {$code}");
 }
-foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntries', 'canManage($seriesEntry->employeeUid())'] as $contract) {
+foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntries', 'canManageEntry($seriesEntry->employeeUid())'] as $contract) {
     if (!str_contains($source, $contract)) throw new RuntimeException("Serverseitiger Serienvertrag fehlt: {$contract}");
 }
 if (str_contains($source, 'Response::STATUS_') || !str_contains($source, 'Http::STATUS_BAD_REQUEST')) {

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6
+class ComposerStaticInitFlzCalendarFlzSharedc31acabfcbef49e6
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -27,6 +27,7 @@ class ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessChecker' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessChecker.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessController' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessController.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessDeniedException' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessDeniedException.php',
+        'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessHistoryViewerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessHistoryViewerPolicy.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManager' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManager.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManagerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManagerPolicy.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
@@ -39,6 +40,7 @@ class ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => __DIR__ . '/../..' . '/src/Html/AllowlistHtmlSanitizer.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Organization\\V1\\OrganizationDefinitionSnapshot' => __DIR__ . '/../..' . '/src/Organization/V1/OrganizationDefinitionSnapshot.php',
+        'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Organization\\V1\\OrganizationSnapshotClient' => __DIR__ . '/../..' . '/src/Organization/V1/OrganizationSnapshotClient.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Organization\\V1\\TeamGroupCodec' => __DIR__ . '/../..' . '/src/Organization/V1/TeamGroupCodec.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Permission\\V1\\Contract' => __DIR__ . '/../..' . '/src/Permission/V1/Contract.php',
         'OCA\\FlzCalendar\\Vendor\\Filzmann\\Shared\\Permission\\V1\\GroupPermissionLine' => __DIR__ . '/../..' . '/src/Permission/V1/GroupPermissionLine.php',
@@ -60,9 +62,9 @@ class ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzCalendarFlzShared6be85545a1ff2df6::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzCalendarFlzSharedc31acabfcbef49e6::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzCalendarFlzSharedc31acabfcbef49e6::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzCalendarFlzSharedc31acabfcbef49e6::$classMap;
 
         }, null, ClassLoader::class);
     }
