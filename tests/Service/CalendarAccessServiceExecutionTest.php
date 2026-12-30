@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+namespace OCP
+{
+    interface IL10N
+    {
+        public function t(string $text, array $parameters = []): string;
+    }
+}
+
 namespace OCP {
     interface IUser { public function getUID(): string; public function getDisplayName(): string; }
     interface IUserSession { public function getUser(): ?IUser; }
@@ -121,6 +129,22 @@ namespace {
         || $policyCall[2] !== 'alpha' || $policyCall[3] !== ['role-a', 'area-a']) {
         throw new RuntimeException('Organigrammrollen dürfen nicht versehentlich als native Adminausnahme gelten.');
     }
+    $previewL10n = new class implements \OCP\IL10N
+    {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $preview = new \OCA\FlzCalendar\Service\SuiteViewProvider($access, $previewL10n);
+    $calendar = $preview($alpha, true);
+    if (!$calendar['visible'] || array_column($calendar['sections'], 'label') !== ['Kalender', 'Einstellungen']
+        || $preview($alpha, false)['sections'] !== [] || $preview($outsider, true)['visible']
+        || $preview($outsider, true)['sections'] !== [] || $session->getUser() !== $actor)
+    {
+        throw new RuntimeException('Die Vorschau muss Kalenderrechte des Zielkontos auswerten und die Sitzung erhalten.');
+    }
+
     $groups->groupIds['actor'] = [];
     if ($access->canView() || $access->canManage('actor')) throw new RuntimeException('Organisationsfremde Konten dürfen weder lesen noch eigene Einträge verwalten.');
     $groups->admins = ['actor'];

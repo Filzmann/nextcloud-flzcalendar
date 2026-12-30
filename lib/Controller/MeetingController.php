@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use OCA\FlzCalendar\AppInfo\Application;
 use OCA\FlzCalendar\Exception\MeetingSlotUnavailableException;
 use OCA\FlzCalendar\Http\LocalizedErrorResponseFactory;
+use OCA\FlzCalendar\Permission\CalendarCapabilityService;
 use OCA\FlzCalendar\Service\CalendarAccessService;
 use OCA\FlzCalendar\Service\MeetingService;
 use OCA\FlzCalendar\Service\RoomBookingGateway;
@@ -25,16 +26,19 @@ use Psr\Log\LoggerInterface;
  * Vertrag: Sichtbare Kalender dürfen durchsucht werden; Schreiben erfordert Bearbeitungsrecht für jede Zielperson.
  */
 final class MeetingController extends Controller {
-    public function __construct(IRequest $request, private CalendarAccessService $access, private MeetingService $meetings, private RoomBookingGateway $rooms, private LoggerInterface $logger, private LocalizedErrorResponseFactory $errors) {
+    private CalendarCapabilityService $capabilities;
+
+    public function __construct(IRequest $request, private CalendarAccessService $access, private MeetingService $meetings, private RoomBookingGateway $rooms, private LoggerInterface $logger, private LocalizedErrorResponseFactory $errors, ?CalendarCapabilityService $capabilities = null) {
         parent::__construct(Application::APP_ID, $request);
+        $this->capabilities = $capabilities ?? new CalendarCapabilityService($access);
     }
 
     #[NoAdminRequired]
     public function gaps(string $start, array $employeeUids, int $durationMinutes = 60): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->capabilities->canRead()) return $this->denied();
         try {
             $uids = $this->validUids($employeeUids, $durationMinutes);
-            $canBlockAll = array_reduce($uids, fn(bool $allowed, string $uid): bool => $allowed && $this->access->canManage($uid), true);
+            $canBlockAll = array_reduce($uids, fn(bool $allowed, string $uid): bool => $allowed && $this->capabilities->canManageEntry($uid), true);
             return new JSONResponse(['gaps' => $this->meetings->gaps(new DateTimeImmutable($start), $uids, $durationMinutes), 'canBlockAll' => $canBlockAll]);
         } catch (\Throwable) {
             return $this->errors->create('invalid_meeting_search', 'Teilnehmende, Kalenderwoche oder Dauer sind ungültig.', Http::STATUS_BAD_REQUEST);
@@ -43,7 +47,7 @@ final class MeetingController extends Controller {
 
     #[NoAdminRequired]
     public function rooms(): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->capabilities->canRead()) return $this->denied();
         $actorUid = $this->access->currentUser()?->getUID() ?? '';
         return new JSONResponse([
             'available' => $this->rooms->isRoomCatalogAvailable(),
@@ -53,12 +57,12 @@ final class MeetingController extends Controller {
 
     #[NoAdminRequired]
     public function block(string $start, string $end, array $employeeUids, string $title, int $roomId = 0): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->capabilities->canRead()) return $this->denied();
         try {
             $startsAt = new DateTimeImmutable($start); $endsAt = new DateTimeImmutable($end);
             $durationMinutes = (int)(($endsAt->getTimestamp() - $startsAt->getTimestamp()) / 60);
             $uids = $this->validUids($employeeUids, $durationMinutes);
-            foreach ($uids as $uid) if (!$this->access->canManage($uid)) return $this->denied();
+            foreach ($uids as $uid) if (!$this->capabilities->canManageEntry($uid)) return $this->denied();
             $actorUid = $this->access->currentUser()?->getUID() ?? '';
             // Optionale Direktbuchung (flzrooms V1, fail-closed): Verfügbarkeit zuerst
             // prüfen, dann Raum buchen — so entsteht bei belegtem Slot keine verwaiste
@@ -98,11 +102,11 @@ final class MeetingController extends Controller {
 
     #[NoAdminRequired]
     public function update(string $meetingUid, string $start, string $end, string $title): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->capabilities->canRead()) return $this->denied();
         try {
             $entries = $this->meetings->entries($meetingUid);
             if ($entries === []) return $this->errors->create('meeting_not_found', 'Das Meeting wurde nicht gefunden.', Http::STATUS_NOT_FOUND);
-            foreach ($entries as $entry) if (!$this->access->canManage($entry->employeeUid())) return $this->denied();
+            foreach ($entries as $entry) if (!$this->capabilities->canManageEntry($entry->employeeUid())) return $this->denied();
             $actorUid = $this->access->currentUser()?->getUID() ?? '';
             return new JSONResponse(['ids' => $this->meetings->update($meetingUid, new DateTimeImmutable($start), new DateTimeImmutable($end), $title, $actorUid)]);
         } catch (MeetingSlotUnavailableException) {
@@ -117,11 +121,11 @@ final class MeetingController extends Controller {
 
     #[NoAdminRequired]
     public function delete(string $meetingUid): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->capabilities->canRead()) return $this->denied();
         try {
             $entries = $this->meetings->entries($meetingUid);
             if ($entries === []) return $this->errors->create('meeting_not_found', 'Das Meeting wurde nicht gefunden.', Http::STATUS_NOT_FOUND);
-            foreach ($entries as $entry) if (!$this->access->canManage($entry->employeeUid())) return $this->denied();
+            foreach ($entries as $entry) if (!$this->capabilities->canManageEntry($entry->employeeUid())) return $this->denied();
             $this->meetings->delete($meetingUid);
             return new JSONResponse(['deleted' => true]);
         } catch (InvalidArgumentException) {

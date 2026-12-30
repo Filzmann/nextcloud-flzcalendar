@@ -36,9 +36,14 @@ final class CalendarAccessService {
         return $user !== null && $this->groups->isAdmin($user->getUID());
     }
 
-    public function canView(): bool {
+    public function canView(): bool
+    {
         $user = $this->currentUser();
-        if ($user === null) return false;
+        return $user !== null && $this->canViewFor($user);
+    }
+
+    public function canViewFor(IUser $user): bool
+    {
         // Standalone ohne Organisationsdefinition (beauftragt Simon, 04.12.2026): alle
         // eingeloggten Konten sehen alle Kalender; Einschränkung über Nextcloud-App-Gruppen.
         if ($this->definition() === null) return true;
