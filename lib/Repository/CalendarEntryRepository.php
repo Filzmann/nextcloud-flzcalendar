@@ -19,6 +19,55 @@ final class CalendarEntryRepository {
 
     public function __construct(private IDBConnection $db) {}
 
+    /**
+     * DPA-Angebots-Log (Merkmal „D“): Eintrag in flz_calendar_dpa_log.
+     *
+     * @param array{meeting_uid: string, employee_uid: string, kind: string, channel: ?string, outcome: ?string, blocked_start: string, actor_uid: string, occurred_at: string, created_at: string, capacity_check?: ?string, capacity_hundredths?: ?int} $row
+     */
+    public function addDpaLog(array $row): void {
+        $qb = $this->db->getQueryBuilder();
+        $qb->insert('flz_calendar_dpa_log')
+            ->values([
+                'meeting_uid' => $qb->createNamedParameter((string)$row['meeting_uid']),
+                'employee_uid' => $qb->createNamedParameter((string)$row['employee_uid']),
+                'kind' => $qb->createNamedParameter((string)$row['kind']),
+                'channel' => $qb->createNamedParameter($row['channel'] !== null ? (string)$row['channel'] : null),
+                'outcome' => $qb->createNamedParameter($row['outcome'] !== null ? (string)$row['outcome'] : null),
+                'blocked_start' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['blocked_start']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
+                'actor_uid' => $qb->createNamedParameter((string)$row['actor_uid']),
+                'occurred_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['occurred_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
+                'created_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['created_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
+                'capacity_check' => $qb->createNamedParameter(isset($row['capacity_check']) ? (string)$row['capacity_check'] : null),
+                'capacity_hundredths' => $qb->createNamedParameter(isset($row['capacity_hundredths']) ? (int)$row['capacity_hundredths'] : null, IQueryBuilder::PARAM_INT),
+            ]);
+        $qb->executeStatement();
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listDpaLogForMeeting(string $meetingUid): array {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
+            ->from('flz_calendar_dpa_log')
+            ->where($qb->expr()->eq('meeting_uid', $qb->createNamedParameter($meetingUid)))
+            ->orderBy('occurred_at', 'ASC')
+            ->addOrderBy('id', 'ASC')
+            ->executeQuery()->fetchAllAssociative();
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function findDpaLogForEmployee(string $employeeUid, int $limit): array {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->select('id', 'meeting_uid', 'employee_uid', 'kind', 'channel', 'outcome', 'blocked_start', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
+            ->from('flz_calendar_dpa_log')
+            ->where($qb->expr()->orX(
+                $qb->expr()->eq('employee_uid', $qb->createNamedParameter($employeeUid)),
+                $qb->expr()->eq('actor_uid', $qb->createNamedParameter($employeeUid)),
+            ))
+            ->orderBy('occurred_at', 'ASC')
+            ->setMaxResults($limit)
+            ->executeQuery()->fetchAllAssociative();
+    }
+
     /** @return list<CalendarEntry> */
     public function findRange(DateTimeImmutable $start, DateTimeImmutable $end, array $employeeUids): array {
         if ($employeeUids === []) return [];

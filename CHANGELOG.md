@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- DPA-Angebots-Logging um Kapazitäts-Korrelation ergänzt (additiv nach ADR 0005): Jeder Logeintrag in `flz_calendar_dpa_log` führt `capacity_check` (within/partial/outside/unknown) — geprüft gegen die deklarierten Arbeitskapazitäten der AS über den öffentlichen flz_kapazitaet-V1-Vertrag (CapacityQueryEvent, fail-closed: ohne Provider `unknown`) — sowie `capacity_hundredths` (deklarierte Absicherung aus dem additiv erweiterten dpa-d-marked-Payload). `DpaOfferLogger::logBlock` erhält das Blockierungsende, `MeetingService::block` übergibt beide Zeiten. Migration `Version000011Date20261222` (additive Spalten); Privacy-Katalog aktualisiert. Tests: `tests/Service/DpaDMarkServiceTest.php` (capacityFor), `tests/Service/MeetingServiceDpaLogTest.php` (within/outside + capacity_hundredths).
+- DPA-Angebotsdokumentation (D-Markierung, additiv): Jede Terminblockierung (`MeetingService::block`) an eine D-markierte DPA-AS wird in der neuen Tabelle `flz_calendar_dpa_log` mitgeloggt (Meeting-Kennung, Ereignisart offer, Kanal calendar, Blockierungsbeginn, Bearbeiter-UID; kein Termintitel). Die D-Markierung wird fail-closed über den öffentlichen flz_dpa-V1-Vertrag `dpa-d-marked` gelesen (`DpaDMarkService` + `DpaOfferLogger`, DI-registriert; ohne kompatiblen Provider wird nichts geloggt). Migration `Version000010Date20261221`; Art.15-Projektion in `CalendarPersonalDataProvider`; Privacy-Katalog um `calendar_dpa_offer_log` ergänzt. Tests: `tests/Service/DpaDMarkServiceTest.php`, `tests/Service/MeetingServiceDpaLogTest.php`.
+
 - Store-Release 0.15.6 live (2026-12-08): Bump nötig, weil der Store 0.15.5 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `9a7c908` signiert (SHA-256 `631cd3a6…4979`), GitHub-Release v0.15.6 + Store-POST HTTP 201; Store-Seite listet 0.15.6. CAL-STORE-08 erledigt.
 
 ## 0.15.6 (2026-12-08)

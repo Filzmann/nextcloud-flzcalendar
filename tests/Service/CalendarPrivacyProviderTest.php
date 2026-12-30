@@ -47,6 +47,12 @@ namespace OCA\FlzCalendar\Repository {
                 $this->items,
             ))));
         }
+        /** @var list<array<string, mixed>> */
+        public array $dpaLog = [];
+        /** @return list<array<string, mixed>> */
+        public function findDpaLogForEmployee(string $employeeUid, int $limit): array {
+            return array_slice(array_values(array_filter($this->dpaLog, static fn(array $row): bool => $row['employee_uid'] === $employeeUid || $row['actor_uid'] === $employeeUid)), 0, $limit);
+        }
     }
     class TemporaryAdminAccessRepository implements \OCA\FlzCalendar\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface {
         public array $items = [];
@@ -121,9 +127,15 @@ namespace {
     );
     $descriptor = $provider->descriptor();
     if ($descriptor->appId() !== 'flzcalendar' || $descriptor->contractVersion() !== '1.0' || !$descriptor->supportsSubjectType('nextcloud-user')) throw new RuntimeException('Filzmann Kalender beschreibt den Standalone-V1-Vertrag nicht korrekt.');
+    $entries->dpaLog = [[
+        'id' => 5, 'meeting_uid' => 'meeting-a', 'employee_uid' => 'self', 'kind' => 'offer', 'channel' => 'calendar',
+        'blocked_start' => '2026-08-12T08:00:00+00:00', 'actor_uid' => 'self',
+        'occurred_at' => '2026-08-12T08:05:00+00:00', 'created_at' => '2026-08-12T08:05:00+00:00',
+        'capacity_check' => 'within', 'capacity_hundredths' => 4000,
+    ]];
     $subject = new DataSubjectRef('nextcloud-user', 'self');
     $report = $provider->collect(new PersonalDataRequest($subject, 'de', 'access-report', 50, []));
-    if (count($report->entries()) !== 7 || $report->status() !== 'complete') throw new RuntimeException('Kalenderauskunft liefert fremde Einträge, lässt persönliche Einstellungen oder Adminfreigaben aus oder meldet einen falschen Status.');
+    if (count($report->entries()) !== 8 || $report->status() !== 'complete') throw new RuntimeException('Kalenderauskunft liefert fremde Einträge, lässt persönliche Einstellungen oder Adminfreigaben aus oder meldet einen falschen Status.');
     $items = array_map(static fn($item): array => [
         'categoryId'=>$item->categoryId(),'categoryLabel'=>$item->categoryLabel(),'reference'=>$item->reference(),
         'summary'=>$item->summary(),'purpose'=>$item->purpose(),'source'=>$item->source(),
@@ -138,6 +150,10 @@ namespace {
     $syncPreference = array_values(array_filter($items, static fn(array $item): bool => $item['categoryId'] === 'calendar_sync_preference'))[0] ?? null;
     $externalConnections = array_values(array_filter($items, static fn(array $item): bool => $item['categoryId'] === 'external_calendar_connections'))[0] ?? null;
     $adminGrant = array_values(array_filter($items, static fn(array $item): bool => $item['categoryId'] === 'admin-access'))[0] ?? null;
+    $dpaLog = array_values(array_filter($items, static fn(array $item): bool => $item['categoryId'] === 'dpa_offer_log'))[0] ?? null;
+    if ($dpaLog === null || $dpaLog['reference'] !== 'dpa-log:5' || !str_contains(json_encode($dpaLog, JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE), 'DPA-Angebotsdokumentation')) {
+        throw new RuntimeException('DPA-Angebots-Log fehlt in der Privacy-Auskunft.');
+    }
     if ($adminGrant === null || str_contains(json_encode($adminGrant), 'other-admin')) throw new RuntimeException('Historische Adminfreigabe fehlt oder legt fremde Admin-IDs offen.');
     $adminGrantJson=json_encode($adminGrant,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
     foreach(['Freigebendes Mitglied von Datenschutzbeauftragte','Frühere app-lokale Freigabesteuerung im Filzmann Kalender','Historischer Nachweis; keine erneute Aktivierung'] as $expected)if(!str_contains($adminGrantJson,$expected))throw new RuntimeException("Historische Adminfreigabe projiziert Rolle oder Quelle nicht korrekt: {$expected}");

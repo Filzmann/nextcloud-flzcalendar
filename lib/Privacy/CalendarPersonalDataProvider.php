@@ -51,6 +51,12 @@ final class CalendarPersonalDataProvider implements PersonalDataProvider {
             $entries,
         );
 
+        $dpaLogItems = array_map(
+            fn(array $row): PersonalDataEntry => $this->dpaLogItem($row, $timezone),
+            $this->entries->findDpaLogForEmployee($subjectUid, $request->pageLimit() + 1),
+        );
+        $items = [...$items, ...$dpaLogItems];
+
         $preferenceProjection = $this->preferences->personalDataProjection($subjectUid);
         $items = [...$items, ...$this->preferenceItems($preferenceProjection)];
         $items = [...$items, ...$this->externalConnectionItems($subjectUid)];
@@ -220,6 +226,28 @@ final class CalendarPersonalDataProvider implements PersonalDataProvider {
                 'Titel' => $entry->title() !== '' ? $entry->title() : 'Kein Titel hinterlegt',
                 'Beginn' => self::germanDateTime($entry->start()->setTimezone($timezone)),
                 'Ende' => self::germanDateTime($entry->end()->setTimezone($timezone)),
+            ],
+        );
+    }
+
+    private function dpaLogItem(array $row, DateTimeZone $timezone): PersonalDataEntry {
+        $start = (new DateTimeImmutable((string)$row['blocked_start']))->setTimezone($timezone);
+        return new PersonalDataEntry(
+            categoryId: 'dpa_offer_log',
+            categoryLabel: 'DPA-Angebotsdokumentation',
+            reference: 'dpa-log:' . (string)$row['id'],
+            summary: 'Terminblockierung – ' . self::germanDateTime($start),
+            purpose: 'Dokumentation einer Terminblockierung an eine D-markierte Assistenz (DPA)',
+            source: 'Automatisches Mitloggen der Terminblockierung im Filzmann Kalender',
+            recipientCategories: ['Die betroffene Person selbst', 'Datenschutzbeauftragte des Kunden'],
+            retention: 'Keine feste Löschfrist festgelegt; gespeichert bis zur fachlich oder gesetzlich veranlassten Löschung.',
+            thirdCountryTransfer: 'Filzmann Kalender selbst sieht keine Drittlandübermittlung vor.',
+            automatedDecision: 'Die D-Markierung ist eine dokumentierte Feststellung des Kunden; die Blockierung erfolgt durch eine Person.',
+            thirdPartyContentNotice: 'Kennungen anderer beteiligter Personen werden nicht ausgegeben.',
+            attributes: [
+                'Meeting' => (string)$row['meeting_uid'],
+                'Beginn' => self::germanDateTime($start),
+                'Zeitpunkt des Logeintrags' => self::germanDateTime((new DateTimeImmutable((string)$row['occurred_at']))->setTimezone($timezone)),
             ],
         );
     }
