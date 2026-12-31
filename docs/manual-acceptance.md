@@ -228,6 +228,18 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R5 | Abschnitt E: Persönlicher Nextcloud-Dienstkalender | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R6 | Abschnitt F: Kopano und manuelles CalDAV | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
+### Bedienungsregression Release 0.15.8 (2026-12-31)
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | freigegebener Store-Release 0.15.7 (signiert, `flzcalendar-store-0.15.7-signed.tar.gz`) → Kandidat 0.15.8 aus `main` `106821f` |
+| Plattformversion (Nextcloud) | 35.0.4.3 (lokale DDEV-Runtime nextcloud-dev) |
+| Referenzstand freigegeben? | [x] ja — 0.15.7 ist live im Nextcloud App Store |
+| Betroffene Rollen | alle Kalender-Nutzer (BR-Mitglieder, Admin, ggf. Peer-Gruppen) |
+| Betroffene Kernabläufe | keine — Änderungen seit 0.15.7 sind backend-seitig/additiv (geplante Belastung an flz_kapazitaet gemeldet, DPA-Log um Kapazitäts-Korrelation ergänzt, DPA-Angebotsdokumentation); Bedienoberfläche unverändert |
+
+Ergebnis: R1–Rn nicht betroffen — keine Änderung an Navigation, Bezeichnungen, Reihenfolge oder Interaktionen der Kalender-Oberfläche; PHP-/JS-Suiten grün auf `main` `106821f`; DDEV-Abnahme (484 Fälle gesamt über alle Apps) bestanden; additive Verträge nach ADR 0005 (keine Breaking Changes). Store-Review-Dry-Run (frische gepinnte NC 35, Aktivierung ohne WARN/ERROR, `occ app:check-code`) grün — siehe Evidence im Release-Bericht.
+
 ## DDEV-Abnahmelauf 2026-12-06 (FLZC-STAGING-ACCEPTANCE, maschinell prüfbarer Anteil)
 
 Beauftragter DDEV-Lauf gegen die lokale Runtime (Nextcloud 35.0.3.2,
