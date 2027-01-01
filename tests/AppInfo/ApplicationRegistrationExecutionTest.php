@@ -2,6 +2,32 @@
 
 declare(strict_types=1);
 
+namespace OCP\App {
+    if (!interface_exists(IAppManager::class)) {
+        interface IAppManager {
+            public function isEnabledForUser($appId, $user = null): bool;
+        }
+    }
+}
+
+namespace {
+    if (!class_exists('OC')) {
+        class OC {
+            public static $server;
+        }
+        class FlzCalendarFakeServer {
+            public function get(string $class): object {
+                return new class implements \OCP\App\IAppManager {
+                    public function isEnabledForUser($appId, $user = null): bool {
+                        return in_array($appId, ['flz_organization', 'flz_kapazitaet'], true);
+                    }
+                };
+            }
+        }
+        \OC::$server = new FlzCalendarFakeServer();
+    }
+}
+
 namespace OCP\AppFramework {
     class App { public function __construct(string $appId, array $urlParams = []) {} }
 }

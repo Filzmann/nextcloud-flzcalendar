@@ -56,19 +56,23 @@ class Application extends App implements IBootstrap {
 
         // Registriere Event-Listener nur, wenn die Event-Klassen existieren
         // (Standalone-Verhalten: fehlender Provider ist ein gueltiger Zustand)
-        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')) {
+        // App-Praesenz statt class_exists auf die Fremdklasse: ein frueher class_exists-
+        // Aufruf (App-Boot-Reihenfolge) wuerde den Autoload-Fehlschlag im Composer-Loader
+        // cachen und die Event-Klasse des Providers fuer den ganzen Prozess unladbar machen.
+        $appManager = \OC::$server->get(\OCP\App\IAppManager::class);
+        if ($appManager->isEnabledForUser('flz_organization')) {
             $context->registerEventListener(
                 'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent',
                 ScheduleConflictQueryListener::class
             );
         }
-        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+        if ($appManager->isEnabledForUser('flz_organization')) {
             $context->registerEventListener(
                 'OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent',
                 IntegrationCapabilityQueryListener::class
             );
         }
-        if (class_exists('OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent')) {
+        if ($appManager->isEnabledForUser('flz_kapazitaet')) {
             $context->registerEventListener(
                 'OCA\\FlzKapazitaet\\PublicApi\\V1\\PlannedLoadQueryEvent',
                 PlannedLoadQueryListener::class
