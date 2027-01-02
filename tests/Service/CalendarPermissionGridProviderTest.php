@@ -106,5 +106,19 @@ namespace OCA\FlzCalendar\Tests\Service {
     // Quelle der Raster-Regeln
     if ($ownWrite->source !== 'flzcalendar:CalendarPermissionSettings') throw new \RuntimeException('Falsche Regelquelle.');
 
+    // Jede Raster-Zeile trägt einen semantisch eindeutigen Detailtext (Scope + Objekt + Aktion),
+    // damit die 24 Zeilen in der Matrix nicht gleich benannt sind.
+    $details = [];
+    foreach ($grid as $cap => $rule) {
+        $details[$cap] = $rule->detail;
+    }
+    if (count(array_unique($details)) !== 24) throw new \RuntimeException('Detailtexte der 24 Raster-Zeilen sind nicht eindeutig.');
+    if ($ownWrite->detail !== 'Eigene Termine anlegen — explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)') {
+        throw new \RuntimeException('Detailtext von own.write ist nicht semantisch: ' . $ownWrite->detail);
+    }
+    if ($svcDel->detail !== 'Fremde Dienste löschen — explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)') {
+        throw new \RuntimeException('Detailtext von service.foreign.delete ist nicht semantisch: ' . $svcDel->detail);
+    }
+
     echo "CalendarPermissionGridProviderTest passed\n";
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.10 (unreleased)
+
+- Semantisch eindeutige Benennung der 24 Raster-Zeilen in der Berechtigungsmatrix: Der Detailtext trägt jetzt Scope + Objekt + Aktion (z. B. „Eigene Termine anlegen — explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)“), statt für alle Zeilen identisch „Explizite Gruppen-Berechtigung …“ zu heißen. In der Matrix entfällt damit die doppelte Anzeige (die Aktions-Subline ist im Detail enthalten). Test: `CalendarPermissionGridProviderTest` erweitert (Eindeutigkeit aller 24 Detailtexte + Beispiele, red→grün) — `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 ## 0.15.9 (unreleased)
 
 - Explizites Berechtigungsraster für den Kalender (app-lokal, ergänzt die Organigramm-Logik per OR): 24 Capability-Keys `calendar.<entry|service>.<own|group|foreign>.<read|write|edit|delete>` (Termin/Dienst × eigene/Gruppen-/fremde × lesen/anlegen/bearbeiten/löschen), gespeichert als Gruppen-Listen in AppConfig (`CalendarPermissionSettings`). Default: BR-Gruppe (works_council_member) eigene Termine/Dienste voll, Gruppen-/fremde nur lesen. Der PermissionProvider projiziert alle 24 Regeln in die Matrix (auch ohne Organigramm), ein neuer `CalendarPermissionChangeHandler` (DetailedPermissionChangeHandler, registriert via `RegisterPermissionChangeHandlersEvent`) macht die Zeilen in der Matrix schreibbar. Runtime: `CalendarAccessService::scopeForTarget/gridAllows` + aktionsspezifische Prüfungen in `CalendarCapabilityService` (canCreate/canEdit/canDelete/canReadEntry), in `ApiController` verdrahtet (create→write, update→edit, delete→delete, Serien je Eintrag). Tests: `CalendarPermissionSettingsTest`, `CalendarPermissionChangeHandlerTest`, `CalendarPermissionGridProviderTest` (neu), Controller-Stubs ergänzt, Security-Smoke angepasst; l10n: 3 neue Schlüssel in 8 Katalogen. `php tests/run.php` und `node tests/run-js.mjs` grün.

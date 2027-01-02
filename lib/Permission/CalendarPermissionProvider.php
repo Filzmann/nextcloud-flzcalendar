@@ -103,7 +103,9 @@ final class CalendarPermissionProvider implements PermissionProvider {
                     $rules[] = new PermissionRule(
                         $typeLabel,
                         CalendarPermissionSettings::SCOPE_LABELS[$scope] . ' ' . $objectWord,
-                        'Explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)',
+                        // Semantisch eindeutige Zeilenbeschreibung: ohne Scope+Art wären
+                        // alle 24 Raster-Zeilen gleich benannt.
+                        CalendarPermissionSettings::SCOPE_LABELS[$scope] . ' ' . $objectWord . ' ' . lcfirst(CalendarPermissionSettings::ACTION_LABELS[$action]) . ' — explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)',
                         $capability,
                         CalendarPermissionSettings::ACTION_LABELS[$action],
                         $effect,
