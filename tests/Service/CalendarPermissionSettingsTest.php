@@ -46,6 +46,8 @@ namespace OCA\FlzCalendar\Tests\Service {
     }
 
     $brOrg = new CalendarOrganization(OrganizationDefinition::defaults()->toArray());
+    // Die BR-Gruppe aus der Definition lesen (CI pinnt einen älteren flz_organization-Ref).
+    $brGroup = $brOrg->definition()['identityGroups']['works_council_member']['groupId'];
 
     // 1) Raster umfasst 24 Capability-Keys (2 Typen x 3 Umfänge x 4 Aktionen).
     $all = CalendarPermissionSettings::capabilities();
@@ -65,12 +67,12 @@ namespace OCA\FlzCalendar\Tests\Service {
     $settings = makeSettings($brOrg);
     foreach ([CalendarPermissionSettings::TYPE_ENTRY, CalendarPermissionSettings::TYPE_SERVICE] as $type) {
         foreach (CalendarPermissionSettings::ACTIONS as $action) {
-            if ($settings->groupsFor(CalendarPermissionSettings::capabilityKey($type, 'own', $action)) !== ['Betriebsrat']) {
+            if ($settings->groupsFor(CalendarPermissionSettings::capabilityKey($type, 'own', $action)) !== [$brGroup]) {
                 throw new \RuntimeException('Default own.' . $action . ' für ' . $type . ' muss [Betriebsrat] sein.');
             }
         }
         foreach (['group', 'foreign'] as $scope) {
-            if ($settings->groupsFor(CalendarPermissionSettings::capabilityKey($type, $scope, 'read')) !== ['Betriebsrat']) {
+            if ($settings->groupsFor(CalendarPermissionSettings::capabilityKey($type, $scope, 'read')) !== [$brGroup]) {
                 throw new \RuntimeException('Default ' . $scope . '.read für ' . $type . ' muss [Betriebsrat] sein.');
             }
             foreach (['write', 'edit', 'delete'] as $action) {
@@ -86,11 +88,11 @@ namespace OCA\FlzCalendar\Tests\Service {
     if ($standalone->groupsFor('calendar.entry.own.write') !== []) throw new \RuntimeException('Ohne Org-Definition müssen Defaults leer sein.');
 
     // 4) allows(): Schnittmenge Actor-Gruppen mit Capability-Liste.
-    if (!$settings->allows(['Betriebsrat'], 'calendar.entry.own.write')) throw new \RuntimeException('BR-Gruppe darf eigene Termine anlegen.');
-    if (!$settings->allows(['x', 'Betriebsrat'], 'calendar.service.own.delete')) throw new \RuntimeException('BR-Gruppe darf eigene Dienste löschen.');
+    if (!$settings->allows([$brGroup], 'calendar.entry.own.write')) throw new \RuntimeException('BR-Gruppe darf eigene Termine anlegen.');
+    if (!$settings->allows(['x', $brGroup], 'calendar.service.own.delete')) throw new \RuntimeException('BR-Gruppe darf eigene Dienste löschen.');
     if ($settings->allows(['Sekretariat'], 'calendar.entry.own.write')) throw new \RuntimeException('Sekretariat darf eigene Termine nicht anlegen (Default).');
-    if ($settings->allows(['Betriebsrat'], 'calendar.entry.foreign.delete')) throw new \RuntimeException('BR-Gruppe darf fremde Termine nicht löschen (Default nur lesen).');
-    if (!$settings->allows(['Betriebsrat'], 'calendar.entry.foreign.read')) throw new \RuntimeException('BR-Gruppe darf fremde Termine lesen.');
+    if ($settings->allows([$brGroup], 'calendar.entry.foreign.delete')) throw new \RuntimeException('BR-Gruppe darf fremde Termine nicht löschen (Default nur lesen).');
+    if (!$settings->allows([$brGroup], 'calendar.entry.foreign.read')) throw new \RuntimeException('BR-Gruppe darf fremde Termine lesen.');
 
     // 5) update() persistiert und groupsFor liest zurück; ungültige Keys werden abgelehnt.
     $settings->update(['calendar.entry.foreign.delete' => ['Sekretariat', 'Betriebsrat', 'Sekretariat']]);
