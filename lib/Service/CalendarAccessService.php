@@ -23,6 +23,7 @@ final class CalendarAccessService {
         private CalendarGroupProfile $profiles,
         private OrganizationRuntime $organization,
         private CalendarOnboardingService $onboarding,
+        private ?\OCA\FlzCalendar\Permission\CalendarPermissionSettings $permissions = null,
     )
     {
     }
@@ -121,6 +122,33 @@ final class CalendarAccessService {
         usort($result, static fn(array $a, array $b): int => strnatcasecmp($a['displayName'], $b['displayName']));
 
         return $result;
+    }
+
+    /**
+     * Umfang eines Eintrags für den aktuellen Akteur: own (eigener Eintrag),
+     * group (Eintrag gehört einer Gruppe des Akteurs, z. B. Gruppenkalender),
+     * foreign (alles andere).
+     */
+    public function scopeForTarget(string $targetUid): string {
+        $user = $this->currentUser();
+        if ($user === null) return 'foreign';
+        if ($targetUid === $user->getUID()) return 'own';
+        if (in_array($targetUid, $this->groupIds($user), true)) return 'group';
+        return 'foreign';
+    }
+
+    /**
+     * Explizites app-lokales Berechtigungsraster (CalendarPermissionSettings) als
+     * Ergänzung zur Organigramm-Logik: true, wenn eine Gruppe des Akteurs die
+     * Capability für Typ/Umfang/Aktion des Ziels hat.
+     */
+    public function gridAllows(string $targetUid, string $entryType, string $action): bool {
+        $user = $this->currentUser();
+        if ($user === null || $this->permissions === null) return false;
+        $type = $entryType === 'shift' ? 'service' : 'entry';
+        $capability = \OCA\FlzCalendar\Permission\CalendarPermissionSettings::capabilityKey($type, $this->scopeForTarget($targetUid), $action);
+
+        return $this->permissions->allows($this->groupIds($user), $capability);
     }
 
     /** @return list<string> */

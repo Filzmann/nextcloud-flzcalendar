@@ -11,7 +11,10 @@ use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionProviderResult;
 use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionRule;
 
 final class CalendarPermissionProvider implements PermissionProvider {
-    public function __construct(private CalendarPermissionSourceInterface $source) {}
+    public function __construct(
+        private CalendarPermissionSourceInterface $source,
+        private ?CalendarPermissionSettings $settings = null,
+    ) {}
 
     public function descriptor(): PermissionProviderDescriptor {
         return new PermissionProviderDescriptor('flzcalendar', 'Filzmann Kalender', '1.0', ['permissions']);
@@ -26,6 +29,11 @@ final class CalendarPermissionProvider implements PermissionProvider {
             $this->rule('Kalender', 'Alle Kalenderdaten', 'Native Adminausnahme für fachliche Gesamtverwaltung', CalendarCapability::READ, 'Lesen', 'all-calendars', PermissionCondition::nextcloudAdmin()),
             $this->rule('Besprechungslücken', 'Gemeinsame freie Zeiten', 'Native Adminausnahme für fachliche Gesamtverwaltung', CalendarCapability::MEETING_SEARCH, 'Besprechungslücken suchen', 'visible-calendars', PermissionCondition::nextcloudAdmin()),
         ];
+        // Explizites Berechtigungsraster (app-lokal) wird auch ohne Organigramm
+        // projiziert — es ist die eigenständige Quelle der Gruppen-Rechte.
+        foreach ($this->gridRules() as $gridRule) {
+            $rules[] = $gridRule;
+        }
         $definition = $this->source->definition();
         if ($definition === null)
         {
@@ -72,6 +80,42 @@ final class CalendarPermissionProvider implements PermissionProvider {
         }
 
         return new PermissionProviderResult($rules);
+    }
+
+    /** @return list<PermissionRule> */
+    private function gridRules(): array {
+        if ($this->settings === null) {
+            return [];
+        }
+        $rules = [];
+        foreach ([CalendarPermissionSettings::TYPE_ENTRY => 'Kalendereintrag', CalendarPermissionSettings::TYPE_SERVICE => 'Kalenderdienst'] as $type => $typeLabel) {
+            $objectWord = $type === CalendarPermissionSettings::TYPE_ENTRY ? 'Termine' : 'Dienste';
+            foreach (CalendarPermissionSettings::SCOPES as $scope) {
+                foreach (CalendarPermissionSettings::ACTIONS as $action) {
+                    $capability = CalendarPermissionSettings::capabilityKey($type, $scope, $action);
+                    $groups = $this->settings->groupsFor($capability);
+                    $effect = $groups === [] ? 'deny' : 'allow';
+                    $condition = $groups === []
+                        ? PermissionCondition::authenticated()
+                        : (count($groups) === 1
+                            ? PermissionCondition::group($groups[0])
+                            : PermissionCondition::any(array_map(static fn(string $g): PermissionCondition => PermissionCondition::group($g), $groups)));
+                    $rules[] = new PermissionRule(
+                        $typeLabel,
+                        CalendarPermissionSettings::SCOPE_LABELS[$scope] . ' ' . $objectWord,
+                        'Explizite Gruppen-Berechtigung (app-lokal, ergänzt die Organigramm-Logik)',
+                        $capability,
+                        CalendarPermissionSettings::ACTION_LABELS[$action],
+                        $effect,
+                        $scope,
+                        $condition,
+                        'flzcalendar:CalendarPermissionSettings',
+                        'high'
+                    );
+                }
+            }
+        }
+        return $rules;
     }
 
     private function rule(string $type, string $name, string $detail, string $permission, string $label, string $scope, PermissionCondition $condition): PermissionRule {

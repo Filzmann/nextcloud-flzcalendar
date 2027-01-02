@@ -84,6 +84,8 @@ namespace OCA\FlzCalendar\Service {
         public ?IUser $user = null;
         public function canView(): bool { return $this->view; }
         public function canManage(string $uid): bool { return in_array($uid, $this->manageable, true); }
+        public function scopeForTarget(string $targetUid): string { return 'foreign'; }
+        public function gridAllows(string $targetUid, string $entryType, string $action): bool { return false; }
         public function visibleEmployees(): array { return $this->visible; }
         public function currentUser(): ?IUser { return $this->user; }
     }

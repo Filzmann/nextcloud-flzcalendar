@@ -388,7 +388,10 @@
     "Zuordnung speichern": "Zuordnung speichern",
     "Keine Gruppen vorhanden.": "Keine Gruppen vorhanden.",
     "Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.": "Gruppenzuordnung gespeichert. Der Kalender zeigt jetzt die ausgewählten Gruppen.",
-    "{count} Mitglied:::{count} Mitglieder": "{count} Mitglied:::{count} Mitglieder"
+    "{count} Mitglied:::{count} Mitglieder": "{count} Mitglied:::{count} Mitglieder",
+  "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.",
+  "Die Gruppe darf nicht leer sein.": "Die Gruppe darf nicht leer sein.",
+  "Die Matrixzeile wird von flzcalendar nicht verwaltet.": "Die Matrixzeile wird von flzcalendar nicht verwaltet."
   },
   "pluralForm": "nplurals=2; plural=(n != 1);"
 }

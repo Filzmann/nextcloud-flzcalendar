@@ -17,7 +17,7 @@ foreach (['create', 'update', 'delete'] as $method) {
 if (preg_match('/#\[NoCSRFRequired\]\s+#\[NoAdminRequired\]\s+public function (create|update|delete)\b/s', $source)) {
     throw new RuntimeException('Ein schreibender Endpunkt umgeht CSRF-Schutz.');
 }
-foreach (['capabilities->canRead()', 'capabilities->canManageEntry(', 'CalendarCapabilityService'] as $guard) {
+foreach (['capabilities->canRead()', 'capabilities->canCreateEntry(', 'capabilities->canEditEntry(', 'capabilities->canDeleteEntry(', 'CalendarCapabilityService'] as $guard) {
     if (!str_contains($source, $guard)) throw new RuntimeException("Capability-Pruefung {$guard} fehlt.");
 }
 if (!preg_match('/#\[NoAdminRequired\]\s+#\[NoCSRFRequired\]\s+public function range\b/s', $source) || !str_contains($routes, "'api#range'")) {
@@ -41,7 +41,7 @@ foreach (['meetingGaps', 'blockMeeting'] as $removed) if (str_contains($source, 
 foreach (['meeting_managed_together', 'meeting_deleted_together'] as $code) {
     if (!str_contains($source, $code)) throw new RuntimeException("Einzel-API blockiert verknüpfte Meetings nicht mit stabilem Code: {$code}");
 }
-foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntries', 'canManageEntry($seriesEntry->employeeUid())'] as $contract) {
+foreach (['RecurringAppointmentService', "seriesScope === 'series'", 'seriesEntries', 'canEditEntry($seriesEntry->employeeUid(), $seriesEntry->type())', 'canDeleteEntry($seriesEntry->employeeUid(), $seriesEntry->type())'] as $contract) {
     if (!str_contains($source, $contract)) throw new RuntimeException("Serverseitiger Serienvertrag fehlt: {$contract}");
 }
 if (str_contains($source, 'Response::STATUS_') || !str_contains($source, 'Http::STATUS_BAD_REQUEST')) {
