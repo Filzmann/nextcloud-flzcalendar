@@ -38,6 +38,31 @@ final class CalendarCapabilityService
         return $this->access->canManage($employeeUid);
     }
 
+    /**
+     * Aktionsspezifische Prüfung: Organigramm-Logik (canManage) ODER explizites
+     * app-lokales Raster (calendar.<entry|service>.<scope>.<action>). $entryType
+     * ist der Modelltyp (shift = Dienst, appointment = Termin).
+     */
+    public function canCreateEntry(string $targetUid, string $entryType = 'appointment'): bool
+    {
+        return $this->access->canManage($targetUid) || $this->access->gridAllows($targetUid, $entryType, 'write');
+    }
+
+    public function canEditEntry(string $targetUid, string $entryType = 'appointment'): bool
+    {
+        return $this->access->canManage($targetUid) || $this->access->gridAllows($targetUid, $entryType, 'edit');
+    }
+
+    public function canDeleteEntry(string $targetUid, string $entryType = 'appointment'): bool
+    {
+        return $this->access->canManage($targetUid) || $this->access->gridAllows($targetUid, $entryType, 'delete');
+    }
+
+    public function canReadEntry(string $targetUid, string $entryType = 'appointment'): bool
+    {
+        return $this->access->canView() || $this->access->gridAllows($targetUid, $entryType, 'read');
+    }
+
     /** Alle Einträge verwalten — native Nextcloud-Administration (calendar.entry.manage-all). */
     public function canManageAllEntries(): bool
     {

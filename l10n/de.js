@@ -393,6 +393,9 @@ OC.L10N.register(
     "Kalender-Demo-Pack entfernen" : "Kalender-Demo-Pack entfernen",
     "Das Demo-Pack wird entfernt …" : "Das Demo-Pack wird entfernt …",
     "{entries} Demo-Kalendereinträge und {users} Demokonten entfernt." : "{entries} Demo-Kalendereinträge und {users} Demokonten entfernt.",
-    "Das Demo-Pack konnte nicht entfernt werden." : "Das Demo-Pack konnte nicht entfernt werden."
+    "Das Demo-Pack konnte nicht entfernt werden." : "Das Demo-Pack konnte nicht entfernt werden.",
+  "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden." : "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.",
+  "Die Gruppe darf nicht leer sein." : "Die Gruppe darf nicht leer sein.",
+  "Die Matrixzeile wird von flzcalendar nicht verwaltet." : "Die Matrixzeile wird von flzcalendar nicht verwaltet.",
 },
 "nplurals=2; plural=(n != 1);");

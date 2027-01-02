@@ -90,7 +90,7 @@ final class ApiController extends Controller {
     ): JSONResponse {
         $payload = compact('employeeUid', 'start', 'end', 'type', 'title');
         if ($recurrenceFrequency === '') return $this->save(null, $payload);
-        if (!$this->capabilities->canManageEntry($employeeUid)) return $this->denied();
+        if (!$this->capabilities->canCreateEntry($employeeUid, $type)) return $this->denied();
         try {
             $ids = $this->recurrences->create($payload, [
                 'frequency' => $recurrenceFrequency,
@@ -111,7 +111,7 @@ final class ApiController extends Controller {
     #[NoAdminRequired]
     public function update(int $id, string $employeeUid, string $start, string $end, string $type, string $title = '', string $seriesScope = 'occurrence'): JSONResponse {
         $existing = $this->calendar->existing($id);
-        if (!$this->capabilities->canManageEntry($existing->employeeUid())) return $this->denied();
+        if (!$this->capabilities->canEditEntry($existing->employeeUid(), $existing->type())) return $this->denied();
         if ($employeeUid !== $existing->employeeUid()) {
             return $this->errors->create('entry_owner_immutable', 'Kalendereinträge können keiner anderen Person neu zugeordnet werden.', Http::STATUS_CONFLICT);
         }
@@ -121,7 +121,7 @@ final class ApiController extends Controller {
         if ($seriesScope === 'series') {
             if ($existing->seriesUid() === null) return $this->errors->create('entry_not_recurring', 'Der Termin gehört zu keiner Serie.', Http::STATUS_BAD_REQUEST);
             $seriesEntries = $this->recurrences->seriesEntries($existing->seriesUid());
-            foreach ($seriesEntries as $seriesEntry) if (!$this->capabilities->canManageEntry($seriesEntry->employeeUid())) return $this->denied();
+            foreach ($seriesEntries as $seriesEntry) if (!$this->capabilities->canEditEntry($seriesEntry->employeeUid(), $seriesEntry->type())) return $this->denied();
             try {
                 $ids = $this->recurrences->updateSeries($existing, compact('employeeUid', 'start', 'end', 'type', 'title'), $this->access->currentUser()?->getUID() ?? '');
                 return new JSONResponse(['id' => $id, 'ids' => $ids, 'seriesCount' => count($ids)]);
@@ -143,14 +143,14 @@ final class ApiController extends Controller {
         } catch (\Throwable) {
             return $this->errors->create('entry_not_found', 'Der Kalendereintrag wurde nicht gefunden.', Http::STATUS_NOT_FOUND);
         }
-        if (!$this->capabilities->canManageEntry($entry->employeeUid())) return $this->denied();
+        if (!$this->capabilities->canDeleteEntry($entry->employeeUid(), $entry->type())) return $this->denied();
         if ($entry->meetingUid() !== null) {
             return $this->errors->create('meeting_deleted_together', 'Gemeinsame Meetings werden zusammen gelöscht.', Http::STATUS_CONFLICT);
         }
         if ($seriesScope === 'series') {
             if ($entry->seriesUid() === null) return $this->errors->create('entry_not_recurring', 'Der Termin gehört zu keiner Serie.', Http::STATUS_BAD_REQUEST);
             $seriesEntries = $this->recurrences->seriesEntries($entry->seriesUid());
-            foreach ($seriesEntries as $seriesEntry) if (!$this->capabilities->canManageEntry($seriesEntry->employeeUid())) return $this->denied();
+            foreach ($seriesEntries as $seriesEntry) if (!$this->capabilities->canDeleteEntry($seriesEntry->employeeUid(), $seriesEntry->type())) return $this->denied();
             try {
                 $this->recurrences->deleteSeries($entry->seriesUid());
                 return new JSONResponse(['deleted' => true, 'seriesScope' => 'series']);
@@ -212,7 +212,11 @@ final class ApiController extends Controller {
     }
 
     private function save(?int $id, array $payload): JSONResponse {
-        if (!$this->capabilities->canManageEntry($payload['employeeUid'])) {
+        $type = (string)($payload['type'] ?? 'appointment');
+        $allowed = $id === null
+            ? $this->capabilities->canCreateEntry($payload['employeeUid'], $type)
+            : $this->capabilities->canEditEntry($payload['employeeUid'], $type);
+        if (!$allowed) {
             return $this->denied();
         }
         try {
